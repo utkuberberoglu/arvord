@@ -1,0 +1,71 @@
+﻿<section class="bpm-section" data-bpm-section="" data-columns="4" id="item">
+  <div class="bpm-grid">
+    <bpm-field name="ItemCode"></bpm-field>
+    <bpm-field name="OpenedItem"></bpm-field>
+    <bpm-field name="ItemName" data-span="2"></bpm-field>
+    <bpm-field name="Unit"></bpm-field>
+    <bpm-field name="ForSale" data-span="4"></bpm-field>
+    <bpm-field name="Images" data-span="4"></bpm-field>
+  </div>
+</section>
+<section class="bpm-section" data-bpm-section="" data-collapsible="closed" data-columns="3" id="stock">
+  <h2 class="bpm-section-title">Stock and tracking</h2>
+  <div class="bpm-grid">
+    <bpm-field name="Tracking"></bpm-field>
+    <bpm-field name="LotPrefix"></bpm-field>
+    <bpm-field name="ShelfLifeDays"></bpm-field>
+    <bpm-field name="ReorderLevels" data-span="3" lines></bpm-field>
+    <bpm-field name="Barcodes" data-span="3"></bpm-field>
+    <bpm-field name="OtherUnits" data-span="3" lines></bpm-field>
+  </div>
+</section>
+<section class="bpm-section" data-bpm-section="" data-collapsible="closed" data-columns="4" id="price">
+  <h2 class="bpm-section-title">Price, tax and size</h2>
+  <div class="bpm-grid">
+    <bpm-field name="TaxRate" data-span="2"></bpm-field>
+    <bpm-field name="Prices" data-span="4" lines></bpm-field>
+    <bpm-field name="WeightKg"></bpm-field>
+    <bpm-field name="LengthMm"></bpm-field>
+    <bpm-field name="WidthMm"></bpm-field>
+    <bpm-field name="HeightMm"></bpm-field>
+  </div>
+</section>
+<section class="bpm-section" data-bpm-section="" data-collapsible="closed" data-columns="1" id="recipes">
+  <h2 class="bpm-section-title">Recipes</h2>
+  <div class="bpm-grid">
+    <bpm-field name="Recipes" component="trade-recipes"></bpm-field>
+  </div>
+</section>
+<section class="bpm-section" data-bpm-section="" data-collapsible="closed" data-columns="1" id="alternates">
+  <h2 class="bpm-section-title">Alternates</h2>
+  <div class="bpm-grid">
+    <bpm-field name="Alternates"></bpm-field>
+  </div>
+</section>
+<section class="bpm-section" data-bpm-section="" data-collapsible="closed" data-columns="1" id="suppliers">
+  <h2 class="bpm-section-title">Suppliers</h2>
+  <div class="bpm-grid">
+    <bpm-field name="Suppliers" lines></bpm-field>
+  </div>
+</section>
+<section class="bpm-section" data-bpm-section="" data-collapsible="closed" data-columns="2" id="brand">
+  <h2 class="bpm-section-title">Brand, model and files</h2>
+  <div class="bpm-grid">
+    <bpm-field name="Brand"></bpm-field>
+    <bpm-field name="Model"></bpm-field>
+    <bpm-field name="Documents" data-span="2"></bpm-field>
+  </div>
+</section>
+<div data-item-remove="" hidden>
+  <hr class="bpm-divider">
+  <label class="field bpm-local is-check"><span>Remove from use</span><input type="checkbox" name="item-remove-from-use"></label>
+  <p class="bpm-text" data-remove-problem="" hidden></p>
+  <div class="confirm-bar" data-remove-confirm="" hidden>
+    <p data-remove-text=""></p>
+    <div class="confirm-actions">
+      <button type="button" class="btn-secondary" data-remove-keep="">Keep it in use</button>
+      <button type="button" class="btn-danger" data-remove-yes="">Remove from use</button>
+    </div>
+  </div>
+  <bpm-field name="RemoveFromUse"></bpm-field>
+</div>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.chat">BPM · Chat</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/chat.css">
+</head>
+<!-- The chat (?channel=<id>, from a notification also &around=<number>&thread=<id>&reply=<number>): the caller's
+     channels and direct messages on the left with what they have not read and who is online, the open one in the
+     middle - its messages and the box to write in - and on the right, when asked, a message's thread, the pinned
+     messages, the messages that mention the caller, or a search. New messages, renames, "is typing" and who is online
+     arrive over the live connection (it says only that something changed; the screen fetches it). -->
+<body class="shell" data-screen="chat">
+  <bpm-sidebar class="sidebar" active="chat"></bpm-sidebar>
+
+  <div class="content">
+    <main id="app" class="page">
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <div class="chat" id="chat-layout">
+        <nav class="chat-nav" aria-label="Conversations" data-i18n-attr="aria-label:chatPage.conversations">
+          <!-- One box finds everything: a conversation, anyone in the organization, the words of a message -->
+          <div class="chat-nav-top">
+            <input type="search" class="chat-filter" id="chat-filter" placeholder="Search" aria-label="Find a conversation, a person or a message" data-i18n-attr="placeholder:common.search aria-label:chatPage.find" autocomplete="off">
+            <button type="button" class="chat-icon-button" id="chat-mentions-open" aria-label="Mentions" data-i18n-attr="aria-label:chatPage.mentions">
+              <span aria-hidden="true">@</span>
+              <span class="chat-unread is-mention" id="chat-mentions-count" hidden></span>
+            </button>
+          </div>
+          <div class="chat-notify" id="chat-notify" hidden>
+            <span data-i18n="chatPage.notificationsOff">Notifications are off.</span>
+            <button type="button" class="btn-link" id="chat-notify-on" data-i18n="chatPage.turnOn">Turn on</button>
+          </div>
+
+          <!-- While typing in the box: what it found, instead of the sections -->
+          <section class="chat-results" id="chat-results" aria-label="Found" data-i18n-attr="aria-label:chatPage.found" hidden>
+            <ul class="chat-items" id="chat-results-list"></ul>
+          </section>
+
+          <div class="chat-sections" id="chat-sections">
+            <ul class="chat-items" id="chat-assistant"></ul>
+            <details class="chat-section" data-section="channels" open>
+              <summary class="chat-section-head">
+                <h2 data-i18n="chatPage.channels">Channels</h2>
+                <button type="button" class="chat-section-add" id="chat-channel-add" aria-haspopup="menu" title="Create or browse channels" aria-label="Create or browse channels" data-i18n-attr="title:chatPage.createOrBrowse aria-label:chatPage.createOrBrowse">+</button>
+              </summary>
+              <ul class="chat-items" id="chat-channels"></ul>
+            </details>
+
+            <details class="chat-section" data-section="directs" open>
+              <summary class="chat-section-head">
+                <h2 data-i18n="chatPage.directMessages">Direct messages</h2>
+                <button type="button" class="chat-section-add" id="chat-direct-add" title="A conversation with several people" aria-label="A conversation with several people" data-i18n-attr="title:chatPage.withSeveral aria-label:chatPage.withSeveral">+</button>
+              </summary>
+              <ul class="chat-items" id="chat-directs"></ul>
+            </details>
+
+            <details class="chat-section" data-section="people" id="chat-people-section" open>
+              <summary class="chat-section-head"><h2 data-i18n="common.people">People</h2></summary>
+              <ul class="chat-items" id="chat-people"></ul>
+            </details>
+          </div>
+        </nav>
+
+        <section class="chat-main">
+          <div class="chat-empty" id="chat-empty">
+            <p id="chat-empty-text"></p>
+          </div>
+
+          <div class="chat-view" id="chat-view" hidden>
+            <header class="chat-head">
+              <div class="chat-head-text">
+                <h1><span class="chat-mark" id="chat-mark"></span><span id="chat-title"></span></h1>
+                <span class="chat-meta" id="chat-meta"></span>
+                <span class="chat-topic" id="chat-topic"></span>
+              </div>
+              <button type="button" class="btn-secondary" id="chat-meeting-button" title="Start a meeting here; its page opens in a new tab" data-i18n="chatPage.meeting" data-i18n-attr="title:chatPage.meetingHint" hidden>📹 Meeting</button>
+              <button type="button" class="btn-secondary" id="chat-pinned-button" title="The messages pinned here" data-i18n="messageList.pinned" data-i18n-attr="title:chatPage.pinnedHint">📌 Pinned</button>
+              <button type="button" class="btn-secondary" id="chat-menu-button" aria-haspopup="menu" aria-label="Channel actions" data-i18n-attr="aria-label:chatPage.channelActions">⋯</button>
+            </header>
+
+            <div class="confirm-bar chat-confirm" id="chat-confirm" hidden>
+              <p id="chat-confirm-text"></p>
+              <div class="confirm-actions">
+                <button type="button" class="btn-secondary" id="chat-confirm-no" data-i18n="common.cancel">Cancel</button>
+                <button type="button" class="btn-primary" id="chat-confirm-yes" data-i18n="chatPage.archive">Archive</button>
+              </div>
+            </div>
+            <p class="chat-bar" id="chat-archived" hidden data-i18n="chatPage.archivedBar">This channel is archived: it can be read, not written to.</p>
+
+            <bpm-message-list id="chat-messages"></bpm-message-list>
+
+            <div class="chat-bar" id="chat-join" hidden>
+              <span data-i18n="chatPage.readingPublic">You are reading a public channel. Join it to have it in your sidebar.</span>
+              <button type="button" class="btn-secondary" id="chat-join-button" data-i18n="chatPage.joinChannel">Join channel</button>
+            </div>
+            <p class="chat-typing" id="chat-typing" aria-live="polite"></p>
+            <bpm-composer id="chat-composer"></bpm-composer>
+            <!-- In the box's place when nobody can write here now (the assistant is off): the backend's sentence -->
+            <p class="chat-bar" id="chat-unavailable" hidden></p>
+          </div>
+        </section>
+
+        <aside class="chat-side" id="chat-side" aria-labelledby="chat-side-title" hidden>
+          <header class="chat-side-head">
+            <div class="chat-side-text">
+              <h2 id="chat-side-title"></h2>
+              <span class="chat-meta" id="chat-side-meta"></span>
+            </div>
+            <button type="button" class="btn-link" id="chat-side-close" aria-label="Close the panel" data-i18n-attr="aria-label:chatPage.closePanel">✕</button>
+          </header>
+          <p class="chat-side-note" id="chat-side-note" hidden></p>
+          <ul class="chat-hits" id="chat-hits" hidden></ul>
+          <div class="chat-thread" id="chat-thread" hidden>
+            <bpm-message-list id="chat-thread-messages"></bpm-message-list>
+            <bpm-composer id="chat-thread-composer"></bpm-composer>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <div id="chat-menu" class="context-menu" role="menu" hidden></div>
+
+  <dialog id="channel-dialog" class="dialog" aria-labelledby="channel-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="channel-dialog-title" data-i18n="chatPage.newChannel">New channel</h3>
+      <label class="field"><span data-i18n="common.name">Name</span><input name="name" maxlength="80" autocomplete="off" required></label>
+      <label class="field"><span data-i18n="chatPage.topic">Topic</span> <span class="form-text" data-i18n="chatPage.optional">optional</span><input name="topic" maxlength="250" autocomplete="off"></label>
+      <fieldset class="field kind-choice" id="channel-kind">
+        <legend data-i18n="chatPage.whoCanSee">Who can see it</legend>
+        <label class="is-check"><input type="radio" name="kind" value="Public" checked> <span data-i18n="chatPage.public">Public</span>
+          <span class="form-text" data-i18n="chatPage.publicText">Everyone can find it and join.</span></label>
+        <label class="is-check"><input type="radio" name="kind" value="Private"> <span data-i18n="chatPage.private">Private</span>
+          <span class="form-text" data-i18n="chatPage.privateText">Only the people, positions and departments you choose; you are in it too.</span></label>
+      </fieldset>
+      <div class="field" id="channel-people-field" hidden><span data-i18n="common.people">People</span><bpm-assignee-picker id="channel-people"></bpm-assignee-picker></div>
+      <p class="form-error" data-error role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-primary" id="channel-submit" data-i18n="common.create">Create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="direct-dialog" class="dialog" aria-labelledby="direct-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="direct-dialog-title" data-i18n="chatPage.newMessage">New message</h3>
+      <div class="field"><span data-i18n="chatPage.to">To</span><bpm-assignee-picker id="direct-people"></bpm-assignee-picker></div>
+      <p class="form-text" data-i18n="chatPage.directText">One person, or several for a group. Nobody chosen: a note to yourself.</p>
+      <p class="form-error" data-error role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-primary" data-i18n="common.open">Open</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="browse-dialog" class="dialog" aria-labelledby="browse-dialog-title">
+    <div class="form">
+      <h3 id="browse-dialog-title" data-i18n="chatPage.browseChannels">Browse channels</h3>
+      <ul class="chat-browse" id="browse-list"></ul>
+      <p class="empty" id="browse-none" hidden data-i18n="chatPage.noPublic">No public channel yet.</p>
+      <p class="form-error" data-error role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.close">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

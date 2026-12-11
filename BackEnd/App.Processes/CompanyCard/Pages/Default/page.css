@@ -1,0 +1,13 @@
+@import url("/processes/styles/Inventory/trade.css");
+
+/* Company: the record page (DESIGN.md "The record"). Every piece is the product's; the package's few rules come from trade.css. */
+
+/* The value Save reads for "Remove from use" is set only by the confirmation (page.js); the box people tick is the one above it. */
+.bpm-page-root [data-company-remove] bpm-field[name="RemoveFromUse"] {
+  display: none;
+}
+
+/* Which company this form is: filled by the Code list when a company is chosen, never typed (Save refuses a known code without it). */
+.bpm-page-root bpm-field[name="OpenedCompany"] {
+  display: none;
+}

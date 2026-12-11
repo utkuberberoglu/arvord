@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.ticket">BPM · Ticket</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/projects.css">
+  <link rel="stylesheet" href="css/rich-text.css">
+</head>
+<!-- A ticket (?key=ERP-12): what it is, its fields (each saves when it changes), its environment, its links (tickets and
+     web pages), the processes started from it, its attachments, the tickets under it, its comments (with reactions), its
+     work log and its history; beside it its details, watchers and time. It can move to another project. What the caller
+     may change is the backend's answer. -->
+<body class="shell" data-screen="ticket">
+  <bpm-sidebar class="sidebar" active="projects"></bpm-sidebar>
+
+  <div class="content">
+    <main id="app" class="page">
+      <nav class="ticket-crumbs" id="crumbs" aria-label="Where this ticket is" data-i18n-attr="aria-label:ticketPage.crumbs"></nav>
+
+      <p id="error" class="error" role="alert" hidden></p>
+      <p class="project-archived" id="archived-note" hidden data-i18n="ticketPage.archived">This project is archived: its tickets are read only.</p>
+
+      <div class="ticket-layout" id="ticket" hidden>
+        <div class="ticket-main">
+          <div class="ticket-head">
+            <div class="ticket-actions">
+              <span class="ticket-type" id="type"></span>
+              <span class="ticket-key" id="key"></span>
+              <span class="ticket-flag" id="flag" hidden data-i18n="ticketPage.flaggedMark">⚑ Flagged</span>
+              <span class="save-status" id="saving" role="status"></span>
+            </div>
+            <h1 class="ticket-title" id="title"></h1>
+            <div class="ticket-actions" id="actions">
+              <button type="button" class="btn-secondary ticket-watch" id="watch" aria-pressed="false"></button>
+              <button type="button" class="btn-secondary ticket-vote" id="vote" aria-pressed="false"></button>
+              <input type="file" id="attach-input" multiple hidden>
+              <!-- What can be added to it, and what else can be done with it: two small menus (each hides when it offers nothing). -->
+              <details class="ticket-menu-group" id="add-menu">
+                <summary class="btn-secondary" data-i18n="ticketPage.addMenu">+ Add</summary>
+                <div class="ticket-menu-body">
+                  <button type="button" id="attach" data-i18n="ticketPage.attach">Attach a file</button>
+                  <button type="button" id="add-child" data-i18n="ticketPage.addChild">Add a child ticket</button>
+                </div>
+              </details>
+              <details class="ticket-menu-group" id="more-menu">
+                <summary class="btn-secondary" aria-label="More actions" data-i18n-attr="aria-label:ticketPage.moreActions">⋯</summary>
+                <div class="ticket-menu-body">
+                  <button type="button" id="copy-ticket" data-i18n="common.copy">Copy</button>
+                  <button type="button" id="move-ticket" data-i18n="ticketPage.moveAsk">Move to another project…</button>
+                  <button type="button" class="is-danger" id="delete-ticket" data-i18n="ticketPage.removeAsk">Remove ticket…</button>
+                </div>
+              </details>
+            </div>
+            <div class="confirm-bar" id="delete-confirm" hidden>
+              <p data-i18n="ticketPage.removeQuestion">Remove this ticket? It leaves the board and the lists; what happened to it is kept.</p>
+              <div class="confirm-actions">
+                <button type="button" class="btn-secondary" id="delete-no" data-i18n="backlogPage.keepIt">Keep it</button>
+                <button type="button" class="btn-danger" id="delete-yes" data-i18n="ticketPage.removeTicket">Remove ticket</button>
+              </div>
+            </div>
+          </div>
+
+          <section class="card ticket-section">
+            <h2><span data-i18n="projectsPage.description">Description</span> <button type="button" class="btn-link" id="edit-description" data-i18n="common.edit">Edit</button></h2>
+            <div class="ticket-description rich-text" id="description"></div>
+            <div class="ticket-editor" id="description-editor" hidden>
+              <bpm-rich-editor id="description-input" label="Description" placeholder="What is it about? Type @ to mention someone." data-i18n-attr="label:projectsPage.description placeholder:ticketCreate.descriptionHint"></bpm-rich-editor>
+              <div class="confirm-actions">
+                <button type="button" class="btn-secondary" id="description-cancel" data-i18n="common.cancel">Cancel</button>
+                <button type="button" class="btn-primary" id="description-save" data-i18n="common.save">Save</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="card ticket-section" id="environment-section">
+            <h2><span data-i18n="ticketPage.environment">Environment</span> <button type="button" class="btn-link" id="edit-environment" data-i18n="common.edit">Edit</button></h2>
+            <div class="ticket-description rich-text" id="environment"></div>
+            <div class="ticket-editor" id="environment-editor" hidden>
+              <bpm-rich-editor id="environment-input" label="Environment" placeholder="Where it happens: the version, the system, the browser." data-i18n-attr="label:ticketPage.environment placeholder:ticketPage.environmentHint"></bpm-rich-editor>
+              <div class="confirm-actions">
+                <button type="button" class="btn-secondary" id="environment-cancel" data-i18n="common.cancel">Cancel</button>
+                <button type="button" class="btn-primary" id="environment-save" data-i18n="common.save">Save</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="card ticket-section" id="links-section" data-tone="sky">
+            <h2><span data-i18n="ticketPage.linkedTickets">Linked tickets</span> <span class="ticket-note" id="links-count"></span></h2>
+            <ul class="ticket-list" id="links"></ul>
+            <form class="ticket-inline-form" id="link-form">
+              <select id="link-type" aria-label="How they are linked" data-i18n-attr="aria-label:ticketPage.howLinked" required></select>
+              <input id="link-key" placeholder="Ticket key, e.g. ERP-12" aria-label="The other ticket's key" data-i18n-attr="placeholder:ticketPage.linkKeyHint aria-label:ticketPage.otherKey" required>
+              <button type="submit" class="btn-secondary" data-i18n="ticketPage.link">Link</button>
+            </form>
+            <ul class="ticket-list" id="web-links"></ul>
+            <form class="ticket-inline-form" id="web-link-form">
+              <input id="web-link-url" type="url" maxlength="2000" placeholder="https://…" aria-label="The page's address" data-i18n-attr="aria-label:ticketPage.pageAddress" required>
+              <input id="web-link-title" maxlength="255" placeholder="Its name (optional)" aria-label="The link's name" data-i18n-attr="placeholder:ticketPage.webNameHint aria-label:ticketPage.webName">
+              <button type="submit" class="btn-secondary" data-i18n="ticketPage.addWebLink">Add web link</button>
+            </form>
+          </section>
+
+          <section class="card ticket-section" id="processes-section" data-tone="teal">
+            <h2><span data-i18n="ticketPage.processes">Processes</span> <span class="ticket-note" id="processes-count"></span></h2>
+            <ul class="ticket-list" id="processes"></ul>
+            <p class="ticket-note" id="processes-empty" hidden data-i18n="ticketPage.noProcesses">No process was started from this ticket yet.</p>
+            <form class="ticket-inline-form" id="process-form">
+              <select id="process-template" aria-label="Process to start" data-i18n-attr="aria-label:ticketPage.processToStart" required></select>
+              <button type="submit" class="btn-secondary" data-i18n="ticketPage.startProcess">Start process</button>
+            </form>
+          </section>
+
+          <!-- What the code host told of it (2026-12-10): its pull / merge requests, branches and latest commits; none: hidden -->
+          <section class="card ticket-section" id="development-section" data-tone="indigo" hidden>
+            <h2 data-i18n="ticketPage.development">Development</h2>
+            <ul class="ticket-list" id="development"></ul>
+          </section>
+
+          <section class="card ticket-section" id="files-section">
+            <h2><span data-i18n="ticketPage.attachments">Attachments</span> <span class="ticket-note" id="files-count"></span></h2>
+            <ul class="ticket-files" id="files"></ul>
+          </section>
+
+          <section class="card ticket-section" id="children-section">
+            <h2><span data-i18n="ticketPage.childTickets">Child tickets</span> <span class="ticket-note" id="children-count"></span></h2>
+            <ul class="ticket-list" id="children"></ul>
+          </section>
+
+          <section class="card ticket-section">
+            <h2><span data-i18n="ticketPage.activity">Activity</span>
+              <nav class="design-tabs" id="activity-tabs" aria-label="What to show" data-i18n-attr="aria-label:ticketPage.whatToShow">
+                <a href="#comments" data-tab="comments" data-i18n="ticketPage.comments">Comments</a>
+                <a href="#worklog" data-tab="worklog" data-i18n="ticketPage.workLog">Work log</a>
+                <a href="#history" data-tab="history" data-i18n="ticketPage.history">History</a>
+              </nav>
+            </h2>
+            <div id="comments-panel">
+              <ul class="ticket-list" id="comments"></ul>
+              <p class="ticket-note" id="comments-empty" hidden data-i18n="ticketPage.noComments">No comments yet.</p>
+              <form class="ticket-comment-form" id="comment-form">
+                <bpm-rich-editor id="comment-input" label="Add a comment" placeholder="Add a comment… (Ctrl+Enter saves)" data-i18n-attr="label:ticketPage.addComment placeholder:ticketPage.addCommentHint"></bpm-rich-editor>
+                <button type="submit" class="btn-primary" data-i18n="common.save">Save</button>
+              </form>
+            </div>
+            <div id="worklog-panel" hidden>
+              <ul class="ticket-list" id="worklogs"></ul>
+              <p class="ticket-note" id="worklogs-empty" hidden data-i18n="ticketPage.noWorklogs">No time logged yet.</p>
+            </div>
+            <div id="history-panel" hidden>
+              <ul class="ticket-list" id="history"></ul>
+            </div>
+          </section>
+        </div>
+
+        <div class="ticket-side">
+          <aside class="card">
+            <header><strong data-i18n="ticketPage.details">Details</strong></header>
+            <dl class="ticket-details" id="details"></dl>
+            <dl class="ticket-details ticket-times" id="times"></dl>
+          </aside>
+
+          <aside class="card ticket-time" id="time">
+            <header><strong data-i18n="ticketPage.timeTracking">Time tracking</strong></header>
+            <div class="ticket-time-body">
+              <div class="ticket-time-bar" id="time-bar" role="img"><span id="time-done"></span></div>
+              <dl class="ticket-details ticket-time-numbers" id="time-numbers"></dl>
+              <button type="button" class="btn-secondary" id="log-work" data-i18n="ticketPage.logWork">Log work</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="ticket-menu" class="context-menu" role="menu" hidden></div>
+  <bpm-ticket-create id="ticket-create"></bpm-ticket-create>
+
+  <!-- Log work (2026-12-10, README "To do" 6 B): the time spent, when, the remaining estimate (empty: as it is), what was done. -->
+  <dialog id="log-dialog" class="dialog" aria-labelledby="log-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="log-dialog-title" data-i18n="ticketPage.logWork">Log work</h3>
+      <label class="field"><span data-i18n="ticketPage.timeSpent">Time spent</span><input name="duration" placeholder="1h 30m" required></label>
+      <label class="field"><span data-i18n="ticketPage.dayAndTime">Day and time</span><input name="when" type="datetime-local"></label>
+      <label class="field" data-remaining><span data-i18n="ticketPage.remainingAfter">Remaining estimate</span><input name="remaining"></label>
+      <label class="field"><span data-i18n="ticketPage.whatDone">What was done</span><textarea name="note" rows="3" maxlength="1000"></textarea></label>
+      <p class="form-error" data-error role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-primary" data-i18n="ticketPage.log">Log</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Move to another project: the project, then a type of the ticket's kind there and a status of that type. -->
+  <dialog id="move-dialog" class="dialog" aria-labelledby="move-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="move-dialog-title" data-i18n="ticketPage.moveTitle">Move to another project</h3>
+      <p class="form-text" id="move-text"></p>
+      <label class="field"><span data-i18n="ticketCreate.project">Project</span><select name="project" required></select></label>
+      <label class="field"><span data-i18n="common.type">Type</span><select name="type" required></select></label>
+      <label class="field"><span data-i18n="common.status">Status</span><select name="status" required></select></label>
+      <p class="form-error" data-error role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-primary" id="move-submit" data-i18n="ticketPage.move">Move</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Line endings: stored as LF in the repository, checked out per platform.
+* text=auto
+*.sql text
+*.cs text
+*.ts text
+*.md text
+*.png binary
+*.jpg binary
+*.woff2 binary

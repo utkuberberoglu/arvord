@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.task">BPM · Task</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/flow.css">
+</head>
+<!-- One page for both: task.html?template=<id> starts a process, task.html?step=<id> is a task. -->
+<body class="shell" data-screen="task">
+  <bpm-sidebar class="sidebar" active=""></bpm-sidebar>
+
+  <div class="content">
+    <!-- The process's code that does not run as saved (development machine) -->
+    <bpm-code-state id="code-state" class="code-pending" hidden></bpm-code-state>
+    <header class="topbar">
+      <a href="/" class="back-link" title="Back to the previous page" data-i18n="pages.back" data-i18n-attr="title:pages.backTitle">← Back</a>
+    </header>
+
+    <main id="app" class="page">
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <div class="page-header">
+        <div>
+          <span class="eyebrow" id="eyebrow" data-i18n="task.task">Task</span>
+          <h1 id="title">…</h1>
+        </div>
+        <div class="page-header-side">
+          <!-- The page's buttons that start another process ([StartButton]; only the ones this person may use) -->
+          <div id="start-buttons" class="page-header-side" hidden></div>
+          <!-- One control: the process's number and the way to its flow -->
+          <div class="process-group">
+            <bpm-process-id id="process-id"></bpm-process-id>
+            <a id="flow-link" class="process-group-action" data-i18n="pages.viewFlow" hidden>View flow →</a>
+          </div>
+        </div>
+      </div>
+
+      <p class="origin-note" id="from-ticket" hidden>Started from <a id="from-ticket-link"></a>: the process stays linked to the ticket.</p>
+
+      <dl class="meta" id="meta" hidden>
+        <div><dt data-i18n="pages.startedBy">Started by</dt><dd id="initiator">—</dd></div>
+        <div><dt data-i18n="pages.opened">Opened</dt><dd id="opened">—</dd></div>
+        <div><dt data-i18n="pages.timer">Timer</dt><dd id="timer">—</dd></div>
+      </dl>
+
+      <p id="problem" class="form-error" role="alert" hidden></p>
+
+      <section class="card">
+        <form id="task-form" class="form" novalidate>
+          <p id="page-problem" class="error" role="alert" hidden></p>
+          <div id="fields"></div>
+          <p id="no-fields" class="empty" data-i18n="task.noFields" hidden>This step has no fields.</p>
+          <p id="state-note" class="form-text" hidden></p>
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+          <div id="actions" class="form-actions"></div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

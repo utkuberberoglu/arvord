@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.meeting">BPM · Meeting</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/chat.css">
+  <link rel="stylesheet" href="css/meeting.css">
+</head>
+<!-- A meeting (?id=<meeting>): where it was started, who is in it, and the room - the camera's picture before going in,
+     the meeting inside (its people and its chat beside the stage). A host also sees who came (Attendance). This page
+     alone loads the media library (vendor/livekit-client, through the import map below; components/meeting-room.ts is
+     its only user). -->
+<body class="shell" data-screen="meeting">
+  <bpm-sidebar class="sidebar" active="chat"></bpm-sidebar>
+
+  <div class="content">
+    <main id="app" class="page">
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <header class="meeting-head">
+        <div class="meeting-head-text">
+          <h1 id="meeting-title" data-i18n="messageList.meeting">Meeting</h1>
+          <span class="meeting-meta" id="meeting-meta"></span>
+        </div>
+        <a class="btn-link" id="meeting-back" href="chat.html" hidden data-i18n="meetingPage.back">← Back to the conversation</a>
+      </header>
+
+      <p class="meeting-problem" id="meeting-problem" hidden></p>
+      <bpm-meeting-room id="meeting-room" hidden></bpm-meeting-room>
+
+      <details class="card meeting-attendance" id="meeting-attendance" hidden>
+        <summary data-i18n="meetingPage.attendance">Attendance</summary>
+        <div class="meeting-attendance-body">
+          <table class="table">
+            <thead>
+              <tr><th data-i18n="common.name">Name</th><th data-i18n="meetingPage.firstJoined">First joined</th><th data-i18n="meetingPage.lastLeft">Last left</th><th data-i18n="meetingPage.timeIn">Time in it</th><th data-i18n="meetingPage.timesJoined">Times joined</th></tr>
+            </thead>
+            <tbody id="attendance-rows"></tbody>
+          </table>
+          <p class="meeting-note" id="attendance-empty" hidden data-i18n="meetingPage.nobodyYet">Nobody has come yet.</p>
+          <div class="meeting-attendance-actions">
+            <select id="attendance-format" aria-label="File format" data-i18n-attr="aria-label:meetingPage.fileFormat"></select>
+            <button type="button" class="btn-secondary" id="attendance-download" data-i18n="common.download">Download</button>
+          </div>
+        </div>
+      </details>
+    </main>
+  </div>
+
+  <script type="importmap">{ "imports": { "livekit-client": "./vendor/livekit-client/livekit-client.js" } }</script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

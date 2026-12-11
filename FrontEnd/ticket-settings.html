@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.ticket Settings">BPM · Administration · Work tracking</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/projects.css">
+</head>
+<!-- Administration → Work tracking (user decision 2026-10-30): the definitions every project shares - ticket types,
+     priorities, resolutions, statuses, link types, custom fields, project categories -, the workflow templates a new project copies,
+     the company setups shared-setup projects use, the default permissions every project follows until it sets its own
+     and the project templates a new project starts from. One page, a card per list, each in its own colour and with its
+     own Save. A project's own workflow and permissions are changed in its Settings. -->
+<body class="shell" data-screen="ticket-settings">
+  <bpm-sidebar class="sidebar" active="ticket-settings"></bpm-sidebar>
+
+  <div class="content">
+    <main id="app" class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow" data-i18n="ticketSettings.administration">Administration</span>
+          <h1 data-i18n="projectsPage.workTracking">Work tracking</h1>
+        </div>
+      </div>
+
+      <p id="error" class="error" role="alert" hidden></p>
+      <span class="save-status settings-saving" id="settings-saving" role="status"></span>
+
+      <div class="settings" id="settings" hidden>
+        <div class="settings-pair">
+          <section class="card settings-card" data-tone="violet" aria-labelledby="types-title">
+            <header>
+              <h2 id="types-title" data-i18n="projectSettings.types">Ticket types</h2>
+              <p data-i18n="ticketSettings.typesText">The kinds of ticket projects can use. An epic holds tickets, a sub-task sits under one.</p>
+            </header>
+            <div class="settings-body" id="types"></div>
+          </section>
+
+          <section class="card settings-card" data-tone="amber" aria-labelledby="priorities-title">
+            <header>
+              <h2 id="priorities-title" data-i18n="ticketSettings.priorities">Priorities</h2>
+              <p data-i18n="ticketSettings.prioritiesText">From the most important down; the colours follow this order.</p>
+            </header>
+            <div class="settings-body" id="priorities"></div>
+          </section>
+
+          <section class="card settings-card" data-tone="green" aria-labelledby="resolutions-title">
+            <header>
+              <h2 id="resolutions-title" data-i18n="ticketSettings.resolutions">Resolutions</h2>
+              <p data-i18n="ticketSettings.resolutionsText">How a done ticket ended. The first one is given when a ticket is done and nobody chose.</p>
+            </header>
+            <div class="settings-body" id="resolutions"></div>
+          </section>
+        </div>
+
+        <section class="card settings-card" data-tone="blue" aria-labelledby="statuses-title">
+          <header>
+            <h2 id="statuses-title" data-i18n="ticketSettings.statuses">Statuses</h2>
+            <p data-i18n="ticketSettings.statusesText">The statuses workflows choose from. A status in a workflow keeps its category and stays until no workflow has it.</p>
+          </header>
+          <div class="settings-body" id="statuses"></div>
+        </section>
+
+        <section class="card settings-card" data-tone="teal" aria-labelledby="templates-title">
+          <header>
+            <h2 id="templates-title" data-i18n="ticketSettings.workflowTemplates">Workflow templates</h2>
+            <p data-i18n="ticketSettings.workflowTemplatesText">A new independent project starts with its own copy of one, which changing the template leaves as it is. A setup's types follow a template as it is: its change reaches the projects sharing that setup.</p>
+          </header>
+          <div class="settings-body">
+            <div class="settings-stack" id="templates"></div>
+            <div class="card-actions template-new">
+              <input id="template-name" maxlength="200" placeholder="New template's name" aria-label="New template's name" data-i18n-attr="placeholder:ticketSettings.newTemplateName aria-label:ticketSettings.newTemplateName">
+              <button type="button" class="btn-secondary" id="template-add" data-i18n="ticketSettings.newTemplate">+ New template</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card settings-card" data-tone="shared" aria-labelledby="setups-title">
+          <header>
+            <h2 id="setups-title" data-i18n="ticketSettings.setups">Setups</h2>
+            <p data-i18n="ticketSettings.setupsText">Company setups a project can share: its ticket types, the workflow each one follows and each type's custom fields. A change reaches every project that shares it; a setup in use stays.</p>
+          </header>
+          <div class="settings-body">
+            <ol class="definition-list" id="setups"></ol>
+            <p class="ticket-note" id="setups-none" hidden data-i18n="ticketSettings.noSetup">No setup yet. A project made on one uses its types, workflows and fields as they are.</p>
+            <p class="form-error" id="setups-error" role="alert" hidden></p>
+            <div class="card-actions">
+              <button type="button" class="btn-link" id="setup-add" data-i18n="ticketSettings.addSetup">+ Add setup</button>
+              <button type="button" class="btn-primary" id="setups-save" data-i18n="common.save">Save</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- The company's defaults (bpm-detailed-permissions, the same card as a project's Permissions). -->
+        <section class="card settings-card" data-tone="sky" aria-labelledby="permissions-title">
+          <header>
+            <h2 id="permissions-title" data-i18n="ticketSettings.defaultPermissions">Default permissions</h2>
+            <p data-i18n="ticketSettings.defaultPermissionsText">What each person may do in a project, in every project that sets no rule of its own (its Settings can). A project's lead and administrators always have every permission; an archived project allows none.</p>
+          </header>
+          <div class="settings-body">
+            <bpm-detailed-permissions id="permissions"></bpm-detailed-permissions>
+          </div>
+        </section>
+
+        <section class="card settings-card" data-tone="indigo" aria-labelledby="project-templates-title">
+          <header>
+            <h2 id="project-templates-title" data-i18n="ticketSettings.projectTemplates">Project templates</h2>
+            <p data-i18n="ticketSettings.projectTemplatesText">What a new project starts from: the workflow template it copies, its ticket types and its features (with Sprints it works in Scrum, without in Kanban). Changing one changes no existing project.</p>
+          </header>
+          <div class="settings-body" id="project-templates"></div>
+        </section>
+
+        <section class="card settings-card" data-tone="green" aria-labelledby="categories-title">
+          <header>
+            <h2 id="categories-title" data-i18n="ticketSettings.categories">Project categories</h2>
+            <p data-i18n="ticketSettings.categoriesText">Groups the projects list can be narrowed by; a project is in one of them or in none.</p>
+          </header>
+          <div class="settings-body" id="categories"></div>
+        </section>
+
+        <div class="settings-pair">
+          <section class="card settings-card" data-tone="sky" aria-labelledby="links-title">
+            <header>
+              <h2 id="links-title" data-i18n="ticketSettings.linkTypes">Link types</h2>
+              <p data-i18n="ticketSettings.linkTypesText">How a link between two tickets reads from each side: "blocks" / "is blocked by".</p>
+            </header>
+            <div class="settings-body" id="link-types"></div>
+          </section>
+
+          <section class="card settings-card" data-tone="magenta" aria-labelledby="fields-title">
+            <header>
+              <h2 id="fields-title" data-i18n="projectSettings.customFields">Custom fields</h2>
+              <p data-i18n="ticketSettings.fieldsText">Fields a project can put on its ticket types. A field with values keeps its type.</p>
+            </header>
+            <div class="settings-body" id="fields"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+@import url("/processes/styles/Inventory/trade.css");
+
+/* Add note to a quote: the price's facts under the Quote field (the product's .meta), the confirm bar under the box. */
+.bpm-page-root [data-quote-facts] .meta {
+  margin: var(--space-sm) 0 0;
+}
+
+.bpm-page-root [data-remove-confirm] .confirm-bar {
+  margin-top: var(--space-sm);
+}

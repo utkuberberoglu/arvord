@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page designer · Add (mockup)</title>
+<style>
+  :root {
+    color-scheme: light;
+    --navy: #0e1f3d; --cobalt: #1e40af; --canvas: #f4f6fa; --surface: #ffffff;
+    --border: #e2e8f0; --border-hover: #cbd5e1; --text: #1e293b; --muted: #64748b;
+    --amber: #b45309; --amber-bg: #fef3c7; --slate-bg: #eef1f5; --code-bg: #f8fafc;
+    --radius: 4px; --radius-lg: 8px; --shadow: 0 8px 24px -4px rgba(14, 31, 61, .14);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--canvas); color: var(--text); font: 14px/1.45 system-ui, "Segoe UI", sans-serif; }
+  header { padding: 14px 20px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  header h1 { margin: 0; font-size: 18px; color: var(--navy); }
+  header p { margin: 4px 0 0; color: var(--muted); }
+  .app { display: grid; grid-template-columns: 230px minmax(0, 1fr) 360px; min-height: 680px; }
+  aside, main { padding: 14px; }
+  aside.palette { background: var(--surface); border-right: 1px solid var(--border); }
+  aside.code { background: var(--surface); border-left: 1px solid var(--border); }
+  h2 { margin: 0 0 8px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .search { width: 100%; padding: 5px 8px; margin-bottom: 8px; border: 1px solid var(--border-hover); border-radius: var(--radius); font: inherit; }
+  .list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .item { padding: 6px 8px; border: 1px solid var(--border-hover); border-radius: var(--radius); background: var(--surface); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item:hover, .item.on { border-color: var(--cobalt); box-shadow: 0 0 0 2px #dbe4ff; }
+  details.side { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 10px; }
+  details.side summary { cursor: pointer; font-weight: 600; }
+  details.side summary span { color: var(--muted); font-weight: 400; margin-left: 6px; }
+  details.side summary a { float: right; color: var(--cobalt); font-weight: 400; }
+  main { position: relative; }
+  .section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 10px; }
+  .section-title { font-weight: 600; color: var(--navy); margin-bottom: 8px; }
+  .drop { margin-top: 8px; padding: 10px; border: 2px dashed var(--cobalt); border-radius: var(--radius); color: var(--cobalt); text-align: center; background: #f5f8ff; }
+  .dialog { position: absolute; left: 24px; right: 24px; top: 120px; padding: 14px; background: var(--surface); border: 1px solid var(--border-hover); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+  .dialog h3 { margin: 0 0 10px; color: var(--navy); }
+  .field { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 8px; margin: 6px 0; }
+  .field > label { color: var(--muted); font-size: 13px; }
+  input[type=text], select { width: 100%; padding: 5px 8px; border: 1px solid var(--border-hover); border-radius: var(--radius); font: inherit; background: var(--surface); color: var(--text); }
+  .inline { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .opt { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+  .opt > label { display: flex; gap: 8px; align-items: baseline; font-weight: 600; }
+  .opt > label small { color: var(--muted); font-weight: 400; }
+  .sub { margin: 6px 0 0 24px; }
+  .sub[hidden] { display: none; }
+  .radio { display: flex; gap: 14px; }
+  .hint { color: var(--muted); font-size: 12px; margin: 2px 0 0; }
+  .locked { color: var(--amber); background: var(--amber-bg); padding: 1px 6px; border-radius: var(--radius); font-size: 12px; font-weight: 400; }
+  .keys { display: flex; justify-content: flex-end; gap: 12px; color: var(--muted); font-size: 12px; margin-top: 10px; }
+  pre { margin: 0 0 10px; padding: 8px; background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius); font: 12px/1.45 Consolas, monospace; white-space: pre-wrap; }
+  .code h3 { margin: 10px 0 4px; font-size: 13px; color: var(--navy); }
+  .note { margin: 16px 20px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+  .note b { color: var(--navy); }
+  details.old { margin: 16px 20px 24px; }
+  details.old > summary { cursor: pointer; color: var(--muted); }
+  details.old iframe { width: 100%; height: 760px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); margin-top: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Page designer · Add · v2 (mockup, 2026-10-03)</h1>
+  <p>One list for everything. Drag an item onto the page: one box decides it all - its label, a backend field, reading from a table, writing to a table. Click an item on the left; the right shows the code that would be written. Nothing here is real code.</p>
+</header>
+
+<div class="app">
+  <aside class="palette">
+    <h2>Add</h2>
+    <input class="search" placeholder="Search…" aria-label="Search">
+    <div class="list">
+      <div class="item" data-show="textbox">✎ Text box</div>
+      <div class="item" data-show="number">＃ Number</div>
+      <div class="item" data-show="textbox">0.0 Decimal</div>
+      <div class="item" data-show="textbox">▦ Date</div>
+      <div class="item" data-show="checkbox">☑ Checkbox</div>
+      <div class="item" data-show="dropdown">▾ Dropdown</div>
+      <div class="item" data-show="grid">▤ Grid</div>
+      <div class="item" data-show="list">☰ List</div>
+      <div class="item" data-show="text">¶ Text</div>
+      <div class="item" data-show="text">H Heading</div>
+      <div class="item" data-show="plain">ⓘ Note</div>
+      <div class="item" data-show="image">▣ Image</div>
+      <div class="item" data-show="plain">↗ Link</div>
+      <div class="item" data-show="plain">▭ Section</div>
+      <div class="item" data-show="plain">⧉ Tabs</div>
+      <div class="item" data-show="plain">▥ Row</div>
+      <div class="item" data-show="plain">␣ Spacer</div>
+      <div class="item" data-show="plain">— Divider</div>
+    </div>
+    <details class="side"><summary>Fields on this form<span>4</span></summary></details>
+    <details class="side"><summary>Tables<span>2</span><a>+ New table</a></summary></details>
+  </aside>
+
+  <main>
+    <div class="section">
+      <div class="section-title">Request</div>
+      <div class="drop">Dropped here ↓</div>
+    </div>
+    <div class="dialog" id="dialog"></div>
+  </main>
+
+  <aside class="code" id="code"></aside>
+</div>
+
+<div class="note">
+  <b>Read from a table</b> fills the element when the page opens (one value, the choices of a dropdown, the rows of a list).
+  <b>Write to a table</b> saves it when an action is taken (e.g. Submit): into a new row linked to the request, or into the
+  row that was read. Both write C# once into the process's folder; from then on it is the developer's code. A process may
+  have its own action handler too: an action can have several handlers (SDK addition), run in file-name order, all in the
+  action's transaction - refused or failed, nothing is kept. Creating a table is separate: Tables → + New table.
+</div>
+
+<details class="old">
+  <summary>Earlier version (v1): Inputs / Show / Layout groups and a "Saved" option</summary>
+  <iframe title="Earlier version (v1)" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Page designer · Add (mockup)&lt;/title&gt;
+&lt;style&gt;
+  :root {
+    color-scheme: light;
+    --navy: #0e1f3d; --cobalt: #1e40af; --accent: #f97316; --canvas: #f4f6fa; --surface: #ffffff;
+    --border: #e2e8f0; --border-hover: #cbd5e1; --text: #1e293b; --muted: #64748b;
+    --amber: #b45309; --amber-bg: #fef3c7; --slate-bg: #eef1f5;
+    --radius: 4px; --radius-lg: 8px; --shadow: 0 8px 24px -4px rgba(14, 31, 61, .12);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--canvas); color: var(--text); font: 14px/1.45 system-ui, &quot;Segoe UI&quot;, sans-serif; }
+  header { padding: 14px 20px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  header h1 { margin: 0; font-size: 18px; color: var(--navy); }
+  header p { margin: 4px 0 0; color: var(--muted); }
+  .app { display: grid; grid-template-columns: 260px minmax(0, 1fr) 280px; gap: 0; min-height: 640px; }
+  aside, main { padding: 14px; }
+  aside.palette { background: var(--surface); border-right: 1px solid var(--border); }
+  aside.settings { background: var(--surface); border-left: 1px solid var(--border); }
+  h2 { margin: 0 0 8px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  h3 { margin: 12px 0 6px; font-size: 13px; color: var(--text); }
+  h3 small { color: var(--muted); font-weight: 400; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .item { padding: 6px 8px; border: 1px solid var(--border-hover); border-radius: var(--radius); background: var(--surface); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item:hover, .item.on { border-color: var(--cobalt); box-shadow: 0 0 0 2px #dbe4ff; }
+  details { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 10px; }
+  summary { cursor: pointer; font-weight: 600; }
+  summary span { color: var(--muted); font-weight: 400; margin-left: 6px; }
+  summary a { float: right; color: var(--cobalt); font-weight: 400; }
+  main { position: relative; }
+  .section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 10px; }
+  .section-title { font-weight: 600; color: var(--navy); margin-bottom: 8px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .box { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--border-hover); border-radius: var(--radius); background: var(--surface); }
+  .box .label { font-weight: 600; flex: 1; }
+  .box .type { color: var(--muted); font-size: 12px; }
+  .tag { font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: 999px; }
+  .tag.saved { background: #dbe4ff; color: var(--cobalt); }
+  .tag.unsaved { background: var(--slate-bg); color: var(--muted); }
+  .box.unsaved { border-style: dashed; }
+  .box.static { color: var(--muted); font-style: italic; }
+  .drop { margin-top: 8px; padding: 10px; border: 2px dashed var(--cobalt); border-radius: var(--radius); color: var(--cobalt); text-align: center; background: #f5f8ff; }
+  .popover { position: absolute; left: 60px; top: 150px; width: 340px; padding: 12px; background: var(--surface); border: 1px solid var(--border-hover); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+  .popover h4 { margin: 0 0 8px; color: var(--navy); }
+  .field { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: 8px; margin: 6px 0; }
+  .field label { color: var(--muted); font-size: 13px; }
+  input[type=text], select { width: 100%; padding: 5px 8px; border: 1px solid var(--border-hover); border-radius: var(--radius); font: inherit; background: var(--surface); color: var(--text); }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip { padding: 2px 8px; border: 1px solid var(--border-hover); border-radius: 999px; font-size: 12px; background: var(--surface); }
+  .chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .chip.locked { opacity: .5; }
+  .check { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 2px; }
+  .hint { color: var(--muted); font-size: 12px; margin: 2px 0 0; }
+  .keys { display: flex; justify-content: flex-end; gap: 12px; color: var(--muted); font-size: 12px; margin-top: 8px; }
+  .settings .group { border-top: 1px solid var(--border); padding-top: 8px; margin-top: 8px; }
+  .lock { color: var(--amber); background: var(--amber-bg); padding: 4px 6px; border-radius: var(--radius); font-size: 12px; }
+  .note { margin: 16px 20px 24px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+  .note b { color: var(--navy); }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;
+  &lt;h1&gt;Page designer · one Add palette (mockup, 2026-10-03)&lt;/h1&gt;
+  &lt;p&gt;Click an item on the left: the right side shows the small box that opens where it is dropped, and the Settings panel for it. Nothing here is real code.&lt;/p&gt;
+&lt;/header&gt;
+
+&lt;div class=&quot;app&quot;&gt;
+  &lt;aside class=&quot;palette&quot;&gt;
+    &lt;h2&gt;Add&lt;/h2&gt;
+    &lt;h3&gt;Inputs &lt;small&gt;· the user types or chooses&lt;/small&gt;&lt;/h3&gt;
+    &lt;div class=&quot;grid&quot;&gt;
+      &lt;div class=&quot;item&quot; data-show=&quot;input&quot;&gt;✎ Input&lt;/div&gt;
+      &lt;div class=&quot;item&quot; data-show=&quot;choice&quot;&gt;▾ Choice&lt;/div&gt;
+      &lt;div class=&quot;item&quot; data-show=&quot;checkbox&quot;&gt;☑ Checkbox&lt;/div&gt;
+      &lt;div class=&quot;item&quot; data-show=&quot;table&quot;&gt;▤ Table&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;h3&gt;Show &lt;small&gt;· shown on the page&lt;/small&gt;&lt;/h3&gt;
+    &lt;div class=&quot;grid&quot;&gt;
+      &lt;div class=&quot;item&quot; data-show=&quot;text&quot;&gt;¶ Text&lt;/div&gt;
+      &lt;div class=&quot;item&quot; data-show=&quot;heading&quot;&gt;H Heading&lt;/div&gt;
+      &lt;div class=&quot;item&quot; data-show=&quot;plain&quot;&gt;ⓘ Note&lt;/div&gt;
+      &lt;div class=&quot;item&quot; data-show=&quot;plain&quot;&gt;▣ Image&lt;/div&gt;
+      &lt;div class=&quot;item&quot; data-show=&quot;plain&quot;&gt;↗ Link&lt;/div&gt;
+      &lt;div class=&quot;item&quot; data-show=&quot;list&quot;&gt;☰ List&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;h3&gt;Layout&lt;/h3&gt;
+    &lt;div class=&quot;grid&quot;&gt;
+      &lt;div class=&quot;item&quot; data-show=&quot;plain&quot;&gt;▭ Section&lt;/div&gt;
+      &lt;div class=&quot;item&quot; data-show=&quot;plain&quot;&gt;⧉ Tabs&lt;/div&gt;
+      &lt;div class=&quot;item&quot; data-show=&quot;plain&quot;&gt;▥ Row&lt;/div&gt;
+      &lt;div class=&quot;item&quot; data-show=&quot;plain&quot;&gt;␣ Spacer&lt;/div&gt;
+      &lt;div class=&quot;item&quot; data-show=&quot;plain&quot;&gt;— Divider&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;details&gt;&lt;summary&gt;Fields on this form&lt;span&gt;4&lt;/span&gt;&lt;a&gt;+ Add&lt;/a&gt;&lt;/summary&gt;&lt;/details&gt;
+    &lt;details&gt;&lt;summary&gt;Tables&lt;span&gt;2&lt;/span&gt;&lt;a&gt;+ New table&lt;/a&gt;&lt;/summary&gt;&lt;/details&gt;
+  &lt;/aside&gt;
+
+  &lt;main&gt;
+    &lt;div class=&quot;section&quot;&gt;
+      &lt;div class=&quot;section-title&quot;&gt;Request&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;
+        &lt;div class=&quot;box&quot;&gt;&lt;span class=&quot;label&quot;&gt;Start date&lt;/span&gt;&lt;span class=&quot;type&quot;&gt;Date&lt;/span&gt;&lt;span class=&quot;tag saved&quot;&gt;saved&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;box&quot;&gt;&lt;span class=&quot;label&quot;&gt;Leave type&lt;/span&gt;&lt;span class=&quot;type&quot;&gt;Choice · LeaveType&lt;/span&gt;&lt;span class=&quot;tag saved&quot;&gt;saved&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;box unsaved&quot;&gt;&lt;span class=&quot;label&quot;&gt;Days (calculated)&lt;/span&gt;&lt;span class=&quot;type&quot;&gt;Number&lt;/span&gt;&lt;span class=&quot;tag unsaved&quot;&gt;not saved&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;box&quot;&gt;&lt;span class=&quot;label&quot;&gt;Remaining days&lt;/span&gt;&lt;span class=&quot;type&quot;&gt;Text · from data&lt;/span&gt;&lt;span class=&quot;tag saved&quot;&gt;saved&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;box static&quot;&gt;&lt;span class=&quot;label&quot;&gt;Fill in the dates of your leave.&lt;/span&gt;&lt;span class=&quot;type&quot;&gt;Text&lt;/span&gt;&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;drop&quot;&gt;Dropped here ↓&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;popover&quot; id=&quot;popover&quot;&gt;&lt;/div&gt;
+  &lt;/main&gt;
+
+  &lt;aside class=&quot;settings&quot; id=&quot;settings&quot;&gt;&lt;/aside&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;note&quot;&gt;
+  &lt;b&gt;How it reads:&lt;/b&gt; every item is a piece of the page. &lt;b&gt;Saved&lt;/b&gt; turns it into a field: its value is kept with the request
+  (and process code reads it as &lt;code&gt;request.Form.StartDate&lt;/code&gt;). An &lt;b&gt;input that is not saved&lt;/b&gt; works on the page only
+  (page.js can read it, e.g. to calculate); it is empty again when the page opens. A &lt;b&gt;Text that is saved&lt;/b&gt; shows a value that
+  comes from data (read-only, written by the process code). Notes, images, links and layout are never saved.
+  A saved field&#x27;s type and &quot;Saved&quot; lock once requests have stored a value for it (old data stays readable).
+&lt;/div&gt;
+
+&lt;script&gt;
+  const views = {
+    input: {
+      pop: `&lt;h4&gt;Input&lt;/h4&gt;
+        &lt;div class=&quot;field&quot;&gt;&lt;label&gt;Label&lt;/label&gt;&lt;input type=&quot;text&quot; value=&quot;Start date&quot;&gt;&lt;/div&gt;
+        &lt;div class=&quot;field&quot;&gt;&lt;label&gt;Type&lt;/label&gt;&lt;div class=&quot;chips&quot;&gt;&lt;span class=&quot;chip&quot;&gt;Text&lt;/span&gt;&lt;span class=&quot;chip&quot;&gt;Number&lt;/span&gt;&lt;span class=&quot;chip&quot;&gt;Decimal&lt;/span&gt;&lt;span class=&quot;chip on&quot;&gt;Date&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;label class=&quot;check&quot;&gt;&lt;input type=&quot;checkbox&quot; checked&gt;&lt;span&gt;Saved with the request (a field)&lt;p class=&quot;hint&quot;&gt;Off: works on the page only; page.js can read it.&lt;/p&gt;&lt;/span&gt;&lt;/label&gt;
+        &lt;div class=&quot;keys&quot;&gt;&lt;span&gt;Esc: cancel&lt;/span&gt;&lt;span&gt;Enter: add&lt;/span&gt;&lt;/div&gt;`,
+      set: `&lt;h2&gt;Input · Start date&lt;/h2&gt;
+        &lt;div class=&quot;field&quot;&gt;&lt;label&gt;Label&lt;/label&gt;&lt;input type=&quot;text&quot; value=&quot;Start date&quot;&gt;&lt;/div&gt;
+        &lt;div class=&quot;field&quot;&gt;&lt;label&gt;Type&lt;/label&gt;&lt;div class=&quot;chips&quot;&gt;&lt;span class=&quot;chip locked&quot;&gt;Text&lt;/span&gt;&lt;span class=&quot;chip locked&quot;&gt;Number&lt;/span&gt;&lt;span class=&quot;chip locked&quot;&gt;Decimal&lt;/span&gt;&lt;span class=&quot;chip on&quot;&gt;Date&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;div class=&quot;field&quot;&gt;&lt;label&gt;Saved&lt;/label&gt;&lt;span class=&quot;lock&quot;&gt;Yes · locked: 12 requests stored a value&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;group&quot;&gt;&lt;h3&gt;On &quot;Manager approval&quot;&lt;/h3&gt;&lt;div class=&quot;chips&quot;&gt;&lt;span class=&quot;chip&quot;&gt;Hidden&lt;/span&gt;&lt;span class=&quot;chip on&quot;&gt;Read-only&lt;/span&gt;&lt;span class=&quot;chip&quot;&gt;Editable&lt;/span&gt;&lt;span class=&quot;chip&quot;&gt;Required&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;div class=&quot;group&quot;&gt;&lt;h3&gt;Text · Box · Spacing · Layout&lt;/h3&gt;&lt;p class=&quot;hint&quot;&gt;(as today)&lt;/p&gt;&lt;/div&gt;`
+    },
+    choice: {
+      pop: `&lt;h4&gt;Choice&lt;/h4&gt;
+        &lt;div class=&quot;field&quot;&gt;&lt;label&gt;Label&lt;/label&gt;&lt;input type=&quot;text&quot; value=&quot;Leave type&quot;&gt;&lt;/div&gt;
+        &lt;div class=&quot;field&quot;&gt;&lt;label&gt;Records from&lt;/label&gt;&lt;select&gt;&lt;optgroup label=&quot;This process&quot;&gt;&lt;option selected&gt;LeaveType&lt;/option&gt;&lt;option&gt;Leave&lt;/option&gt;&lt;/optgroup&gt;&lt;optgroup label=&quot;People&quot;&gt;&lt;option&gt;Started by&lt;/option&gt;&lt;option&gt;Acting user&lt;/option&gt;&lt;/optgroup&gt;&lt;optgroup label=&quot;Product tables&quot;&gt;&lt;option&gt;User&lt;/option&gt;&lt;option&gt;Position&lt;/option&gt;&lt;option&gt;Department&lt;/option&gt;&lt;/optgroup&gt;&lt;/select&gt;&lt;/div&gt;
+        &lt;label class=&quot;check&quot;&gt;&lt;input type=&quot;checkbox&quot; checked&gt;&lt;span&gt;Saved with the request (a field)&lt;/span&gt;&lt;/label&gt;
+        &lt;p class=&quot;hint&quot;&gt;Shown by and what it fills are set on the right afterwards (defaults: its name).&lt;/p&gt;
+        &lt;div class=&quot;keys&quot;&gt;&lt;span&gt;Esc: cancel&lt;/span&gt;&lt;span&gt;Enter: add&lt;/span&gt;&lt;/div&gt;`,
+      set: `&lt;h2&gt;Choice · Leave type&lt;/h2&gt;
+        &lt;div class=&quot;field&quot;&gt;&lt;label&gt;Label&lt;/label&gt;&lt;input type=&quot;text&quot; value=&quot;Leave type&quot;&gt;&lt;/div&gt;
+        &lt;div class=&quot;field&quot;&gt;&lt;label&gt;Records from&lt;/label&gt;&lt;input type=&quot;text&quot; value=&quot;LeaveType (this process)&quot; disabled&gt;&lt;/div&gt;
+        &lt;div class=&quot;field&quot;&gt;&lt;label&gt;Shown by&lt;/label&gt;&lt;div class=&quot;chips&quot;&gt;&lt;span class=&quot;chip on&quot;&gt;Name&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;div class=&quot;field&quot;&gt;&lt;label&gt;Also fills&lt;/label&gt;&lt;div class=&quot;chips&quot;&gt;&lt;span class=&quot;chip&quot;&gt;DefaultDays → Days&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;div class=&quot;field&quot;&gt;&lt;label&gt;Saved&lt;/label&gt;&lt;span class=&quot;chip on&quot;&gt;Yes&lt;/span&gt;&lt;/div&gt;`
+    },
+    checkbox: {
+      pop: `&lt;h4&gt;Checkbox&lt;/h4&gt;
+        &lt;div class=&quot;field&quot;&gt;&lt;label&gt;Label&lt;/label&gt;&lt;input type=&quot;text&quot; value=&quot;Half day&quot;&gt;&lt;/div&gt;
+        &lt;label class=&quot;check&quot;&gt;&lt;input type=&quot;checkbox&quot; checked&gt;&lt;span&gt;Saved with the request (a field)&lt;/span&gt;&lt;/label&gt;
+        &lt;div class=&quot;keys&quot;&gt;&lt;span&gt;Esc: cancel&lt;/span&gt;&lt;span&gt;Enter: add&lt;/span&gt;&lt;/div&gt;`,
+      set: `&lt;h2&gt;Checkbox · Half day&lt;/h2&gt;&lt;div class=&quot;field&quot;&gt;&lt;label&gt;Label&lt;/label&gt;&lt;input type=&quot;text&quot; value=&quot;Half day&quot;&gt;&lt;/div&gt;&lt;div class=&quot;field&quot;&gt;&lt;label&gt;Saved&lt;/label&gt;&lt;span class=&quot;chip on&quot;&gt;Yes&lt;/span&gt;&lt;/div&gt;`
+    },
+    table: {
+      pop: `&lt;h4&gt;Table&lt;/h4&gt;
+        &lt;div class=&quot;field&quot;&gt;&lt;label&gt;Label&lt;/label&gt;&lt;input type=&quot;text&quot; value=&quot;Expenses&quot;&gt;&lt;/div&gt;
+        &lt;label class=&quot;check&quot;&gt;&lt;input type=&quot;checkbox&quot; checked&gt;&lt;span&gt;Saved with the request (a field)&lt;/span&gt;&lt;/label&gt;
+        &lt;p class=&quot;hint&quot;&gt;Its columns are added on the right once it is on the page.&lt;/p&gt;
+        &lt;div class=&quot;keys&quot;&gt;&lt;span&gt;Esc: cancel&lt;/span&gt;&lt;span&gt;Enter: add&lt;/span&gt;&lt;/div&gt;`,
+      set: `&lt;h2&gt;Table · Expenses&lt;/h2&gt;&lt;div class=&quot;field&quot;&gt;&lt;label&gt;Columns&lt;/label&gt;&lt;div class=&quot;chips&quot;&gt;&lt;span class=&quot;chip&quot;&gt;Date&lt;/span&gt;&lt;span class=&quot;chip&quot;&gt;Amount&lt;/span&gt;&lt;span class=&quot;chip&quot;&gt;+ Column&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;`
+    },
+    text: {
+      pop: `&lt;h4&gt;Text&lt;/h4&gt;
+        &lt;div class=&quot;field&quot;&gt;&lt;label&gt;Text&lt;/label&gt;&lt;input type=&quot;text&quot; value=&quot;Fill in the dates of your leave.&quot;&gt;&lt;/div&gt;
+        &lt;label class=&quot;check&quot;&gt;&lt;input type=&quot;checkbox&quot;&gt;&lt;span&gt;Saved: show a value from data&lt;p class=&quot;hint&quot;&gt;On: a read-only field the process code fills (e.g. &quot;Remaining days&quot;).&lt;/p&gt;&lt;/span&gt;&lt;/label&gt;
+        &lt;div class=&quot;keys&quot;&gt;&lt;span&gt;Esc: cancel&lt;/span&gt;&lt;span&gt;Enter: add&lt;/span&gt;&lt;/div&gt;`,
+      set: `&lt;h2&gt;Text&lt;/h2&gt;&lt;div class=&quot;field&quot;&gt;&lt;label&gt;Text&lt;/label&gt;&lt;input type=&quot;text&quot; value=&quot;Fill in the dates of your leave.&quot;&gt;&lt;/div&gt;
+        &lt;div class=&quot;field&quot;&gt;&lt;label&gt;Saved&lt;/label&gt;&lt;span class=&quot;chip&quot;&gt;No · fixed text&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;group&quot;&gt;&lt;h3&gt;Text · Box · Spacing&lt;/h3&gt;&lt;p class=&quot;hint&quot;&gt;(as today)&lt;/p&gt;&lt;/div&gt;`
+    },
+    heading: {
+      pop: `&lt;h4&gt;Heading&lt;/h4&gt;
+        &lt;div class=&quot;field&quot;&gt;&lt;label&gt;Text&lt;/label&gt;&lt;input type=&quot;text&quot; value=&quot;Your leave&quot;&gt;&lt;/div&gt;
+        &lt;label class=&quot;check&quot;&gt;&lt;input type=&quot;checkbox&quot;&gt;&lt;span&gt;Saved: show a value from data&lt;/span&gt;&lt;/label&gt;
+        &lt;div class=&quot;keys&quot;&gt;&lt;span&gt;Esc: cancel&lt;/span&gt;&lt;span&gt;Enter: add&lt;/span&gt;&lt;/div&gt;`,
+      set: `&lt;h2&gt;Heading&lt;/h2&gt;&lt;div class=&quot;field&quot;&gt;&lt;label&gt;Text&lt;/label&gt;&lt;input type=&quot;text&quot; value=&quot;Your leave&quot;&gt;&lt;/div&gt;&lt;div class=&quot;field&quot;&gt;&lt;label&gt;Size&lt;/label&gt;&lt;div class=&quot;chips&quot;&gt;&lt;span class=&quot;chip on&quot;&gt;Large&lt;/span&gt;&lt;span class=&quot;chip&quot;&gt;Small&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;`
+    },
+    list: {
+      pop: `&lt;h4&gt;List&lt;/h4&gt;
+        &lt;div class=&quot;field&quot;&gt;&lt;label&gt;Records from&lt;/label&gt;&lt;select&gt;&lt;optgroup label=&quot;This process&quot;&gt;&lt;option selected&gt;Leave&lt;/option&gt;&lt;/optgroup&gt;&lt;optgroup label=&quot;Product tables&quot;&gt;&lt;option&gt;User&lt;/option&gt;&lt;/optgroup&gt;&lt;/select&gt;&lt;/div&gt;
+        &lt;p class=&quot;hint&quot;&gt;Columns, order and filter are set on the right afterwards.&lt;/p&gt;
+        &lt;div class=&quot;keys&quot;&gt;&lt;span&gt;Esc: cancel&lt;/span&gt;&lt;span&gt;Enter: add&lt;/span&gt;&lt;/div&gt;`,
+      set: `&lt;h2&gt;List · Leave&lt;/h2&gt;&lt;div class=&quot;field&quot;&gt;&lt;label&gt;Columns&lt;/label&gt;&lt;div class=&quot;chips&quot;&gt;&lt;span class=&quot;chip on&quot;&gt;StartDate&lt;/span&gt;&lt;span class=&quot;chip on&quot;&gt;Days&lt;/span&gt;&lt;span class=&quot;chip&quot;&gt;Note&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;field&quot;&gt;&lt;label&gt;Rows&lt;/label&gt;&lt;select&gt;&lt;option&gt;of the person who started the request&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;`
+    },
+    plain: {
+      pop: `&lt;h4&gt;Dropped at once&lt;/h4&gt;&lt;p class=&quot;hint&quot;&gt;Notes, images, links and layout need no question: they go on the page, their settings are on the right.&lt;/p&gt;`,
+      set: `&lt;h2&gt;Its own settings&lt;/h2&gt;&lt;p class=&quot;hint&quot;&gt;Content · Text · Box · Spacing · Layout (as today). No &quot;Saved&quot;: they are never saved.&lt;/p&gt;`
+    }
+  };
+  const show = (key, item) =&gt; {
+    document.querySelectorAll(&#x27;.item&#x27;).forEach(i =&gt; i.classList.toggle(&#x27;on&#x27;, i === item));
+    document.getElementById(&#x27;popover&#x27;).innerHTML = views[key].pop;
+    document.getElementById(&#x27;settings&#x27;).innerHTML = views[key].set;
+  };
+  document.querySelectorAll(&#x27;.item&#x27;).forEach(item =&gt; item.addEventListener(&#x27;click&#x27;, () =&gt; show(item.dataset.show, item)));
+  show(&#x27;input&#x27;, document.querySelector(&#x27;[data-show=&quot;input&quot;]&#x27;));
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+</details>
+
+<script>
+  const tableRead = (column, row) => `
+    <div class="sub" data-sub="read" hidden>
+      <div class="inline">
+        <select aria-label="Table"><optgroup label="This process"><option>LeaveBalance</option><option>Leave</option></optgroup><optgroup label="People"><option>Started by</option><option>Acting user</option></optgroup><optgroup label="Product tables"><option>User</option><option>Position</option></optgroup></select>
+        <select aria-label="Column"><option>${column}</option></select>
+        <select aria-label="Which row"><option>${row}</option><option>the first one</option><option>of the acting user</option><option>chosen in "Leave type"</option></select>
+      </div>
+      <div class="radio hint"><label><input type="radio" name="r" checked> once, when it is empty</label><label><input type="radio" name="r"> again on every step</label></div>
+    </div>`;
+  const tableWrite = (column) => `
+    <div class="sub" data-sub="write" hidden>
+      <div class="inline">
+        <select aria-label="Table"><optgroup label="This process"><option>Leave</option><option>LeaveBalance</option></optgroup></select>
+        <select aria-label="Column"><option>${column}</option></select>
+        <select aria-label="When"><option>on "Submit"</option><option>on "Approve"</option></select>
+      </div>
+      <div class="radio hint"><label><input type="radio" name="w" checked> a new row (linked to this request)</label><label><input type="radio" name="w"> the row read above</label></div>
+    </div>`;
+  const backend = (on, locked) => `
+    <div class="opt"><label><input type="checkbox" data-opt="backend" ${on ? 'checked' : ''} ${locked ? 'disabled' : ''}> Backend field <small>saved with the request → request.Form.Days</small>${locked ? ' <span class="locked">' + locked + '</span>' : ''}</label></div>`;
+  const read = (column, row, label = 'Read from a table', small = 'fills it when the page opens') => `
+    <div class="opt"><label><input type="checkbox" data-opt="read"> ${label} <small>${small}</small></label>${tableRead(column, row)}</div>`;
+  const write = (column) => `
+    <div class="opt"><label><input type="checkbox" data-opt="write"> Write to a table <small>saves it when an action is taken</small></label>${tableWrite(column)}</div>`;
+
+  const code = {
+    field: `<h3>Form class (generated, .g.cs)</h3><pre>[Field("…field-guid…")]
+public int? Days { get; set; }</pre>`,
+    read: `<h3>Read: Sources/Days.cs</h3><pre>[FieldDefault("…field-guid…")]
+public int? DaysValue(PageRequest&lt;LeaveRequestFormData&gt; request) =>
+    request.Context.Data.Query&lt;LeaveBalance&gt;()
+        .Where(r => r.UserId == request.Context.Initiator.Id)
+        .Select(r => (int?)r.RemainingDays)
+        .FirstOrDefault();</pre>`,
+    write: `<h3>Write: Saves/LeaveOnSubmit.cs</h3><pre>[Action("…submit-action-guid…")]
+public void LeaveOnSubmit(ActionRequest&lt;LeaveRequestFormData&gt; request)
+{
+    request.Context.Data.Set&lt;Leave&gt;().Add(new Leave
+    {
+        RequestId = request.Context.InstanceId,
+        UserId = request.Context.Initiator.Id,
+        Days = request.Form.Days ?? 0,      // every field written to Leave on Submit
+    });
+}</pre>`,
+    lookup: `<h3>Choices: Sources/LeaveType.cs</h3><pre>[Lookup("…field-guid…")]
+public IEnumerable&lt;LookupItem&lt;LeaveRequestFormData&gt;&gt; LeaveTypeChoices(LookupRequest&lt;LeaveRequestFormData&gt; request) =>
+    request.Context.Data.Query&lt;LeaveType&gt;()
+        .Where(r => r.Name.Contains(request.Query))
+        .OrderBy(r => r.Name)
+        …</pre>`,
+    list: `<h3>List: Commands/LeaveList.cs</h3><pre>[Command("leaveList")]
+public object LeaveList(CommandRequest&lt;LeaveRequestFormData&gt; request) =>
+    request.Context.Data.Query&lt;Leave&gt;()
+        .Where(r => r.UserId == request.Context.Initiator.Id)
+        .Select(r => new { r.Id, r.StartDate, r.Days })
+        .ToList();</pre>`,
+    none: `<h3>Nothing</h3><p class="hint">Only page.html changes (and page.css when it is styled).</p>`,
+    pageOnly: `<h3>Page only</h3><p class="hint">No backend field: the box lives on the page; page.js reads it (page.field("days")). Its value is never sent or kept.</p>`
+  };
+
+  const views = {
+    number: {
+      dialog: `<h3>Add · Number</h3>
+        <div class="field"><label>Label</label><input type="text" value="Days"></div>
+        ${backend(true)}${read('RemainingDays', 'of the person who started')}${write('Days')}
+        <div class="keys"><span>Esc: cancel</span><span>Enter: add</span></div>`,
+      code: (o) => (o.backend ? code.field : code.pageOnly) + (o.read ? code.read : '') + (o.write ? code.write : '')
+    },
+    textbox: {
+      dialog: `<h3>Add · Text box</h3>
+        <div class="field"><label>Label</label><input type="text" value="Reason"></div>
+        <div class="field"><label>Type</label><select><option>Text</option><option>Decimal</option><option>Date</option></select></div>
+        ${backend(true)}${read('Note', 'of the person who started')}${write('Note')}
+        <div class="keys"><span>Esc: cancel</span><span>Enter: add</span></div>`,
+      code: (o) => (o.backend ? code.field.replace('int? Days', 'string? Reason') : code.pageOnly) + (o.read ? code.read : '') + (o.write ? code.write : '')
+    },
+    checkbox: {
+      dialog: `<h3>Add · Checkbox</h3>
+        <div class="field"><label>Label</label><input type="text" value="Half day"></div>
+        ${backend(true)}${read('IsHalfDay', 'of the person who started')}${write('IsHalfDay')}
+        <div class="keys"><span>Esc: cancel</span><span>Enter: add</span></div>`,
+      code: (o) => (o.backend ? code.field.replace('int? Days', 'bool? HalfDay') : code.pageOnly) + (o.read ? code.read : '') + (o.write ? code.write : '')
+    },
+    dropdown: {
+      dialog: `<h3>Add · Dropdown</h3>
+        <div class="field"><label>Label</label><input type="text" value="Leave type"></div>
+        <div class="opt"><label><input type="checkbox" checked disabled> Choices from a table <small>required for a dropdown</small></label>
+          <div class="sub"><div class="inline">
+            <select aria-label="Table"><optgroup label="This process"><option>LeaveType</option></optgroup><optgroup label="Product tables"><option>User</option><option>Position</option></optgroup></select>
+            <select aria-label="Shown by"><option>Name</option></select>
+            <select aria-label="Also fills"><option>also fill: DefaultDays → Days</option><option>(nothing else)</option></select>
+          </div></div></div>
+        ${backend(true)}${write('LeaveTypeId')}
+        <div class="keys"><span>Esc: cancel</span><span>Enter: add</span></div>`,
+      code: (o) => (o.backend ? code.field.replace('int? Days', 'Reference? LeaveType') : code.pageOnly) + code.lookup + (o.write ? code.write.replace('Days = request.Form.Days ?? 0', 'LeaveTypeId = request.Form.LeaveType!.Id') : '')
+    },
+    grid: {
+      dialog: `<h3>Add · Grid</h3>
+        <div class="field"><label>Label</label><input type="text" value="Expenses"></div>
+        ${backend(true, 'a grid always keeps its rows')}${write('one row per grid row')}
+        <p class="hint">Its columns are added on the right once it is on the page.</p>
+        <div class="keys"><span>Esc: cancel</span><span>Enter: add</span></div>`,
+      code: (o) => code.field.replace('int? Days', 'List<ExpensesRow>? Expenses') + (o.write ? code.write.replace('.Add(new Leave', '.Add(new Expense /* for each row */') : '')
+    },
+    list: {
+      dialog: `<h3>Add · List</h3>
+        <div class="opt"><label><input type="checkbox" checked disabled> Rows from a table <small>required for a list</small></label>
+          <div class="sub"><div class="inline">
+            <select aria-label="Table"><optgroup label="This process"><option>Leave</option></optgroup><optgroup label="Product tables"><option>User</option></optgroup></select>
+            <select aria-label="Columns"><option>StartDate, Days</option></select>
+            <select aria-label="Rows"><option>of the person who started</option><option>all rows</option></select>
+          </div></div></div>
+        <div class="keys"><span>Esc: cancel</span><span>Enter: add</span></div>`,
+      code: () => code.list
+    },
+    text: {
+      dialog: `<h3>Add · Text</h3>
+        <div class="field"><label>Text</label><input type="text" value="Remaining days"></div>
+        ${read('RemainingDays', 'of the person who started', 'Value from a table', 'shown read-only, kept with the request')}
+        <div class="keys"><span>Esc: cancel</span><span>Enter: add</span></div>`,
+      code: (o) => (o.read ? code.field + code.read : code.none)
+    },
+    image: {
+      dialog: `<h3>Add · Image</h3>
+        <div class="field"><label>Address</label><input type="text" value="https://…"></div>
+        ${read('PhotoUrl', 'of the person who started', 'Address from a table', 'e.g. the person\'s photo')}
+        <div class="keys"><span>Esc: cancel</span><span>Enter: add</span></div>`,
+      code: (o) => (o.read ? code.field.replace('int? Days', 'string? Photo') + code.read : code.none)
+    },
+    plain: {
+      dialog: `<h3>Dropped at once</h3><p class="hint">Notes, links, sections, tabs, rows, spacers and dividers need no question: they go on the page; their settings are on the right.</p>`,
+      code: () => code.none
+    }
+  };
+
+  let current = 'number';
+  const options = () => Object.fromEntries([...document.querySelectorAll('#dialog [data-opt]')].map(c => [c.dataset.opt, c.checked]));
+  const renderCode = () => {
+    document.getElementById('code').innerHTML = '<h2>What gets written</h2>' + views[current].code(options());
+  };
+  const show = (key, item) => {
+    current = key;
+    document.querySelectorAll('.item').forEach(i => i.classList.toggle('on', i === item));
+    const dialog = document.getElementById('dialog');
+    dialog.innerHTML = views[key].dialog;
+    dialog.querySelectorAll('[data-opt]').forEach(check => check.addEventListener('change', () => {
+      const sub = check.closest('.opt').querySelector('.sub');
+      if (sub && check.dataset.opt !== 'backend') sub.hidden = !check.checked;
+      renderCode();
+    }));
+    renderCode();
+  };
+  document.querySelectorAll('.item').forEach(item => item.addEventListener('click', () => show(item.dataset.show, item)));
+  show('number', document.querySelector('[data-show="number"]'));
+</script>
+</body>
+</html>

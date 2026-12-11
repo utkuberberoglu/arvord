@@ -1,0 +1,379 @@
+/* Design screens: the process list and the designer (toolbar on top, the drawing on the left,
+   the selected item's panel on the right). The designer page never scrolls; the drawing and the
+   panel scroll inside their own columns. */
+
+body[data-screen="designer"] {
+  height: 100vh;
+  overflow: hidden;
+}
+
+body[data-screen="designer"] .content {
+  min-height: 0;
+}
+
+/* The toolbar of both views of a process (flow, pages): three fixed zones, so nothing moves when
+   switching views; always one line. Left: the process (its name, and in the flow Rename and its
+   state); centre: the Flow | Pages switch, a third of the way in while there is room; right: the
+   view's own tools, the save status, what blocks the main action (the flow's problem count, the
+   page's "Layout not saved"), the main action last. The left zone gives way first (the name ends
+   in "...", the whole name on hover); the right one keeps its pieces, so the zones never overlap.
+   (The sidebar's Design item is the way back to the process list.) */
+.designer-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(min-content, 2fr); /* the switch sits a third of the way in */
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+}
+
+.toolbar-left,
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.toolbar-right {
+  justify-content: flex-end;
+}
+
+.toolbar-right > * {
+  flex: none;
+}
+
+/* One line always: a long status ("Field saved · save the page...") is cut, the whole text on hover. */
+/* "Rename" stays one word on one line, like the chips. */
+.toolbar-left .btn-link {
+  flex: none;
+  white-space: nowrap;
+}
+
+.toolbar-right .save-status {
+  flex: 0 1 auto;
+  max-width: var(--toolbar-status-width);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toolbar-left .designer-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toolbar-right .save-status {
+  margin-left: 0;
+}
+
+.designer-title {
+  font-size: var(--text-heading-sm);
+  line-height: var(--leading-heading-sm);
+}
+
+.designer-page {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto; /* flow - panel (folds away) */
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.designer-error {
+  grid-column: 1 / -1;
+  margin: var(--space-sm) var(--space-md) 0;
+}
+
+.designer-canvas {
+  grid-row: 2;
+  padding: var(--space-md);
+  background: var(--color-canvas); /* plain (user, 2026-10-29: no dots) */
+}
+
+.designer-page > bpm-side-panel {
+  grid-row: 2;
+  width: var(--design-side-width);
+}
+
+.designer-page > bpm-side-panel.is-collapsed {
+  width: 0;
+}
+
+.designer-side {
+  overflow-y: auto;
+}
+
+/* Space is precious here: tight padding and gaps (the panel's own form gaps too) */
+.design-panel {
+  padding: var(--space-sm) var(--space-md);
+}
+
+.design-panel.form {
+  gap: var(--space-sm);
+}
+
+.design-panel h3 {
+  margin: 0 0 var(--space-sm);
+}
+
+.design-panel-heading {
+  margin: var(--space-sm) 0 var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.design-problem-count {
+  flex: none;
+  white-space: nowrap;
+  padding: 0 var(--space-sm);
+  background: var(--color-error-bg);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-full);
+  color: var(--color-error);
+  font: inherit;
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.design-problem-count:hover,
+.design-problem-count:focus-visible {
+  background: var(--color-error);
+  color: var(--color-text-inverse);
+  outline: none;
+}
+
+.design-problem-count.is-warning {
+  background: var(--status-pending-bg);
+  border-color: var(--status-pending);
+  color: var(--status-pending);
+}
+
+.design-problem-count.is-warning:hover,
+.design-problem-count.is-warning:focus-visible {
+  background: var(--status-pending);
+  color: var(--color-text-inverse);
+}
+
+/* Problems: errors block saving a version, warnings do not; each selects its step or path */
+.design-problems {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.design-problems button {
+  width: 100%;
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius);
+  background: var(--color-error-bg);
+  color: var(--color-on-error-bg);
+  font: inherit;
+  font-size: var(--text-body-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.design-problems button.is-warning {
+  border-color: var(--status-pending);
+  background: var(--status-pending-bg);
+  color: var(--status-pending);
+}
+
+/* A step's actions in its panel */
+.design-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 var(--space-xs);
+  padding: 0;
+  list-style: none;
+}
+
+.design-actions li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--text-body-sm);
+}
+
+.design-actions li span {
+  flex: 1;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+
+/* The new-step dialog lists assignees: a little wider than a plain name dialog */
+#name-dialog:has([data-assign-row]:not([hidden])) {
+  width: min(var(--dialog-width-wide), calc(100vw - 2 * var(--space-md)));
+}
+
+/* Names in panel lists (an action on a step, a path of an action) open that item */
+.design-action-name {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  border: 0;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.design-action-name:hover,
+.design-action-name:focus-visible {
+  color: var(--color-cobalt);
+  text-decoration: underline;
+  outline: none;
+}
+
+.design-condition-mark {
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius);
+  background: var(--flow-tab-bg);
+  color: var(--flow-path);
+  font-size: var(--text-eyebrow);
+  font-weight: 700;
+}
+
+.design-ends-here {
+  margin: 0 0 var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+}
+
+/* Where an action can lead: one link per choice */
+.design-add {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-top: var(--space-xs);
+}
+
+/* A path's condition file: its full path (selectable, copyable) and a clear Open button */
+.design-file {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+  padding: var(--space-sm);
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.design-file .design-panel-heading {
+  margin: 0;
+}
+
+.design-file-path {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.design-file-path code {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+  font-size: var(--text-label-sm);
+  user-select: all;
+}
+
+.design-file-open {
+  display: flex;
+  gap: var(--space-sm);
+  margin-top: var(--space-xs);
+}
+
+/* "Remove condition" under the file box's Open: a small link, not stretched by the column */
+.design-file-remove {
+  align-self: flex-start;
+  padding-left: 0;
+}
+
+/* The step panel's actions: a ⚡ after a name whose own code is written (filled: it runs; outlined: not running yet) */
+.design-actions li .design-code-mark {
+  flex: none;
+  padding: 0 var(--space-xs);
+  border: 1px solid var(--code-running);
+  border-radius: var(--radius-full);
+  background: var(--code-running);
+  color: var(--code-running-ink);
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+}
+
+.design-actions li .design-code-mark.is-written {
+  border-style: dashed;
+  background: var(--code-written-bg);
+  color: var(--code-running);
+}
+
+.design-file-open select {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+/* When an action is offered: first time / when the step comes back */
+.design-visibility {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.design-visibility legend {
+  padding: 0;
+  margin-bottom: var(--space-xs);
+}
+
+.design-visibility label {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  color: var(--color-text);
+  font-size: var(--text-body-sm);
+  cursor: pointer;
+}
+
+.design-visibility label span {
+  color: var(--color-text-muted);
+}
+
+.design-visibility label:has(input:disabled) {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.design-visibility-note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+}
+

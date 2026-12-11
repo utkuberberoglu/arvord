@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.profile">BPM · Profile</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<!-- The person's own profile (user decision 2026-10-29; Sally), from the menu at the top right: on the left who they are
+     with their picture (the name, e-mail and position are the organization's, read only); on the right their settings,
+     a card each - today sign-in and security; more of their own settings come as more cards, never their e-mail. -->
+<body class="shell" data-screen="profile">
+  <bpm-sidebar class="sidebar" active=""></bpm-sidebar>
+
+  <div class="content">
+    <header class="topbar">
+      <a href="/" class="back-link" title="Back to the previous page" data-i18n="pages.back" data-i18n-attr="title:pages.backTitle">← Back</a>
+    </header>
+
+    <main id="app" class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow" data-i18n="profilePage.me">Me</span>
+          <h1 data-i18n="profilePage.title">Profile</h1>
+        </div>
+      </div>
+
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <div class="profile-layout">
+        <!-- Who they are: the picture (choose one, or drop an image on it), the organization's facts. -->
+        <section class="card profile-identity" aria-label="You" data-i18n-attr="aria-label:profilePage.you">
+          <div class="profile-band"></div>
+          <div id="picture" class="profile-avatar" title="Drop a picture here, or choose one" data-i18n-attr="title:profilePage.dropPicture"></div>
+          <h2 id="name" class="profile-name">—</h2>
+          <span id="email" class="profile-line">—</span>
+          <span id="place" class="profile-line"></span>
+          <span id="admin" class="admin-badge" data-i18n="userMenu.administrator" hidden>Administrator</span>
+          <div class="profile-picture-actions">
+            <button type="button" class="btn-secondary profile-button" id="upload" data-i18n="profilePage.uploadPicture">Upload picture</button>
+            <button type="button" class="btn-link" id="remove" data-i18n="profilePage.removePicture" hidden>Remove picture</button>
+          </div>
+          <p class="profile-note" data-i18n="profilePage.pictureNote">Your picture is shown wherever you are: chat, tasks, processes, meetings. Your name, e-mail
+            and position are kept by your administrator.</p>
+          <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+        </section>
+
+        <div class="profile-settings">
+          <section class="card" aria-labelledby="security-title">
+            <header>
+              <h3 id="security-title" data-i18n="profilePage.security">Sign-in and security</h3>
+              <p class="profile-header-line" data-i18n="profilePage.securityLine">How you sign in, and what keeps someone else out.</p>
+            </header>
+            <div class="profile-setting">
+              <span class="profile-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="7.5" cy="16.5" r="4.5"/><path d="M10.7 13.3L21 3M17 7l3 3M14.5 9.5l2.5 2.5"/></svg>
+              </span>
+              <div class="profile-setting-text">
+                <strong data-i18n="profilePage.password">Password</strong>
+                <span data-i18n="profilePage.passwordLine">Changing it signs you out everywhere else.</span>
+              </div>
+              <button type="button" class="btn-secondary profile-button" id="password" data-i18n="accountDialog.changePassword">Change password</button>
+            </div>
+            <div class="profile-setting">
+              <span class="profile-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+              </span>
+              <div class="profile-setting-text">
+                <strong><span data-i18n="accountDialog.twoStep">Two-step sign-in</span> <span id="two-step-state" class="profile-state" hidden></span></strong>
+                <span id="two-step-line" data-i18n="profilePage.twoStepLine">After your password, a code from an app on your phone.</span>
+              </div>
+              <button type="button" class="btn-secondary profile-button" id="two-step" data-i18n="profilePage.setUp">Set up</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

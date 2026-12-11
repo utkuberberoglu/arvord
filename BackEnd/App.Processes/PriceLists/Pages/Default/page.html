@@ -1,0 +1,42 @@
+<section class="bpm-section" data-bpm-section="" data-columns="4" id="find">
+  <h2 class="bpm-section-title">Find</h2>
+  <div class="bpm-grid">
+    <bpm-field name="Search" data-span="3"></bpm-field>
+    <div data-span="1" data-new-list-cell=""><button type="button" class="btn-secondary" data-new-list="">New price list</button></div>
+  </div>
+  <p class="bpm-text" data-list-said="" role="status" hidden></p>
+</section>
+<section class="bpm-section" data-bpm-section="" data-columns="1" id="price-lists">
+  <div class="bpm-grid">
+    <bpm-tree command="rows" columns="Name,Currency,Items,Customers" labels="Name,Currency,Items priced,Customers" empty="No price lists match. Change the search above, or make one with New price list." loading="Loading price lists..."></bpm-tree>
+  </div>
+</section>
+<dialog class="dialog" data-list-dialog="" aria-labelledby="list-dialog-title">
+  <div class="form">
+    <h3 id="list-dialog-title" data-list-title="">New price list</h3>
+    <div class="bpm-section" data-columns="2">
+      <div class="bpm-grid">
+        <bpm-field name="ListName"></bpm-field>
+        <bpm-field name="Currency"></bpm-field>
+      </div>
+    </div>
+    <div data-list-remove="" hidden>
+      <hr class="bpm-divider">
+      <label class="field bpm-local is-check"><span>Remove from use</span><input type="checkbox" name="list-remove-from-use"></label>
+      <p class="form-text" data-remove-problem="" hidden></p>
+      <div class="confirm-bar" data-remove-confirm="" hidden>
+        <p data-remove-text=""></p>
+        <div class="confirm-actions">
+          <button type="button" class="btn-secondary" data-remove-keep="">Keep it in use</button>
+          <button type="button" class="btn-danger" data-remove-yes="">Remove from use</button>
+        </div>
+      </div>
+    </div>
+    <p class="form-error" data-list-error="" role="alert" hidden></p>
+    <div class="form-actions">
+      <button type="button" class="btn-secondary" data-list-cancel="">Cancel</button>
+      <button type="button" class="btn-primary" data-list-save="">Save</button>
+    </div>
+  </div>
+  <bpm-field name="PriceList"></bpm-field>
+</dialog>

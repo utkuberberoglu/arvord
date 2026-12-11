@@ -1,0 +1,76 @@
+# The product's paths: an update writes ONLY these (and deletes the ones the product no longer has).
+# Every path not here is the customer's and never changes in an update:
+#   BackEnd/App.Processes/**              (process code, pages, components, process migrations)
+#   BackEnd/WebApp.API/appsettings.json   (the connection string, the server's one address; comes once, at setup)
+#   Mobile/company/                       (the company's app: its name, icons, Firebase file, signing - setup
+#                                          brings the example once; release/build-mobile applies it in a temporary copy)
+#   Mobile/assets/settings.json           (the server the app talks to, serverUrl: the one place of it; setup brings
+#                                          an empty one once)
+#   the designs, the organization, the records and the process.* tables in the database
+# A line: a path relative to the repo root; a folder ends with "/". A line starting with "!" excludes (a part found
+# anywhere in the path). package.ps1 and update.ps1 read this file; this is the one list.
+
+BackEnd/App.Domain/
+BackEnd/App.Application/
+BackEnd/App.Persistence/
+BackEnd/App.Sdk/
+BackEnd/WebApp.API/
+BackEnd/App.Testing/
+BackEnd/App.Tests/
+BackEnd/CleanWebAPI.sln
+BackEnd/Processes.targets
+LICENSE
+BackEnd/ErrorListReadMe.txt
+FrontEnd/
+db/legacy/
+db/dev/
+db/README.md
+README.md
+CLAUDE.md
+docs/processes/
+release/product-paths.txt
+release/setup-paths.txt
+release/package.ps1
+release/update.ps1
+release/download-livekit.ps1
+release/build-assistant-app.ps1
+release/build-mobile.ps1
+release/build-mobile.sh
+release/test.ps1
+release/setup/
+Mobile/
+AssistantPC/
+
+!BackEnd/WebApp.API/appsettings.json
+!BackEnd/WebApp.API/App_Data/
+!/bin/
+!/obj/
+!/.vs/
+!.csproj.user
+!.pubxml.user
+!FrontEnd/node_modules/
+# The mobile app: the company's folder, and what Flutter, Gradle and Xcode make on a machine (never the product's).
+!Mobile/company/
+!Mobile/assets/settings.json
+!Mobile/build/
+!/.dart_tool/
+!/.idea/
+!.iml
+!Mobile/.flutter-plugins-dependencies
+!/.gradle/
+!/.cxx/
+!Mobile/android/local.properties
+!Mobile/android/gradlew
+!Mobile/android/gradle/wrapper/gradle-wrapper.jar
+!key.properties
+!.jks
+!.keystore
+!google-services.json
+!GeneratedPluginRegistrant.
+!/Pods/
+!/.symlinks/
+!/ephemeral/
+!Mobile/ios/Flutter/Generated.xcconfig
+!Mobile/ios/Flutter/flutter_export_environment.sh
+!/xcuserdata/
+!/DerivedData/

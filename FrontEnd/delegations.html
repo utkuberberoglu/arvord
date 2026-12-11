@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.delegations">BPM · Delegations</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<!-- One page, two views: the person's own delegations (from the user's name on Home) and, with ?all=1,
+     everyone's (Administration → Delegations). The rules are the backend's in both. -->
+<body class="shell" data-screen="delegations">
+  <bpm-sidebar class="sidebar" active="home"></bpm-sidebar>
+
+  <div class="content">
+    <header class="topbar">
+      <a href="/" class="back-link" id="back-home" title="Back to the previous page" data-i18n="pages.back" data-i18n-attr="title:pages.backTitle">← Back</a>
+    </header>
+
+    <main id="app" class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow" id="eyebrow" hidden></span>
+          <h1 id="title" data-i18n="userMenu.myDelegations">My delegations</h1>
+        </div>
+        <button type="button" class="btn-primary" id="new-delegation" data-i18n="delegationsPage.delegatePeriod">Delegate for a period</button>
+      </div>
+
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <!-- All of one's tasks for some days (dated delegations) -->
+      <section class="card">
+        <header>
+          <h3 data-i18n="delegationsPage.forPeriod">For a period</h3>
+          <p class="form-text" id="intro" data-i18n="delegationsPage.intro">While one runs, your delegate sees all your tasks and can do them; you still can too. It ends by itself on its last day.</p>
+        </header>
+        <table class="table" id="delegations-table">
+          <thead>
+            <tr>
+              <th data-i18n="delegationsPage.tasksOf">Tasks of</th>
+              <th data-i18n="delegationsPage.delegates">Delegates</th>
+              <th data-i18n="instance.when">When</th>
+              <th data-i18n="delegationsPage.state">State</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="delegations-body"></tbody>
+        </table>
+        <p class="empty" id="delegations-empty" data-i18n="delegationsPage.none" hidden>No delegation yet.</p>
+      </section>
+
+      <!-- One task at a time (Sally, 2026-11-15): the tasks waiting for you (Home's list), each to give to someone - they
+           can act on it too, and it stays with you. Not on everyone's page. -->
+      <section class="card" id="tasks-card" hidden>
+        <header>
+          <h3 data-i18n="delegationsPage.myTasks">My tasks</h3>
+          <p class="form-text" data-i18n="delegationsPage.myTasksIntro">Give one task to someone: they can act on it too, and it stays with you.</p>
+        </header>
+        <table class="table" id="tasks-table">
+          <thead>
+            <tr>
+              <th data-i18n="task.task">Task</th>
+              <th data-i18n="pages.startedBy">Started by</th>
+              <th data-i18n="pages.opened">Opened</th>
+              <th data-i18n="stepDelegations.delegatedTo">Delegated to</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tasks-body"></tbody>
+        </table>
+        <p class="empty" id="tasks-empty" data-i18n="home.nothingWaiting" hidden>Nothing is waiting for you.</p>
+      </section>
+    </main>
+  </div>
+
+  <!-- Giving one task to someone: who can act on it now and the people it was given to, saved as they change -->
+  <dialog id="task-dialog" class="dialog" aria-labelledby="task-dialog-title">
+    <div class="form">
+      <!-- The title takes the focus on opening: the picker's list does not open by itself -->
+      <h3 id="task-dialog-title" tabindex="-1" autofocus data-i18n="delegationsPage.delegateTask">Delegate a task</h3>
+      <p class="form-text" id="task-dialog-what"></p>
+      <span class="history-note" data-i18n="delegationsPage.canActNow">Can act now</span>
+      <bpm-step-delegations id="task-delegates"></bpm-step-delegations>
+      <div class="form-actions">
+        <button type="button" class="btn-primary" id="task-dialog-done" data-i18n="common.done">Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="delegation-dialog" class="dialog" aria-labelledby="delegation-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="delegation-dialog-title" data-i18n="delegationsPage.delegateTasks">Delegate tasks</h3>
+      <label class="field" id="from-field" hidden><span data-i18n="delegationsPage.tasksOf">Tasks of</span><select name="from"></select></label>
+      <div class="form-row">
+        <label class="field"><span data-i18n="delegationsPage.firstDay">First day</span><input name="start" type="date" required></label>
+        <label class="field"><span data-i18n="delegationsPage.lastDay">Last day</span><input name="end" type="date" required></label>
+      </div>
+      <p class="form-text" id="period" aria-live="polite"></p>
+      <div class="field"><span data-i18n="delegationsPage.delegates">Delegates</span><bpm-assignee-picker id="delegates"></bpm-assignee-picker></div>
+      <p class="form-text" data-i18n="delegationsPage.rule">The delegates can do the tasks from the start of the first day to the end of the last one; the person still can too.</p>
+      <p class="form-error" data-error role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-primary" data-i18n="delegationsPage.delegate">Delegate</button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="delegation-row">
+    <tr>
+      <td data-cell="from"></td>
+      <td data-cell="to"></td>
+      <td data-cell="when" class="delegation-when"></td>
+      <td data-cell="state"></td>
+      <td data-cell="actions" class="delegation-actions"></td>
+    </tr>
+  </template>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.data">BPM · List</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<!-- A list page of the processes' data (the menu's Inventory group: Stock, Companies, Quotes…): the rows the process
+     code reads straight from its tables; a row opens in place (its components, its lines, its notes). Who may open
+     it and what it shows are the backend's. The filter and the search are in the address. -->
+<body class="shell" data-screen="data">
+  <bpm-sidebar class="sidebar"></bpm-sidebar>
+
+  <div class="content">
+    <main id="app" class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow" id="group">…</span>
+          <h1 id="title">…</h1>
+        </div>
+      </div>
+
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <form class="card audit-bar" id="bar" action="data.html" method="get">
+        <span class="audit-areas" id="filters"></span>
+        <span class="bpm-downloads" id="downloads"></span>
+        <label class="field data-search"><span data-i18n="common.search">Search</span>
+          <input name="q" id="search" type="search" autocomplete="off">
+        </label>
+        <input type="hidden" name="list" id="list-id">
+        <input type="hidden" name="filter" id="filter">
+      </form>
+
+      <div class="card data-card">
+        <bpm-tree id="tree"></bpm-tree>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

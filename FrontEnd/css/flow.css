@@ -1,0 +1,671 @@
+/* Instance page: meta list, flow diagram (bpm-flow SVG), legend. */
+
+.back-link {
+  font-size: var(--text-label-md);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  margin-right: auto;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xl);
+  margin: 0;
+}
+
+.meta dt {
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.meta dd {
+  margin: var(--space-xs) 0 0;
+  font-size: var(--text-body-md);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.legend {
+  display: flex;
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-label-sm);
+  color: var(--color-text-muted);
+}
+
+.legend li::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--state);
+  background: var(--state-bg);
+}
+
+/* One variable pair per state; the legend and the cards read the same tokens. */
+.legend li[data-state="completed"],
+bpm-flow .node.state-completed  { --state: var(--flow-completed);  --state-bg: var(--flow-completed-bg); }
+.legend li[data-state="pending"],
+bpm-flow .node.state-pending    { --state: var(--flow-pending);    --state-bg: var(--flow-pending-bg); }
+.legend li[data-state="notreached"],
+bpm-flow .node.state-notreached { --state: var(--flow-notreached); --state-bg: var(--flow-notreached-bg); }
+
+.legend li[data-state="notreached"]::before {
+  border-style: dashed;
+}
+
+/* The step history (owner 2026-12-02: in columns; Sally): the product's .table, one line a row. By - who did it or is waited
+   for - takes the room the other columns leave and cuts its text with "…" (whole on hover), never narrower than
+   --history-by-min (a phone: --history-by-min-phone); the step's name and the timer stop at --history-cell-max; When is
+   right-aligned so the times line up. Narrower than that, the table scrolls inside its card - the product's way for a
+   wide table (Tickets, data lists). */
+.history-scroll {
+  overflow-x: auto;
+  container-type: inline-size;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+.history-table td {
+  white-space: nowrap;
+}
+
+.history-table td:not(.history-by) {
+  width: 1%;
+}
+
+.history-table td:first-child > a {
+  display: block;
+  max-width: var(--history-cell-max);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-table .list-row-timer {
+  display: inline-block;
+  max-width: var(--history-cell-max);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+.history-table .history-by {
+  min-width: var(--history-by-min);
+}
+
+@media (max-width: 768px) {
+  .history-table .history-by {
+    min-width: var(--history-by-min-phone);
+  }
+}
+
+/* By's lines add no width of their own: as wide as the column */
+.history-by > * {
+  width: 0;
+  min-width: 100%;
+}
+
+.history-by-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Why nobody can act: the one second line a row may take, wrapping inside the column */
+.history-by > .history-note {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.history-table .history-when {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* "Show details": a quiet line under every row, read with it - no line between them, lit and opened together */
+.history-table tr:has(+ .history-more) > td {
+  border-bottom: 0;
+}
+
+.history-table .history-more > td {
+  padding-top: 0;
+  font-weight: 400;
+  white-space: normal;
+}
+
+.history-table tbody tr:hover + .history-more > td,
+.history-table tbody tr:has(+ .history-more:hover) > td {
+  background: var(--color-tint-hover);
+}
+
+.history-table .history-more {
+  cursor: pointer;
+}
+
+/* While the table scrolls inside its card (a phone) the line stays in sight, as wide as the card */
+.history-more .history-note {
+  position: sticky;
+  left: var(--space-lg);
+  max-width: calc(100cqi - 2 * var(--space-lg));
+}
+
+/* The flow page's drawing (user, 2026-11-15): inside <bpm-zoom-view>, fitted on opening so the whole process shows; as
+   tall as the drawing up to a limit, then it scrolls. The margin is the drawing's own, so fitting counts it too. */
+.flow-view {
+  max-height: var(--flow-view-max-height);
+}
+
+.flow-view > bpm-flow {
+  padding: var(--space-lg);
+}
+
+bpm-flow {
+  display: block;
+  width: max-content;   /* as wide as the drawing, so scrolling and "Fit" see all of it */
+}
+
+bpm-flow svg {
+  display: block;
+  max-width: none;   /* natural size: never shrunk to fit, so lines stay as drawn */
+  overflow: visible;
+  font-family: var(--font-body);
+}
+
+/* Arrows: orthogonal with rounded corners; the taken path solid, the rest dashed and muted */
+bpm-flow .edge {
+  fill: none;
+  stroke: var(--flow-line);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+bpm-flow .edge.is-traversed {
+  stroke: var(--flow-completed);
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+}
+
+bpm-flow marker path {
+  fill: var(--flow-line);
+}
+
+bpm-flow marker#arrow-traversed path {
+  fill: var(--flow-completed);
+}
+
+/* Step card: tinted by its state, state-colored border, strip and badge */
+bpm-flow .card {
+  fill: var(--state-bg);
+  stroke: var(--state);
+  stroke-width: 1.5;
+}
+
+bpm-flow .kind-strip {
+  fill: var(--state);
+}
+
+bpm-flow .state-pending .card,
+bpm-flow .state-overdue .card {
+  stroke-width: 2.5;
+}
+
+bpm-flow .state-notreached .card {
+  stroke-dasharray: 5 4;
+}
+
+bpm-flow .badge circle {
+  fill: var(--state);
+}
+
+bpm-flow .state-notreached .badge circle {
+  fill: var(--color-surface);
+  stroke: var(--state);
+  stroke-width: 1.5;
+}
+
+bpm-flow .badge-mark {
+  fill: none;
+  stroke: var(--color-text-inverse);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+bpm-flow .node-title {
+  font-family: var(--font-heading);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  fill: var(--color-text);
+  dominant-baseline: middle;
+}
+
+bpm-flow .node-sub {
+  font-size: var(--text-eyebrow);
+  fill: var(--color-text-muted);
+  dominant-baseline: middle;
+}
+
+bpm-flow .state-notreached .node-title {
+  fill: var(--color-text-muted);
+}
+
+bpm-flow .state-overdue .node-title {
+  fill: var(--flow-overdue);
+}
+
+/* Action rows inside the card; each ends in its port on the right edge */
+bpm-flow .port-divider {
+  stroke: var(--state);
+  stroke-opacity: 0.25;
+}
+
+bpm-flow .port-label {
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  fill: var(--color-text-muted);
+  text-anchor: end;
+  dominant-baseline: middle;
+}
+
+bpm-flow .port-dot {
+  fill: var(--color-surface);
+  stroke: var(--flow-line);
+  stroke-width: 1.5;
+}
+
+/* The choices a waiting step offers */
+bpm-flow .state-pending .port-label,
+bpm-flow .state-overdue .port-label {
+  fill: var(--state);
+}
+
+bpm-flow .state-pending .port-dot,
+bpm-flow .state-overdue .port-dot {
+  stroke: var(--state);
+}
+
+/* Nobody can act on the step: red subtitle and a warning mark on the card */
+bpm-flow .node-sub.is-problem {
+  fill: var(--color-error);
+  font-weight: 600;
+}
+
+bpm-flow .warning path:first-child {
+  fill: var(--color-error);
+  stroke: var(--color-error);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+bpm-flow .warning-mark {
+  fill: none;
+  stroke: var(--color-text-inverse);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+bpm-flow .node {
+  cursor: default;
+  outline: none;
+}
+
+bpm-flow .node:focus-visible .card {
+  stroke: var(--color-accent);
+  stroke-width: 2.5;
+}
+
+/* Hover card: who the step waits for. Fixed, so the scrolling canvas never clips it. */
+.flow-popover {
+  position: fixed;
+  z-index: 10;
+  width: max-content;
+  max-width: 320px;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
+  color: var(--color-text-body);
+  font-size: var(--text-label-sm);
+  line-height: var(--leading-label-sm);
+  pointer-events: none;
+}
+
+.flow-popover[hidden] {
+  display: none;
+}
+
+.flow-popover-title {
+  display: block;
+  margin-bottom: var(--space-xs);
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-label-md);
+}
+
+.flow-popover-line {
+  margin: 2px 0;
+}
+
+.flow-popover-line.is-muted {
+  color: var(--color-text-muted);
+}
+
+.flow-popover-line.is-overdue {
+  color: var(--flow-overdue);
+  font-weight: 600;
+}
+
+.flow-popover-line.is-problem {
+  margin-top: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--color-error-bg);
+  border-radius: var(--radius);
+  color: var(--color-on-error-bg);
+  font-weight: 600;
+}
+
+.flow-popover-heading {
+  margin-top: var(--space-sm);
+  color: var(--color-text-muted);
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.flow-popover-people {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow-popover-people li {
+  display: flex;
+  flex-direction: column;
+  padding: 2px 0;
+}
+
+.flow-popover-name {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.flow-popover-detail {
+  color: var(--color-text-muted);
+}
+
+/* The choice that was made */
+bpm-flow .port.is-taken .port-label {
+  fill: var(--flow-completed);
+}
+
+bpm-flow .port.is-taken .port-dot {
+  fill: var(--flow-completed);
+  stroke: var(--flow-completed);
+}
+
+/* ---- Designer (mode="design"; Creatio): the drawing is the design itself --------------------
+   White cards with a thin line and a soft shadow; the strip on the left says the kind: the start (the initiator's
+   step) orange, a task blue. */
+
+bpm-flow .node.state-design {
+  --state: var(--flow-design);
+  --state-bg: var(--flow-design-bg);
+  cursor: pointer;
+}
+
+bpm-flow .node.state-design .card {
+  stroke: var(--color-border);
+  stroke-width: 1;
+  filter: var(--flow-card-shadow);
+}
+
+bpm-flow .node.state-design.type-start {
+  --state: var(--flow-start);
+  --state-bg: var(--flow-start-bg);
+}
+
+bpm-flow .node.state-design .badge circle {
+  fill: var(--state);
+}
+
+bpm-flow .node.state-design .port-label {
+  fill: var(--color-text);
+}
+
+bpm-flow .node.state-design .port-dot {
+  fill: var(--flow-path);
+  stroke: var(--flow-path);
+}
+
+/* An action with no path ends its branch: its dot is a solid stop mark */
+bpm-flow .node.state-design .port.is-empty .port-dot {
+  fill: var(--color-primary);
+  stroke: var(--color-primary);
+}
+
+/* The action tab: a pill sticking out of the card's right edge; clicking it adds where it leads */
+bpm-flow .port-tab {
+  fill: var(--flow-tab-bg);
+  stroke: var(--color-border-hover);
+  stroke-width: 1;
+  cursor: pointer;
+}
+
+bpm-flow .port:hover .port-tab {
+  fill: var(--flow-tab-hover);
+  stroke: var(--color-cobalt);
+}
+
+bpm-flow .port.is-selected .port-tab {
+  fill: var(--flow-tab-hover);
+  stroke: var(--flow-path-selected);
+  stroke-width: 2;
+}
+
+bpm-flow .port-label.is-tab {
+  font-family: var(--font-heading);
+  text-anchor: start;
+  cursor: pointer;
+}
+
+bpm-flow .port-hit {
+  fill: transparent;
+}
+
+bpm-flow:is([mode="design"], [mode="pick"]) .port:hover .port-hit {
+  fill: var(--flow-completed-bg);
+}
+
+bpm-flow .node.is-selected .card,
+bpm-flow .node.state-design.is-selected .card {
+  stroke: var(--flow-path-selected);
+  stroke-width: 2.5;
+}
+
+bpm-flow:is([mode="design"], [mode="pick"]) .edge {
+  stroke: var(--flow-path);
+  stroke-width: 2;
+  stroke-dasharray: none;
+}
+
+bpm-flow:is([mode="design"], [mode="pick"]) .edge.is-selected {
+  stroke: var(--flow-path-selected);
+  stroke-width: 3;
+}
+
+bpm-flow:is([mode="design"], [mode="pick"]) marker path {
+  fill: var(--flow-path);
+}
+
+bpm-flow .edge-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .meta {
+    gap: var(--space-lg);
+  }
+}
+
+/* ---- Designer: dragging paths ------------------------------------------------------------- */
+
+/* A path's end handle, always shown by its arrow: drag it onto another step to move the path */
+bpm-flow .edge-end {
+  cursor: grab;
+}
+
+bpm-flow .edge-end-hit {
+  fill: transparent;
+}
+
+bpm-flow .edge-end-dot {
+  fill: var(--color-surface);
+  stroke: var(--flow-path);
+  stroke-width: 2;
+  transition: r 0.1s;
+}
+
+bpm-flow .edge-end:hover .edge-end-dot,
+bpm-flow .edge-end.is-selected .edge-end-dot {
+  r: 6.5;
+  fill: var(--flow-path);
+}
+
+bpm-flow:is([mode="design"], [mode="pick"]) .port-tab {
+  cursor: grab;
+}
+
+/* While dragging: the line under the pointer and the step it would connect to */
+bpm-flow.is-dragging,
+bpm-flow.is-dragging * {
+  cursor: grabbing !important;
+}
+
+bpm-flow .edge-drag {
+  fill: none;
+  stroke: var(--flow-path-selected);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  pointer-events: none;
+}
+
+bpm-flow .node.is-drop-target .card,
+bpm-flow .node.state-design.is-drop-target .card {
+  fill: var(--color-accent-soft);
+  stroke: var(--color-accent);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 3;
+}
+
+/* Paths keep their on-screen thickness at any zoom (zoomed out they would fade away otherwise) */
+bpm-flow .edge,
+bpm-flow .edge-drag {
+  vector-effect: non-scaling-stroke;
+}
+
+/* Process code on the flow - a step's code row (Pre-work on the left, Post-work on the right), an action's own code (the
+   bolt at its tab's right end) and a path's condition (If, no bolt: it only decides) - one pill, the cobalt of process code.
+   Running: filled; written, not running yet: dashed outline; none (the designer, where a click adds it): grey, cobalt on hover. */
+bpm-flow .code-divider {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+bpm-flow .code-button rect {
+  fill: var(--code-running);
+  stroke: var(--code-running);
+  stroke-width: 1.25;
+}
+
+bpm-flow .code-button .code-bolt {
+  fill: var(--code-running-ink);
+}
+
+bpm-flow .code-button text {
+  fill: var(--code-running-ink);
+  font-family: var(--font-heading);
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+bpm-flow .code-button.is-written rect {
+  fill: var(--code-written-bg);
+  stroke-dasharray: 4 2;
+}
+
+bpm-flow .code-button.is-written .code-bolt,
+bpm-flow .code-button.is-written text {
+  fill: var(--code-running);
+}
+
+bpm-flow .code-button.is-none rect {
+  fill: var(--code-none-bg);
+  stroke: var(--color-border-hover);
+}
+
+bpm-flow .code-button.is-none .code-bolt,
+bpm-flow .code-button.is-none text {
+  fill: var(--code-none);
+}
+
+bpm-flow .code-button:is([data-step-code], [data-path-code], [data-path], [data-step-setting], [data-action-code]) {
+  cursor: pointer;
+}
+
+bpm-flow .code-button:is([data-step-code], [data-path-code], [data-step-setting], [data-action-code]):hover rect,
+bpm-flow .setting-tab:focus-visible rect {
+  stroke: var(--flow-condition);
+}
+
+bpm-flow .setting-tab:focus-visible {
+  outline: none;
+}
+
+/* A scheduled start stopped by a problem: the tab says so */
+bpm-flow .setting-tab.is-problem rect {
+  fill: var(--color-error-bg);
+  stroke: var(--color-error);
+}
+
+bpm-flow .setting-tab.is-problem text {
+  fill: var(--color-error);
+}
+
+bpm-flow .code-button.is-none:is([data-step-code], [data-path-code], [data-step-setting], [data-action-code]):hover .code-bolt,
+bpm-flow .code-button.is-none:is([data-step-code], [data-path-code], [data-step-setting], [data-action-code]):hover text {
+  fill: var(--flow-condition);
+}
+
+/* A path's "If" sits on the path: see-through, so the line behind it shows. */
+bpm-flow .code-button.is-path rect {
+  fill-opacity: 0.72;
+}
+
+bpm-flow .code-button.is-path.is-none rect {
+  fill-opacity: 0.55;
+}
+
+/* The flow page: a bolt after the title of a step whose code runs. */
+bpm-flow .code-flag circle {
+  fill: var(--flow-condition);
+}
+
+bpm-flow .code-flag .code-bolt {
+  fill: var(--flow-on-condition);
+}
+

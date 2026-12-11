@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trade package pages</title>
+<style>
+/* The product's own fonts, read from the repository when this file is opened in place
+   (FrontEnd/fonts, OFL). Without them the page falls back to Segoe UI / system-ui. */
+@font-face { font-family: "Montserrat"; font-weight: 400 700; font-display: swap; src: url("../../../../FrontEnd/fonts/Montserrat-latin.woff2") format("woff2"); }
+@font-face { font-family: "Open Sans"; font-weight: 400 700; font-display: swap; src: url("../../../../FrontEnd/fonts/OpenSans-latin.woff2") format("woff2"); }
+
+/* ---- Token values copied from FrontEnd/css/tokens.css (2026-11-24). The real pages never copy them: they read
+   var(--...) from the product. Only the tokens this file uses are here. ---- */
+:root {
+  color-scheme: light;
+  --color-primary: #0d2e4e;
+  --color-on-primary: #ffffff;
+  --color-accent: #ff4013;
+  --color-accent-hover: #e5340a;
+  --color-accent-press: #c42a05;
+  --color-accent-soft: #ffe8e3;
+  --color-accent-ink: #c42a05;
+  --color-on-accent: #ffffff;
+  --color-cobalt: #004fd6;
+  --color-cobalt-hover: #0036c6;
+  --color-cobalt-soft: #e0eafa;
+  --color-canvas: #f8fafe;
+  --color-surface: #ffffff;
+  --color-border: #e2e6ea;
+  --color-border-hover: #c4cfdf;
+  --color-border-strong: #8095b3;
+  --tint-soft: 4%;
+  --tint-hover: 6%;
+  --color-tint: color-mix(in srgb, var(--color-primary) var(--tint-soft), var(--color-surface));
+  --color-tint-hover: color-mix(in srgb, var(--color-primary) var(--tint-hover), var(--color-surface));
+  --color-text: #0d2e4e;
+  --color-text-body: #181818;
+  --color-text-muted: #666666;
+  --color-text-inverse: #ffffff;
+  --color-error: #c41010;
+  --color-error-bg: #fde4e4;
+  --color-on-error-bg: #9b0c0c;
+  --status-running: #004fd6;
+  --status-running-bg: #e0eafa;
+  --status-pending: #9a4f00;
+  --status-pending-bg: #fff1dc;
+  --status-pending-dot: #ff8800;
+  --status-overdue: #c41010;
+  --status-overdue-bg: #fde4e4;
+  --status-completed: #087000;
+  --status-completed-bg: #e4f5e1;
+  --status-completed-dot: #22ac14;
+  --status-cancelled: #475569;
+  --status-cancelled-bg: #eef1f5;
+  --org-tone-3: #6a3de8;  --org-tone-3-bg: #eee8fd;   /* violet */
+  --org-tone-5: #b4247a;  --org-tone-5-bg: #fbe5f1;   /* magenta */
+  --org-tone-6: #00797a;  --org-tone-6-bg: #ddf3f2;   /* teal */
+  --org-tone-7: #3949ab;  --org-tone-7-bg: #e6e9f7;   /* indigo */
+  --org-tone-8: #0b6e99;  --org-tone-8-bg: #dff0f7;   /* sky */
+  --org-position: var(--color-cobalt-soft);
+  --org-on-position: var(--color-cobalt);
+  --avatar-size: 24px;
+  --avatar-bg: var(--color-cobalt-soft);
+  --avatar-1: var(--color-cobalt);      --avatar-1-bg: var(--color-cobalt-soft);
+  --avatar-4: var(--status-completed);  --avatar-4-bg: var(--status-completed-bg);
+  --font-heading: "Montserrat", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Open Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --text-heading-xl: 28px;  --leading-heading-xl: 36px;
+  --text-heading-lg: 22px;  --leading-heading-lg: 30px;
+  --text-heading-md: 18px;  --leading-heading-md: 26px;
+  --text-heading-sm: 15px;  --leading-heading-sm: 22px;
+  --text-body-lg: 16px;     --leading-body-lg: 26px;
+  --text-body-md: 14px;     --leading-body-md: 22px;
+  --text-body-sm: 13px;     --leading-body-sm: 20px;
+  --text-label-md: 14px;    --leading-label-md: 20px;
+  --text-label-sm: 12px;    --leading-label-sm: 16px;
+  --text-eyebrow: 11px;     --leading-eyebrow: 16px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+  --button-height: 36px;
+  --button-height-compact: 30px;
+  --button-pad: 20px;
+  --button-pad-compact: 14px;
+  --control-height: 40px;
+  --pill-height: 22px;
+  --pill-dot: 6px;
+  --transition: 0.15s ease;
+  --shadow-1: 0 1px 2px rgba(13, 46, 78, 0.06);
+  --shadow-2: 0 8px 24px -6px rgba(13, 46, 78, 0.12);
+  --shadow-modal: 0 24px 64px -12px rgba(13, 46, 78, 0.28);
+  --scrim: rgba(13, 46, 78, 0.45);
+  --ticket-label: var(--org-tone-3);
+  --ticket-label-bg: var(--org-tone-3-bg);
+  --ticket-time-track: var(--color-tint);
+  --ticket-time-done: var(--status-completed-dot);
+  --ticket-time-bar: 8px;
+}
+
+/* ---- The package's own names (proposed: the package stylesheet, DESIGN.md). Aliases of product tokens only. ---- */
+:root {
+  /* A menu group's colour: only on the row buttons that start that group's work (the product's --row-action) */
+  --trade-products: var(--org-tone-6);
+  --trade-production: var(--org-tone-3);
+  --trade-buying: var(--org-tone-7);
+  --trade-sales: var(--org-tone-5);
+  /* The one tone the product's status pill does not have: a quote (sky) */
+  --trade-draft: var(--org-tone-8);         --trade-draft-bg: var(--org-tone-8-bg);
+  /* A line that needs a look on this very page (a count difference, a short part or sale line): half the amber tint */
+  --trade-row-attention: color-mix(in srgb, var(--status-pending-bg) 55%, var(--color-surface));
+  --trade-totals-width: 340px;
+}
+
+/* ================= This document (not part of the product) ================= */
+* { box-sizing: border-box; }
+html { color-scheme: light; }
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-text-body);
+  font-family: var(--font-body);
+  font-size: var(--text-body-md);
+  line-height: var(--leading-body-md);
+}
+h1, h2, h3, h4 { margin: 0; font-family: var(--font-heading); font-weight: 600; color: var(--color-text); }
+h1 { font-size: var(--text-heading-xl); line-height: var(--leading-heading-xl); font-weight: 700; }
+h3 { font-size: var(--text-heading-md); line-height: var(--leading-heading-md); }
+a { color: var(--color-cobalt); text-decoration: none; }
+p { margin: 0; }
+table { border-collapse: collapse; width: 100%; }
+img, svg { display: block; max-width: 100%; }
+.doc { max-width: 1340px; margin: 0 auto; padding: var(--space-xl) var(--space-md) 120px; }
+.doc-head h1 { font-size: var(--text-heading-xl); line-height: var(--leading-heading-xl); }
+.doc-head p { margin-top: var(--space-sm); max-width: 96ch; color: var(--color-text-muted); }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: var(--space-md) 0 0; padding: var(--space-md); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); font-size: var(--text-body-sm); }
+.toc b { font-family: var(--font-heading); color: var(--color-text); }
+.toc span { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; }
+h2.part { margin: 64px 0 var(--space-sm); padding-top: var(--space-md); border-top: 2px solid var(--color-primary); font-size: var(--text-heading-lg); line-height: var(--leading-heading-lg); }
+h3.page-name { margin: 48px 0 var(--space-xs); font-size: var(--text-heading-md); line-height: var(--leading-heading-md); display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; }
+h4.sub { margin: var(--space-lg) 0 var(--space-sm); font-size: var(--text-heading-sm); }
+.lead { max-width: 100ch; margin: 0 0 var(--space-md); }
+.lead + .lead { margin-top: calc(-1 * var(--space-sm)); }
+.caption { max-width: 110ch; margin: var(--space-sm) 0 0; color: var(--color-text-muted); font-size: var(--text-body-sm); line-height: var(--leading-body-sm); }
+.caption b { color: var(--color-text); }
+.mock { margin: var(--space-md) 0 0; }
+.mock-label { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: 6px; color: var(--color-text-muted); font: 600 var(--text-label-sm)/var(--leading-label-sm) var(--font-heading); }
+/* A grey frame = the product's page (.page in layout.css: a column, 24 px apart) */
+.screen { display: flex; flex-direction: column; gap: var(--space-lg); padding: var(--space-lg) 32px; background: var(--color-canvas); border: 1px solid var(--color-border-hover); border-radius: var(--radius-xl); overflow: hidden; }
+.two-up { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); align-items: start; }
+.kind-tag { display: inline-flex; align-items: center; min-height: 20px; padding: 0 8px; border-radius: var(--radius-full); font: 700 11px/16px var(--font-heading); letter-spacing: 0.04em; }
+.kind-tag.is-do { background: var(--color-primary); color: var(--color-on-primary); }
+.kind-tag.is-see { background: var(--color-surface); color: var(--color-primary); box-shadow: inset 0 0 0 1.5px var(--color-primary); }
+.kind-tag.is-both { background: var(--color-cobalt-soft); color: var(--color-cobalt); }
+.kind-tag.is-hidden { background: var(--color-tint-hover); color: var(--color-text-muted); }
+.slot { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; margin-bottom: 6px; padding: 0 8px; border-radius: var(--radius-sm); background: var(--color-cobalt-soft); color: var(--color-cobalt); font: 700 11px/18px var(--font-heading); letter-spacing: 0.04em; }
+.doc-table { width: 100%; border-collapse: collapse; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; font-size: var(--text-body-sm); line-height: var(--leading-body-sm); }
+.doc-table th, .doc-table td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--color-border); }
+.doc-table th { color: var(--color-text-muted); font: 700 11px/16px var(--font-heading); text-transform: uppercase; letter-spacing: 0.06em; }
+.doc-table tr:last-child td { border-bottom: 0; }
+.doc-table .r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rules { margin: var(--space-sm) 0 0; padding-left: 20px; max-width: 110ch; }
+.rules li { margin: 2px 0; }
+.swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; }
+
+/* ---- Page map (one screen) ---- */
+.map { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-md); margin-top: var(--space-md); }
+.map-group { display: flex; flex-direction: column; gap: 6px; padding: 12px; background: var(--color-surface); border: 1px solid var(--color-border); border-top: 4px solid var(--g); border-radius: var(--radius-lg); }
+.map-group > h3 { font-size: var(--text-heading-sm); line-height: var(--leading-heading-sm); margin-bottom: 2px; }
+.map-page { padding: 8px 10px; border: 1px solid var(--color-border-hover); border-radius: var(--radius-md); background: var(--color-surface); font-size: 12px; line-height: 17px; }
+.map-page header { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+.map-page header b { font: 700 13px/18px var(--font-heading); color: var(--color-text); margin-right: auto; }
+.map-page p { color: var(--color-text-body); }
+.map-opens { margin: 4px 0 0; padding: 0; list-style: none; color: var(--color-text-muted); }
+.map-opens li::before { content: "→ "; color: var(--color-cobalt); font-weight: 700; }
+.map-child { position: relative; margin-left: 18px; }
+.map-child::before { content: ""; position: absolute; left: -12px; top: -7px; height: 22px; width: 10px; border-left: 2px solid var(--color-border-strong); border-bottom: 2px solid var(--color-border-strong); border-bottom-left-radius: 6px; }
+.map-child .map-page { background: var(--color-canvas); }
+.map-foot { margin-top: var(--space-sm); font-size: var(--text-body-sm); color: var(--color-text-muted); }
+
+/* ---- Stand-ins: what a static page cannot be (inputs, pictures, the dialog element, a menu shown open) ---- */
+/* The product's .context-menu is position: fixed at the button (dom.ts → showMenu); here it is drawn open beside the list */
+.menu-open { position: relative; }
+.menu-open > .context-menu { position: absolute; right: 8px; }
+.field .input, .field .select, .field .textarea { display: flex; align-items: center; min-height: var(--control-height); padding: 8px 12px; background: var(--color-surface); border: 1px solid var(--color-border-hover); border-radius: var(--radius-md); color: var(--color-text-body); font-size: var(--text-body-md); font-weight: 400; }
+.field .select::after { content: "▾"; margin-left: auto; padding-left: 8px; color: var(--color-text-muted); }
+.field .textarea { align-items: flex-start; min-height: 72px; }
+.field .ro { background: var(--color-canvas); }
+.field .ph-text { color: var(--color-text-muted); }
+.box { display: inline-grid; place-items: center; flex: none; width: 16px; height: 16px; border: 1.5px solid var(--color-border-strong); border-radius: 3px; background: var(--color-surface); font-size: 12px; line-height: 1; color: var(--color-on-accent); }
+.box.on { background: var(--color-accent); border-color: var(--color-accent); }
+.box.on::after { content: "✓"; }
+.box.is-radio { border-radius: 50%; }
+.ph { display: grid; place-items: center; width: 112px; height: 112px; border: 1px solid var(--color-cobalt); border-radius: var(--radius-md); background: linear-gradient(160deg, #efe7da 0 45%, #d9c7aa 45% 62%, #e8edf3 62%); color: var(--color-text-muted); font-size: 11px; font-weight: 400; }
+.tree-thumb { display: block; width: 28px; height: 28px; border-radius: var(--radius); background: linear-gradient(135deg, var(--color-tint-hover), var(--color-border)); }
+.table-editor .in { display: block; width: 100%; min-width: 80px; min-height: 28px; padding: 4px 6px; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); font-weight: 400; color: var(--color-text-body); }
+.table-editor .in.pick::after { content: " ▾"; color: var(--color-text-muted); }
+div.dialog { background: var(--color-surface); }
+.scrim { padding: var(--space-xl) var(--space-md); background: var(--scrim); border-radius: var(--radius-lg); display: grid; place-items: center; }
+
+/* ================= Product pieces, copied from FrontEnd/css (layout.css, components.css, flow.css, projects.css)
+   so the package is drawn with the parts it will sit in. Unchanged. ================= */
+.page-header { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-md); }
+.page-header-side { display: flex; align-items: center; gap: var(--space-md); }
+.eyebrow { display: block; color: var(--color-accent-ink); font-family: var(--font-heading); font-size: var(--text-eyebrow); line-height: var(--leading-eyebrow); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: var(--space-xs); }
+.process-group { display: inline-flex; align-items: stretch; border: 1.5px solid var(--color-primary); border-radius: var(--radius); background: var(--color-surface); overflow: hidden; }
+.process-id-cell { display: flex; align-items: baseline; gap: var(--space-xs); padding: 9px var(--space-md); }
+.process-id-label { color: var(--color-text-muted); font-size: var(--text-eyebrow); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.process-id-value { color: var(--color-primary); font-size: var(--text-label-md); font-weight: 700; font-variant-numeric: tabular-nums; }
+.process-group-action { display: flex; align-items: center; padding: 9px var(--space-md); border-left: 1px solid var(--color-border-hover); color: var(--color-primary); font-size: var(--text-label-md); font-weight: 700; text-decoration: none; }
+.meta { display: flex; flex-wrap: wrap; gap: var(--space-xl); margin: 0; }
+.meta dt { font-size: var(--text-label-sm); font-weight: 600; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.meta dd { margin: var(--space-xs) 0 0; font-size: var(--text-body-md); font-weight: 600; color: var(--color-text); }
+.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
+.card > header { padding: 14px var(--space-lg); border-bottom: 1px solid var(--color-border); border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: var(--color-surface); color: var(--color-text); }
+.card > header h2, .card > header h3 { font-size: var(--text-heading-sm); line-height: var(--leading-heading-sm); }
+.card-header { display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); flex-wrap: wrap; }
+.form { display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-lg); }
+.form-actions { display: flex; justify-content: flex-end; gap: var(--space-sm); margin-top: var(--space-sm); }
+.btn-primary, .btn-secondary, .btn-danger { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); min-height: var(--button-height); padding: 0 var(--button-pad); border: 1px solid transparent; border-radius: var(--radius-full); font-family: var(--font-heading); font-size: var(--text-label-md); line-height: var(--leading-label-sm); font-weight: 600; white-space: nowrap; cursor: pointer; text-decoration: none; }
+.btn-primary { background: var(--color-accent); color: var(--color-on-accent); }
+.btn-secondary { background: var(--color-surface); color: var(--color-primary); border-color: var(--color-border-hover); }
+.btn-danger { background: var(--color-error); color: var(--color-on-accent); }
+.table :is(.btn-primary, .btn-secondary, .btn-danger) { min-height: var(--button-height-compact); padding: 0 var(--button-pad-compact); font-size: var(--text-body-sm); }
+.btn-link { background: none; border: 0; border-radius: var(--radius); padding: 2px var(--space-xs); color: var(--color-cobalt); font-family: var(--font-heading); font-size: var(--text-label-sm); font-weight: 600; cursor: pointer; }
+/* A pop-up menu (components.css .context-menu; opened by a "⋯" button with aria-haspopup="menu" through dom.ts → showMenu,
+   as Backlog's sprint "⋯", Chat's channel "⋯" and a meeting's person "⋯") */
+.context-menu { position: fixed; z-index: 10; min-width: 160px; padding: var(--space-xs) 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); box-shadow: var(--shadow-2); }
+.context-menu button { display: block; width: 100%; padding: var(--space-xs) var(--space-md); background: none; border: 0; color: var(--color-text); font: inherit; font-size: var(--text-label-md); text-align: left; cursor: pointer; }
+.context-menu button:hover, .context-menu button:focus-visible { background: var(--color-canvas); outline: none; }
+.dialog { width: min(440px, calc(100vw - 2 * var(--space-md))); padding: 0; border: 1px solid var(--color-border); border-radius: var(--radius-xl); box-shadow: var(--shadow-modal); color: var(--color-text-body); }
+.dialog h3 { font-size: var(--text-heading-md); line-height: var(--leading-heading-md); }
+.field { display: flex; flex-direction: column; gap: 6px; color: var(--color-primary); font-size: var(--text-label-sm); line-height: var(--leading-label-sm); font-weight: 600; }
+.field.is-check { flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: var(--space-sm); }
+.field-required { color: var(--color-error); }
+.field.is-computed .input { background: var(--color-canvas); color: var(--color-text); font-weight: 600; }
+.field-computed { margin-left: var(--space-sm); padding: 0 var(--space-xs); border-radius: var(--radius); background: var(--org-position); color: var(--org-on-position); font-size: var(--text-eyebrow); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.bpm-page-root { display: flex; flex-direction: column; gap: var(--space-lg); }
+.bpm-section { display: flex; flex-direction: column; gap: var(--space-sm); }
+.bpm-section-title { margin: 0; color: var(--color-text); font-size: var(--text-label-md); font-weight: 600; }
+.bpm-section.is-collapsible > .bpm-section-title { cursor: pointer; }
+.bpm-section.is-collapsible > .bpm-section-title::before { content: "▾ "; color: var(--color-text-muted); }
+.bpm-section.is-folded > .bpm-section-title::before { content: "▸ "; }
+.bpm-section.is-folded > .bpm-grid { display: none; }
+.bpm-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
+[data-columns="2"] > .bpm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-columns="3"] > .bpm-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+[data-columns="4"] > .bpm-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.bpm-grid > [data-span="2"] { grid-column: span 2; }
+.bpm-grid > [data-span="3"] { grid-column: span 3; }
+.bpm-grid > [data-span="4"] { grid-column: span 4; }
+.bpm-text { margin: 0; align-self: center; color: var(--color-text-muted); font-size: var(--text-body-sm); }
+.bpm-divider { grid-column: 1 / -1; width: 100%; margin: 0; border: 0; border-top: 1px solid var(--color-border); }
+.bpm-note { padding: var(--space-sm) var(--space-md); border-left: 3px solid var(--status-running); border-radius: var(--radius); background: var(--status-running-bg); color: var(--color-text-body); font-size: var(--text-body-sm); }
+.bpm-note.is-warning { border-left-color: var(--status-pending); background: var(--status-pending-bg); }
+.bpm-note.is-success { border-left-color: var(--status-completed); background: var(--status-completed-bg); }
+.bpm-note.is-error { border-left-color: var(--status-overdue); background: var(--status-overdue-bg); }
+.table { width: 100%; }
+.table th, .table td { padding: 11px var(--space-lg); text-align: left; border-bottom: 1px solid var(--color-border); font-size: var(--text-body-sm); line-height: var(--leading-body-sm); vertical-align: middle; }
+.table th { padding-top: var(--space-sm); padding-bottom: var(--space-sm); background: var(--color-surface); color: var(--color-text-muted); font-family: var(--font-heading); font-size: var(--text-eyebrow); line-height: var(--leading-eyebrow); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.table .num { width: 1%; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table td:first-child { font-weight: 600; color: var(--color-text); }
+bpm-status { display: inline-flex; align-items: center; gap: 6px; min-height: var(--pill-height); padding: 0 10px; border-radius: var(--radius-full); font-size: var(--text-label-sm); line-height: var(--leading-label-sm); font-weight: 600; white-space: nowrap; color: var(--status-cancelled); background: var(--status-cancelled-bg); }
+bpm-status::before { content: ""; flex: none; width: var(--pill-dot); height: var(--pill-dot); border-radius: var(--radius-full); background: var(--status-dot, currentColor); }
+bpm-status[data-status="running"]   { color: var(--status-running);   background: var(--status-running-bg); }
+bpm-status[data-status="pending"]   { color: var(--status-pending);   background: var(--status-pending-bg); --status-dot: var(--status-pending-dot); }
+bpm-status[data-status="overdue"]   { color: var(--status-overdue);   background: var(--status-overdue-bg); }
+bpm-status[data-status="completed"] { color: var(--status-completed); background: var(--status-completed-bg); --status-dot: var(--status-completed-dot); }
+bpm-status[data-status="cancelled"] { color: var(--status-cancelled); background: var(--status-cancelled-bg); }
+bpm-status[data-status="stopped"]   { color: var(--status-cancelled); background: var(--status-cancelled-bg); }
+.empty { padding: var(--space-lg); color: var(--color-text-muted); text-align: center; }
+.history-note { display: block; color: var(--color-text-muted); font-size: var(--text-label-sm); }
+.confirm-bar { display: flex; flex-direction: column; gap: var(--space-xs); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-md); background: var(--color-tint); border: 1px solid var(--color-border-hover); font-size: var(--text-body-sm); }
+.confirm-actions { display: flex; justify-content: flex-end; gap: var(--space-sm); }
+.avatar { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--avatar-size); height: var(--avatar-size); border-radius: var(--radius-full); background: var(--avatar-tone-bg, var(--avatar-bg)); color: var(--avatar-tone, var(--color-cobalt)); font-family: var(--font-heading); font-size: var(--text-eyebrow); font-weight: 700; line-height: 1; }
+.avatar[data-tone="1"] { --avatar-tone: var(--avatar-1); --avatar-tone-bg: var(--avatar-1-bg); }
+.avatar[data-tone="4"] { --avatar-tone: var(--avatar-4); --avatar-tone-bg: var(--avatar-4-bg); }
+/* <bpm-tree> (a report's list) */
+bpm-tree { display: block; min-width: 0; max-width: 100%; overflow-x: auto; }
+.tree-table th, .tree-table td { padding: calc(var(--space-xs) / 2) var(--space-xs); }
+.tree-table th { text-transform: none; letter-spacing: 0; white-space: normal; vertical-align: bottom; }
+.tree-table .tree-first { padding-left: calc(var(--space-xs) + var(--tree-depth, 0) * var(--space-md)); white-space: nowrap; }
+.tree-toggle, .tree-leaf { display: inline-block; width: 14px; margin-right: calc(var(--space-xs) / 2); text-align: center; }
+.tree-toggle { border: 0; background: none; color: var(--color-text-muted); cursor: pointer; padding: 0; }
+.tree-table .tree-num { width: auto; white-space: nowrap; text-align: right; }
+.tree-table tr[data-depth]:not([data-depth="0"]) td { background: var(--color-tint); }
+.tree-links, .tree-links-head { position: sticky; right: 0; background: var(--color-surface); box-shadow: -1px 0 0 var(--color-border); }
+.tree-table tr[data-depth]:not([data-depth="0"]) td.tree-links { background: var(--color-tint); }
+.tree-links { white-space: nowrap; text-align: right; }
+.tree-link { display: inline-block; margin-left: var(--space-xs); padding: 0 var(--space-sm); border: 1px solid var(--row-action, var(--color-cobalt)); border-radius: var(--radius); background: var(--row-action, var(--color-cobalt)); color: var(--row-action-ink, var(--color-on-primary)); font-size: var(--text-label-sm); font-weight: 600; line-height: 1.6; }
+.tree-link:first-child { margin-left: 0; }
+.tree-process { font-weight: 700; }
+.bpm-downloads { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-sm); margin: var(--space-xs) 0; }
+.report-chip { margin-left: var(--space-sm); padding: 0 var(--space-xs); border: 1px solid var(--color-border-hover); border-radius: var(--radius); color: var(--color-text-muted); font-size: var(--text-label-sm); font-weight: 600; }
+/* A table field (<bpm-field> of type Table) */
+.table-field { overflow-x: auto; }
+.table-editor { width: 100%; font-size: var(--text-body-sm); }
+.table-editor th, .table-editor td { padding: 2px var(--space-xs); }
+.table-editor-actions { width: 32px; }
+.table-editor-remove { padding: 0 var(--space-xs); background: none; border: 0; color: var(--color-text-muted); font-size: var(--text-body-lg); cursor: pointer; }
+/* A Files field */
+.files-list { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin: var(--space-xs) 0; padding: 0; list-style: none; }
+.files-item { position: relative; display: flex; flex-direction: column; gap: var(--space-xs); width: 112px; }
+/* Chips (projects.css): a label's chip, the tint one with its × */
+.ticket-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); min-width: 0; }
+.ticket-label { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; padding: 1px var(--space-sm); border-radius: var(--radius-full); background: var(--ticket-label-bg); color: var(--ticket-label); font-size: var(--text-label-sm); font-weight: 600; line-height: var(--leading-label-sm); white-space: nowrap; }
+.ticket-label.is-part { background: var(--color-tint); color: var(--color-text-body); }
+.ticket-label button { border: 0; background: transparent; color: inherit; padding: 0 2px; font: inherit; cursor: pointer; opacity: 0.7; }
+/* A bar of what is done (projects.css: a release's tickets, time logged) */
+.release-progress { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-sm); }
+.ticket-time-bar { height: var(--ticket-time-bar); overflow: hidden; border-radius: var(--radius-full); background: var(--ticket-time-track); }
+.ticket-time-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--ticket-time-done); }
+@media (max-width: 720px) {
+  .map, .two-up { grid-template-columns: minmax(0, 1fr); }
+  .screen { padding: var(--space-md); }
+  .bpm-grid, [data-columns] > .bpm-grid { grid-template-columns: minmax(0, 1fr); }
+  .bpm-grid > * { grid-column: auto !important; }
+  .page-header { flex-direction: column; align-items: flex-start; }
+}
+
+/* Row buttons: the page's CSS sets the product's --row-action (README "Row buttons"). Filled in the destination
+   group's colour = starts new work there; white with a navy word = opens a record or a view. */
+.tree-link[data-action="Count"] { --row-action: var(--trade-products); }
+.tree-link[data-action="Order"] { --row-action: var(--trade-buying); }
+.tree-link[data-action="Make"]  { --row-action: var(--trade-production); }
+.tree-link[data-action="Sell"]  { --row-action: var(--trade-sales); }
+.tree-link:is([data-action="Edit"], [data-action="History"], [data-action="Add note"], [data-action="Sales"], [data-action="Purchases"]) { --row-action: var(--color-surface); --row-action-ink: var(--color-primary); border-color: var(--color-border-hover); }
+
+/* ================= What the package adds (DESIGN.md, "What comes from the product"): only what the product has no
+   design for. In the real pages every rule starts with .bpm-page-root. ================= */
+/* 1. A quote: the product's status pill, one more tone */
+bpm-status[data-status="draft"] { color: var(--trade-draft); background: var(--trade-draft-bg); }
+/* 2. A folded section's title reads its contents back */
+.trade-fold-summary { margin-left: var(--space-sm); color: var(--color-text-muted); font-size: var(--text-body-sm); font-weight: 400; }
+/* 3. A document's lines on the product's table field (EXPERIENCE.md N4): numbers right-aligned, a worked-out cell
+   looks like the product's computed field, a line that needs a look on this page is tinted amber */
+.trade-lines .r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.trade-lines .r .in { text-align: right; }
+.trade-lines td.n { width: 28px; color: var(--color-text-muted); font-weight: 400; }
+.trade-calc { background: var(--color-canvas); color: var(--color-text); font-weight: 600; }
+.trade-lines tr.is-attention td { background: var(--trade-row-attention); }
+.trade-lines tr.is-attention td:first-child { box-shadow: inset 3px 0 0 var(--status-pending); }
+.trade-lines tr.is-finished td { color: var(--color-text-muted); }
+/* 4. A quantity's unit after its number */
+.trade-unit { margin-left: 3px; color: var(--color-text-muted); font-size: var(--text-label-sm); font-weight: 400; }
+/* 5. Totals: worked out, never typed */
+.trade-totals { display: grid; grid-template-columns: 1fr auto; gap: 2px 0; width: min(var(--trade-totals-width), 100%); margin: 0 0 0 auto; padding: 10px var(--space-md); background: var(--color-tint); border-radius: var(--radius-md); font-size: var(--text-body-sm); font-variant-numeric: tabular-nums; }
+.trade-totals dt { color: var(--color-text-muted); }
+.trade-totals dd { margin: 0; padding-left: var(--space-lg); text-align: right; font-weight: 600; color: var(--color-text); }
+.trade-totals .grand { margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--color-border-hover); font: 700 var(--text-heading-md)/var(--leading-heading-md) var(--font-heading); color: var(--color-text); }
+</style>
+</head>
+<body>
+<div class="doc">
+
+<header class="doc-head">
+  <h1>Trade package pages</h1>
+  <p>One look for the pages of the inventory and trade package (Products, Production, Buying, Sales): a page map, one state colour
+  system, three shared layouts, then every page in menu order with sample data. Light theme only. Design only — DESIGN.md says how it
+  looks, EXPERIENCE.md how it behaves and what the product would need. Grey frames are the product's task page around a package page.</p>
+  <nav class="toc" aria-label="Contents">
+    <span><b>Start</b> <a href="#map">Page map</a> <a href="#states">States and colours</a> <a href="#layouts">Shared layouts</a> <a href="#numbers">Numbers</a> <a href="#list-states">List states</a></span>
+    <span><b>Products</b> <a href="#item">Item</a> <a href="#stock">Stock report</a> <a href="#history">Item history</a> <a href="#warehouses">Warehouses</a> <a href="#count">Count</a></span>
+    <span><b>Production</b> <a href="#produce">Produce</a> <a href="#production-report">Production report</a></span>
+    <span><b>Buying</b> <a href="#buy">Buy</a> <a href="#purchase-report">Purchase report</a> <a href="#prices">Prices</a> <a href="#quote">Quote</a> <a href="#note">Add note to a quote</a> <a href="#reorder">Reorder suggestions</a></span>
+    <span><b>Sales</b> <a href="#sale">Sale</a> <a href="#sales-report">Sales report</a> <a href="#companies">Companies</a> <a href="#company">Company</a></span>
+  </nav>
+</header>
+
+<!-- ======================================================================================= PAGE MAP -->
+<h2 class="part" id="map">Page map</h2>
+<p class="lead">Each box is a page and what a person comes to it to do. <span class="kind-tag is-do">DO</span> enters or changes something,
+<span class="kind-tag is-see">SEE</span> finds and follows, <span class="kind-tag is-both">SEE + EDIT</span> is honestly both (a short list with the small
+form it edits). <span class="kind-tag is-hidden">FROM A ROW</span> pages are not in the menu: a button opens them already filled. Arrows are "opens".</p>
+
+<div class="map">
+  <section class="map-group" style="--g: var(--trade-products)">
+    <h3>Products</h3>
+    <div class="map-page">
+      <header><b>Item</b><span class="kind-tag is-do">DO</span></header>
+      <p>Add an item or change one: picture, code, name, unit, for sale. Everything rarer sits in closed sections.</p>
+    </div>
+    <div class="map-page">
+      <header><b>Stock report</b><span class="kind-tag is-see">SEE</span></header>
+      <p>Find an item: how much is ready, where, and whether it is low or short. Open a row to see what it is made of.</p>
+      <ul class="map-opens"><li>Item (New item, Edit)</li><li>Item history (History)</li><li>Count · Produce · Buy · Sale (the row's ⋯ menu: Count, Make, Order, Sell)</li></ul>
+    </div>
+    <div class="map-child">
+      <div class="map-page">
+        <header><b>Item history</b><span class="kind-tag is-hidden">FROM A ROW</span></header>
+        <p>Every receipt, delivery, production and count of one item, with what was ready after each.</p>
+      </div>
+    </div>
+    <div class="map-page">
+      <header><b>Warehouses</b><span class="kind-tag is-both">SEE + EDIT</span></header>
+      <p>See the warehouses and their counts; change one in a small dialog.</p>
+      <ul class="map-opens"><li>Count (Count)</li></ul>
+    </div>
+    <div class="map-child">
+      <div class="map-page">
+        <header><b>Count</b><span class="kind-tag is-hidden">FROM A ROW</span></header>
+        <p>Count a warehouse's shelves and send; the approver accepts the differences or sends it back. (Also from Stock report.)</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="map-group" style="--g: var(--trade-production)">
+    <h3>Production</h3>
+    <div class="map-page">
+      <header><b>Produce</b><span class="kind-tag is-do">DO</span></header>
+      <p>Order a product to be made; its page then holds the parts it took, the runs, and Done.</p>
+      <ul class="map-opens"><li>Buy (a short part: Order)</li></ul>
+    </div>
+    <div class="map-page">
+      <header><b>Production report</b><span class="kind-tag is-see">SEE</span></header>
+      <p>Follow production orders: where each is, who it waits for, what was made. Open an unfinished one for the parts set aside for it.</p>
+      <ul class="map-opens"><li>The order's page (its No.)</li><li>Produce (New order)</li></ul>
+    </div>
+  </section>
+
+  <section class="map-group" style="--g: var(--trade-buying)">
+    <h3>Buying</h3>
+    <div class="map-page">
+      <header><b>Buy</b><span class="kind-tag is-do">DO</span></header>
+      <p>Buy from a supplier: quote, order, approval, receiving — one page that follows the steps.</p>
+    </div>
+    <div class="map-page">
+      <header><b>Purchase report</b><span class="kind-tag is-see">SEE</span></header>
+      <p>Follow purchases: where each is and who it waits for. Open a row for its lines.</p>
+      <ul class="map-opens"><li>The purchase's page (its No.)</li><li>Buy (New purchase)</li></ul>
+    </div>
+    <div class="map-page">
+      <header><b>Prices</b><span class="kind-tag is-see">SEE</span></header>
+      <p>Compare suppliers' prices for an item; note on one, or order from it.</p>
+      <ul class="map-opens"><li>Quote (New price)</li><li>Add note to a quote (Add note)</li><li>Buy (Order)</li></ul>
+    </div>
+    <div class="map-child">
+      <div class="map-page">
+        <header><b>Quote</b><span class="kind-tag is-hidden">FROM A ROW</span></header>
+        <p>Write down the prices a supplier gave — the same prices Buy's quote step writes.</p>
+      </div>
+    </div>
+    <div class="map-child">
+      <div class="map-page">
+        <header><b>Add note to a quote</b><span class="kind-tag is-hidden">FROM A ROW</span></header>
+        <p>Add a note to a price, or take it out of use.</p>
+      </div>
+    </div>
+    <div class="map-page">
+      <header><b>Reorder suggestions</b><span class="kind-tag is-see">SEE</span></header>
+      <p>See what is at or below its reorder level, and order it.</p>
+      <ul class="map-opens"><li>Buy (Order) · Produce (Make)</li></ul>
+    </div>
+  </section>
+
+  <section class="map-group" style="--g: var(--trade-sales)">
+    <h3>Sales</h3>
+    <div class="map-page">
+      <header><b>Sale</b><span class="kind-tag is-do">DO</span></header>
+      <p>Sell to a customer: quote, order, approval, delivery — the same page shape as Buy.</p>
+    </div>
+    <div class="map-page">
+      <header><b>Sales report</b><span class="kind-tag is-see">SEE</span></header>
+      <p>Follow sales: where each is and who it waits for. Open a row for its lines.</p>
+      <ul class="map-opens"><li>The sale's page (its No.)</li><li>Sale (New sale)</li></ul>
+    </div>
+    <div class="map-page">
+      <header><b>Companies</b><span class="kind-tag is-see">SEE</span></header>
+      <p>Find a customer or supplier; open it to change it, or see its sales and purchases.</p>
+      <ul class="map-opens"><li>Company (New company, Edit)</li><li>Sales report · Purchase report (Sales, Purchases — filtered)</li></ul>
+    </div>
+    <div class="map-child">
+      <div class="map-page">
+        <header><b>Company</b><span class="kind-tag is-hidden">FROM A ROW</span></header>
+        <p>Change a company: name, kind, owner first; contacts, addresses and terms in closed sections.</p>
+      </div>
+    </div>
+  </section>
+</div>
+<p class="map-foot">Menu items: 12, as today. Quote and Add note to a quote leave the menu (Prices opens them, already filled); Warehouses and
+Reorder suggestions join. The structure of an item has one home (Stock report, a row opened); the structure of a production order has one
+home (its own page). Every process number in a list opens that process's page, as everywhere in the product; its flow is only on the
+product's View flow page.</p>
+
+<!-- ======================================================================================= STATES -->
+<h2 class="part" id="states">States and colours</h2>
+<p class="lead">One set of states for every page and list of the package, drawn with the product's own status pill
+(<code>&lt;bpm-status&gt;</code>: a dot and the word on the state's tint) in the product's own tones (<code>--status-*</code>). The word
+always says the state; the colour only groups. The package adds one tone, sky, for a quote: the product has no state like it.</p>
+
+<table class="doc-table">
+  <thead><tr><th>State</th><th>Means</th><th>Words used</th><th>Where</th><th>Tone</th><th class="r">Contrast</th></tr></thead>
+  <tbody>
+    <tr><td><bpm-status data-status="draft">Quote</bpm-status></td><td>Prices asked or given; nothing is ordered yet.</td><td>Quote · Quote, valid until 10 Dec</td><td>Buy, Sale, their reports</td><td>sky <code>--org-tone-8</code> — the one tone the package adds</td><td class="r">4.84:1</td></tr>
+    <tr><td><bpm-status data-status="pending">Waiting for approval</bpm-status></td><td>A person must decide before it can go on.</td><td>Waiting for approval · Sent back · Sent back for recount</td><td>Buy, Sale, Count, reports</td><td>the product's <code>pending</code></td><td class="r">5.40:1</td></tr>
+    <tr><td><bpm-status data-status="running">Ordered</bpm-status></td><td>Under way, nothing of it done yet.</td><td>Ordered · In production · Running · On order</td><td>Reports, receiving, runs</td><td>the product's <code>running</code></td><td class="r">5.61:1</td></tr>
+    <tr><td><bpm-status data-status="running">Received in part</bpm-status></td><td>Under way, some of it done.</td><td>Received in part · Delivered in part · Made in part · In part</td><td>Reports, receive and deliver lines</td><td>the product's <code>running</code></td><td class="r">5.61:1</td></tr>
+    <tr><td><bpm-status data-status="completed">Received</bpm-status></td><td>Finished as wanted.</td><td>Received · Delivered · Made · Closed · Approved · Default</td><td>Everywhere</td><td>the product's <code>completed</code></td><td class="r">5.54:1</td></tr>
+    <tr><td><bpm-status data-status="cancelled">Rejected</bpm-status></td><td>Ended without effect.</td><td>Rejected · Cancelled · Expired · Removed from use · Left</td><td>Everywhere</td><td>the product's <code>cancelled</code></td><td class="r">6.69:1</td></tr>
+    <tr><td><bpm-status data-status="pending">Short 2</bpm-status></td><td>Look at it: something is missing or about to be.</td><td>Short 2 · Low · Ends in 4 days · Differs</td><td>Stock, Reorder, Produce parts, Sale and delivery lines, Prices, Count</td><td>the product's <code>pending</code></td><td class="r">5.40:1</td></tr>
+  </tbody>
+</table>
+<ul class="rules">
+  <li><b>The product's pill, always.</b> A dot and the word on the state's tint — the same pill as Process monitor and Home. States that share a tone (Waiting and Short, Ordered and In part) differ by their words.</li>
+  <li><b>Amber</b> asks a person to act or look — <b>Short</b> is always amber, never red; <b>blue</b> is under way; <b>green</b> finished as wanted; <b>slate</b> ended without effect; <b>sky</b> only for a quote. No package pill is red: the one red is the product's error note when an order can't be sent (Produce).</li>
+  <li><b>Quiet when normal.</b> An item with enough stock, a price that is valid, a company in use: no pill. A pill always means "look here".</li>
+  <li><b>Where it is, in lists.</b> An order's row carries one pill and, under it, the product's quieter second line (<code>history-note</code>): the step and whom it waits for.</li>
+  <li><b>Whole lines are tinted</b> (half the amber tint and a 3 px amber edge) only where the line is work on this very page: a count line that differs, a part that is short, a sale line that is short. A short part also stops Produce, and the product's red note under the parts says so; a short sale line stops nothing.</li>
+</ul>
+
+<h4 class="sub">Where the process is</h4>
+<p class="lead">A process page keeps what the product gives it: the header with the process's name, the step, its Process No. and
+"View flow →", and one sentence of whose step it is and what it asks (the product's note). The drawing of the flow and the step
+history are only on the product's View flow page (the decision of 2026-11-15, confirmed 2026-11-24). In a list, "Where it is" is
+the pill and, under it, the step and whom it waits for.</p>
+
+<h4 class="sub">Group colours and row buttons</h4>
+<table class="doc-table">
+  <thead><tr><th>Menu group</th><th>Colour (product token)</th><th>Used for</th><th>Row button</th><th class="r">White on it</th></tr></thead>
+  <tbody>
+    <tr><td><span class="swatch" style="background: var(--trade-products)"></span>Products</td><td>teal <code>--org-tone-6</code></td><td>the row buttons that start its work</td><td><span class="tree-link" data-action="Count">Count</span></td><td class="r">5.23:1</td></tr>
+    <tr><td><span class="swatch" style="background: var(--trade-production)"></span>Production</td><td>violet <code>--org-tone-3</code></td><td>the same</td><td><span class="tree-link" data-action="Make">Make</span></td><td class="r">6.09:1</td></tr>
+    <tr><td><span class="swatch" style="background: var(--trade-buying)"></span>Buying</td><td>indigo <code>--org-tone-7</code></td><td>the same</td><td><span class="tree-link" data-action="Order">Order</span></td><td class="r">7.73:1</td></tr>
+    <tr><td><span class="swatch" style="background: var(--trade-sales)"></span>Sales</td><td>magenta <code>--org-tone-5</code></td><td>the same</td><td><span class="tree-link" data-action="Sell">Sell</span></td><td class="r">6.04:1</td></tr>
+    <tr><td>—</td><td>outline navy</td><td>opens a record or a view, starts nothing new</td><td><span class="tree-link" data-action="Edit">Edit</span> <span class="tree-link" data-action="History">History</span></td><td class="r">13.8:1 (navy on white)</td></tr>
+    <tr><td>—</td><td>the product's link colour</td><td>more actions of a row, in the product's pop-up menu (Stock report only)</td><td><button class="btn-link" type="button" aria-haspopup="menu" aria-label="More for this item">⋯</button></td><td class="r">5.88:1 (cobalt on white)</td></tr>
+  </tbody>
+</table>
+<p class="caption">A button wears the colour of the group whose work it starts, so "Order" is the Buying indigo on every list. The group colours are
+never states: no pill uses them. They are set the product's way, by the page's CSS (<code>--row-action</code>), and appear nowhere else. Where a
+row has more than a list can show (Stock report: Count, Make, Order, Sell), those go behind the product's "⋯" menu as its plain entries — the
+group colours do not follow them into it.</p>
+
+<!-- ======================================================================================= LAYOUTS -->
+<h2 class="part" id="layouts">Shared layouts</h2>
+<p class="lead">Three shapes cover every page. Learn one order page and you know them all; learn one list and you know every report.</p>
+
+<h3 class="page-name">A · The order (Buy, Sale; Produce and Count use A, B and D)</h3>
+<p class="lead">Top to bottom, always in this order; a block a step does not need is simply not there.</p>
+<div class="mock">
+  <div class="screen">
+    <div class="page-header"><div><span class="eyebrow">Buy</span><h1>Receive goods</h1></div><div class="process-group"><div class="process-id-cell"><span class="process-id-label">Process No.</span><span class="process-id-value">1045</span></div><a class="process-group-action">View flow →</a></div></div>
+    <section class="card"><div class="form"><div class="bpm-page-root">
+      <div class="bpm-section"><span class="slot">A · WHOSE STEP IT IS — ONE SENTENCE, IN THE PRODUCT'S NOTE</span>
+        <div class="bpm-note is-warning"><b>Your step:</b> one sentence that says what this step asks.</div>
+      </div>
+      <div><span class="slot">B · THIS STEP'S WORK</span>
+        <p class="bpm-text">Only on a step with work of its own: the lines to receive or deliver, the count, the runs. First, because it is why the person is here.</p>
+      </div>
+      <div><span class="slot">C · THE ORDER</span>
+        <div class="bpm-section" data-columns="4"><div class="bpm-grid">
+          <label class="field" data-span="2"><span>Supplier</span><span class="input ro">Larkspur Wood Supplies</span></label>
+          <label class="field"><span>Currency</span><span class="input ro">USD</span></label>
+        </div></div>
+        <section class="bpm-section is-collapsible is-folded" style="margin-top: 16px"><h2 class="bpm-section-title">More details<span class="trade-fold-summary">Hannah Ward · 30 days · their ref. LWS-Q-8812 · valid until 10 Dec 2026</span></h2><div class="bpm-grid"></div></section>
+        <p class="bpm-text" style="margin-top: 8px">Then the lines (item, quantity, price, discount, VAT, amount) and the totals under them, right-aligned.</p>
+      </div>
+      <div><span class="slot">D · YOUR DECISION</span>
+        <p class="bpm-text">Only where an action asks for a reason (sending back, rejecting, closing with something still to come): the reason, right above the buttons it belongs to.</p>
+      </div>
+    </div>
+    <div class="form-actions"><span class="btn-primary">Receive part</span><span class="btn-secondary">Receive and close</span></div>
+    </div></section>
+  </div>
+</div>
+<ul class="rules">
+  <li><b>A · Whose step it is</b> — the product's header already names the process, the step and its number; under it one sentence of whose step it is and what it asks (the product's warning note). No flow and no steps of the package's own: the drawing is on the product's View flow page, one click away.</li>
+  <li><b>B · This step's work</b> — first, because it is the job. Receiving and Delivery show what is still to come; the rest of the order folds under C.</li>
+  <li><b>C · The order</b> — first view: the party and the currency, the lines, the totals. Everything else (contact, terms, references, addresses) is one of the product's collapsible sections, closed, its title reading its values.</li>
+  <li><b>D · Your decision</b> — the reason box, last, next to the actions that need it: Send back and Reject on an approval (required), Receive and close / Deliver and close when something is still to come (a short reason, required then).</li>
+  <li>The product's header (process name, step, Process No., View flow), its meta row and its action buttons stay exactly as they are.</li>
+</ul>
+
+<h3 class="page-name">B · The record (Item, Company; the Warehouse dialog is its small form)</h3>
+<div class="mock">
+  <div class="screen">
+    <section class="card"><div class="form"><div class="bpm-page-root">
+      <div><span class="slot">1 · WHAT IT IS — THE FIELDS NEEDED EVERY TIME</span>
+        <div class="bpm-section" data-columns="4"><div class="bpm-grid">
+          <label class="field"><span>Code<span class="field-required"> *</span></span><span class="input">DK-140</span></label>
+          <label class="field" data-span="2"><span>Name<span class="field-required"> *</span></span><span class="input">Oak desk 140 × 70</span></label>
+          <label class="field"><span>Unit<span class="field-required"> *</span></span><span class="select input">pcs</span></label>
+          <label class="field is-check" data-span="4"><span>For sale</span><span class="box on"></span></label>
+          <div class="field" data-span="4"><span>Picture</span><ul class="files-list"><li class="files-item is-main"><div class="ph">Picture</div></li></ul><div><button class="btn-link" type="button">+ Add files</button></div></div>
+        </div></div>
+      </div>
+      <div class="bpm-section"><span class="slot">2 · THE REST — THE PRODUCT'S COLLAPSIBLE SECTIONS, CLOSED, EACH TITLE SAYS WHAT IS INSIDE</span>
+        <section class="bpm-section is-collapsible is-folded"><h2 class="bpm-section-title">Stock and tracking<span class="trade-fold-summary">Serial numbers · reorder at 20, order 10 in Finished goods · 1 barcode</span></h2><div class="bpm-grid"></div></section>
+        <section class="bpm-section is-collapsible is-folded"><h2 class="bpm-section-title">Recipes<span class="trade-fold-summary">2 recipes · Standard is the default · 6 parts</span></h2><div class="bpm-grid"></div></section>
+        <section class="bpm-section is-collapsible is-folded"><h2 class="bpm-section-title">Suppliers<span class="trade-fold-summary">None — made here</span></h2><div class="bpm-grid"></div></section>
+      </div>
+      <div class="bpm-section"><span class="slot">3 · REMOVE FROM USE — LAST, UNDER A LINE, ASKS FIRST</span>
+        <hr class="bpm-divider">
+        <label class="field is-check"><span>Remove from use</span><span class="box"></span></label>
+      </div>
+    </div>
+    <div class="form-actions"><span class="btn-primary">Save</span></div>
+    </div></section>
+  </div>
+</div>
+<ul class="rules">
+  <li>The first view holds only what a person types every time. Everything else is in the product's collapsible sections, closed — never tabs — and each closed title reads its own content back, so the state shows without opening (the one thing the package adds here).</li>
+  <li>Every part is the product's: fields in a section's grid, a Files field for the picture, the divider, the confirm bar.</li>
+  <li>"Remove from use" is the last thing, under a line, and asks in place before it takes effect (the product's confirm bar).</li>
+  <li>A record page shows no list of other records and no report: those live on the list it was opened from.</li>
+</ul>
+
+<h3 class="page-name">C · The list (every report)</h3>
+<div class="mock">
+  <div class="screen">
+    <div class="page-header"><div><span class="eyebrow">Report</span><h1>Purchase report</h1></div><div class="page-header-side"><span class="btn-secondary">New purchase</span></div></div>
+    <section class="card"><div class="form"><div class="bpm-page-root">
+      <div><span class="slot">1 · FIND — THE REPORT'S OWN FIND SECTION, IN THE PRODUCT'S SECTION AND FIELDS: AT MOST FOUR FIELDS</span>
+        <section class="bpm-section" data-columns="4"><h2 class="bpm-section-title">Find</h2><div class="bpm-grid">
+          <label class="field">Supplier <span class="input ph-text">Any supplier</span></label>
+          <label class="field">Item <span class="input ph-text">Any item</span></label>
+          <label class="field">Period <span class="select input">Last 3 months</span></label>
+          <label class="field">Show <span class="select input">Not closed</span></label>
+        </div></section>
+      </div>
+      <div><span class="slot">2 · THE LIST — THE PRODUCT'S TREE: ONE "WHERE IT IS" COLUMN, ROW BUTTONS AT THE RIGHT EDGE, ▸ OPENS AN ORDER'S LINES</span>
+        <div class="bpm-downloads"><span class="btn-link">Download CSV</span></div>
+        <bpm-tree><table class="table tree-table">
+          <thead><tr><th>No.</th><th>Supplier</th><th>Started</th><th class="num tree-num">Amount</th><th>Where it is</th></tr></thead>
+          <tbody>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-toggle">▸</span><a class="tree-process">1053</a></td><td>Bramble Adhesives</td><td>21 Nov 2026</td><td class="num tree-num">USD 640.00</td><td><bpm-status data-status="pending">Waiting for approval</bpm-status><span class="history-note">Approve · waits for Priya Nair</span></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-toggle">▸</span><a class="tree-process">1045</a></td><td>Larkspur Wood Supplies</td><td>18 Nov 2026</td><td class="num tree-num">USD 4,486.56</td><td><bpm-status data-status="running">Received in part</bpm-status><span class="history-note">Receive goods · waits for Daniel Moore</span></td></tr>
+          </tbody>
+        </table></bpm-tree>
+      </div>
+    </div>
+    <div class="form-actions"><span class="btn-primary">Refresh</span></div>
+    </div></section>
+  </div>
+</div>
+<ul class="rules">
+  <li>The list fills again by itself when one of the report's own fields changes (the package's page.js); the product's Refresh stays at the bottom for a manual reload. The product's own searches and filters elsewhere are not touched.</li>
+  <li>Dates are one "Period" choice (Last 30 days · Last 3 months · This year · All time · Custom); Custom shows From and To under it (drawn on Production report).</li>
+  <li>The page's start button ("New purchase") sits at the right of the page header, where Home has its "Start new process" (EXPERIENCE.md, N6).</li>
+  <li>▸ opens one kind of row per list, never two: an order's lines (as the reports do today, in the list's own columns), an item's parts, a warehouse's counts, a price's notes. Never an order's steps: those are on View flow.</li>
+  <li>"Where it is" is text: the product's pill, then the current step and whom it waits for. The first cell of an order is its number, a link to its page (the product's rule).</li>
+</ul>
+
+<!-- ======================================================================================= NUMBERS -->
+<h2 class="part" id="numbers">Numbers</h2>
+<table class="doc-table">
+  <thead><tr><th>Kind</th><th>Looks like</th><th>Rule</th></tr></thead>
+  <tbody>
+    <tr><td>Quantity</td><td class="r">40 <span class="trade-unit">pcs</span> · 25.000 <span class="trade-unit">kg</span> · 12.000 <span class="trade-unit">l</span></td><td>As many decimals as the item's unit has (pcs 0, kg/l/m 3 — <code>UnitOfMeasure.Decimals</code>), always; the unit muted after the number. In a column where every row has the same unit, the unit goes in the heading instead.</td></tr>
+    <tr><td>Unit price</td><td class="r">86.50 · 0.0450</td><td>2 decimals; up to 4 only when the price has them. The currency is in the column heading ("Unit price (USD)"), not in every cell.</td></tr>
+    <tr><td>Amount, total</td><td class="r">3,287.00 · <b>USD 4,486.56</b></td><td>Always 2 decimals. A total shows its currency code before it (never a symbol: $ is several currencies). Amounts in different currencies are never added up.</td></tr>
+    <tr><td>Percent</td><td class="r">5 · 2.5</td><td>The % is in the heading ("Disc. %", "VAT %"); the cell has the number without trailing zeros.</td></tr>
+    <tr><td>Difference</td><td class="r">−2 · +1 · 0</td><td>Always signed, with a real minus (−). Zero plain.</td></tr>
+    <tr><td>Rates</td><td class="r">90% · 101%</td><td>Performance and quality: whole percent, may pass 100.</td></tr>
+    <tr><td>Nothing</td><td class="r">—</td><td>A value that does not apply or is not given. Never 0 for "not given".</td></tr>
+    <tr><td>Dates</td><td class="r">20 Nov 2026 · 20 Nov 2026 14:12</td><td>The product's own format (<code>dom.ts</code> → <code>formatDate</code>); times only where the order of events matters (steps, runs).</td></tr>
+    <tr><td>Separators</td><td class="r">5,200 · 1,622.40</td><td>Thousands with a comma, decimals with a point (the product's en-GB format, as in lists today).</td></tr>
+  </tbody>
+</table>
+<h4 class="sub">Typed or worked out</h4>
+<div class="two-up">
+  <div class="table-field"><table class="table table-editor trade-lines">
+    <thead><tr><th>Item</th><th class="r">Quantity</th><th class="r">Unit price (USD)</th><th class="r">Disc. %</th><th class="r">Amount (USD)</th></tr></thead>
+    <tbody><tr><td>Oak top 140 × 70<span class="history-note">TP-140</span></td><td class="r"><span class="in">40</span></td><td class="r"><span class="in">86.50</span></td><td class="r"><span class="in">5</span></td><td class="r trade-calc">3,287.00</td></tr></tbody>
+  </table></div>
+  <ul class="rules" style="margin: 0">
+    <li><b>Typed</b>: the product's table field input — a white box with a line.</li>
+    <li><b>Worked out</b> (amounts, totals, book quantity, difference, remaining): no box, the look of the product's computed field (canvas, semibold). A single worked-out field is the product's computed field with its "Calculated" tag.</li>
+    <li><b>Read only on this step</b> but typed earlier: the product's read-only field look (canvas inside a line). In a list of lines: plain text.</li>
+    <li>Numbers right-aligned with tabular figures; text left; a column's heading aligned with its numbers.</li>
+  </ul>
+</div>
+
+<!-- ======================================================================================= LIST STATES -->
+<h2 class="part" id="list-states">Lists: loading, empty, error</h2>
+<div class="two-up">
+  <div>
+    <div class="mock-label">Loading (after 300 ms: before that, nothing moves)</div>
+    <bpm-tree><table class="table tree-table">
+      <thead><tr><th>No.</th><th>Supplier</th><th>Started</th><th class="num tree-num">Amount</th><th>Where it is</th></tr></thead>
+      <tbody><tr><td colspan="5" class="empty" style="text-align: left">Loading purchases…</td></tr></tbody>
+    </table></bpm-tree>
+  </div>
+  <div>
+    <div class="mock-label">Nothing matches the filters</div>
+    <bpm-tree><table class="table tree-table">
+      <thead><tr><th>No.</th><th>Supplier</th><th>Started</th><th class="num tree-num">Amount</th><th>Where it is</th></tr></thead>
+      <tbody><tr><td colspan="5" class="empty">No purchases match. Change the supplier, the item or Show above.</td></tr></tbody>
+    </table></bpm-tree>
+  </div>
+  <div>
+    <div class="mock-label">Could not be read</div>
+    <bpm-tree><table class="table tree-table">
+      <thead><tr><th>No.</th><th>Supplier</th><th>Started</th><th class="num tree-num">Amount</th><th>Where it is</th></tr></thead>
+      <tbody><tr><td colspan="5" style="padding: 12px"><div class="bpm-note is-error">The list could not be read: the server did not answer. <span class="btn-link">Try again</span></div></td></tr></tbody>
+    </table></bpm-tree>
+  </div>
+  <div>
+    <div class="mock-label">A row that opens with nothing under it</div>
+    <bpm-tree><table class="table tree-table">
+      <thead><tr><th>Item</th><th class="num tree-num">Unit price</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr data-depth="0"><td class="tree-first"><span class="tree-toggle">▾</span>Wood glue</td><td class="num tree-num">USD 7.80</td><td>0</td></tr>
+        <tr data-depth="1"><td></td><td colspan="2"><span class="bpm-text">No notes yet.</span></td></tr>
+      </tbody>
+    </table></bpm-tree>
+  </div>
+</div>
+<p class="caption">Each list says its own empty sentence, naming what it lists and what to change; the error keeps the list's place and offers
+Try again. Today the product writes "Nothing to show" for every list and replaces a failed one with "This list is not available here." — see N5.</p>
+
+<!-- ======================================================================================= PRODUCTS -->
+<h2 class="part" id="products">Products</h2>
+
+<!-- ITEM -->
+<h3 class="page-name" id="item">Item <span class="kind-tag is-do">DO</span></h3>
+<p class="lead">Opened from the menu (a new item) or from Stock report → Edit (the item, filled). The first view is the five things typed every
+time; the rest are closed sections whose titles read their contents back. Recipes is drawn open here to show inside one.</p>
+<div class="mock">
+  <div class="screen">
+    <div class="page-header"><div><span class="eyebrow">Start new process</span><h1>Item</h1></div></div>
+    <section class="card"><div class="form"><div class="bpm-page-root">
+      <section class="bpm-section" data-columns="4"><div class="bpm-grid">
+        <label class="field"><span>Code<span class="field-required"> *</span></span><span class="input">DK-140</span></label>
+        <label class="field" data-span="2"><span>Name<span class="field-required"> *</span></span><span class="input">Oak desk 140 × 70</span></label>
+        <label class="field"><span>Unit<span class="field-required"> *</span></span><span class="select input">pcs</span></label>
+        <label class="field is-check" data-span="4"><span>For sale</span><span class="box on"></span></label>
+        <div class="field" data-span="4"><span>Picture</span><ul class="files-list"><li class="files-item is-main"><div class="ph">DK-140 photo</div></li></ul><div><button class="btn-link" type="button">+ Add files</button></div></div>
+      </div></section>
+
+      <section class="bpm-section is-collapsible is-folded"><h2 class="bpm-section-title">Stock and tracking<span class="trade-fold-summary">No lot or serial · reorder at 20, order 10 in Finished goods · 1 barcode</span></h2><div class="bpm-grid"></div></section>
+        <section class="bpm-section is-collapsible is-folded"><h2 class="bpm-section-title">Price, tax and size<span class="trade-fold-summary">VAT 20% · Standard USD 655.00 · Trade partners EUR 610.00 · 38.000 kg · 140 × 70 × 75 cm</span></h2><div class="bpm-grid"></div></section>
+        <section class="bpm-section is-collapsible"><h2 class="bpm-section-title">Recipes<span class="trade-fold-summary">2 recipes · Standard is the default · 6 parts</span></h2>
+          <div class="bpm-grid">
+            <div class="table-field"><table class="table table-editor trade-lines">
+              <thead><tr><th style="width: 28px"></th><th>Recipe</th><th>Default</th><th class="r">Loss %</th><th class="r">Time per piece</th><th class="r">Parts</th></tr></thead>
+              <tbody>
+                <tr><td><span class="box on is-radio"></span></td><td><span class="in">Standard</span></td><td><bpm-status data-status="completed">Default</bpm-status></td><td class="r"><span class="in">2</span></td><td class="r"><span class="in">35<span class="trade-unit">min</span></span></td><td class="r trade-calc">6</td></tr>
+                <tr><td><span class="box is-radio"></span></td><td><span class="in">Walnut top</span></td><td><button class="btn-link" type="button">Make default</button></td><td class="r"><span class="in">2</span></td><td class="r"><span class="in">38<span class="trade-unit">min</span></span></td><td class="r trade-calc">6</td></tr>
+              </tbody>
+            </table><button class="btn-link" type="button">+ Add row</button></div>
+            <h4 class="bpm-section-title" style="margin-top: 4px">Parts of Standard</h4>
+            <div class="table-field"><table class="table table-editor trade-lines">
+              <thead><tr><th class="n">#</th><th>Part</th><th class="r">Per piece</th><th class="r">Scrap %</th><th class="r">Needed per piece</th><th></th></tr></thead>
+              <tbody>
+                <tr><td class="n">1</td><td><span class="in pick">FR-140 · Desk frame 140</span></td><td class="r"><span class="in">1<span class="trade-unit">pcs</span></span></td><td class="r"><span class="in"></span></td><td class="r trade-calc">1</td><td class="table-editor-actions"><button class="table-editor-remove" type="button">×</button></td></tr>
+                <tr><td class="n">2</td><td><span class="in pick">TP-140 · Oak top 140 × 70</span></td><td class="r"><span class="in">1<span class="trade-unit">pcs</span></span></td><td class="r"><span class="in"></span></td><td class="r trade-calc">1</td><td class="table-editor-actions"><button class="table-editor-remove" type="button">×</button></td></tr>
+                <tr><td class="n">3</td><td><span class="in pick">BR-08 · M8 bolt</span></td><td class="r"><span class="in">16<span class="trade-unit">pcs</span></span></td><td class="r"><span class="in"></span></td><td class="r trade-calc">16</td><td class="table-editor-actions"><button class="table-editor-remove" type="button">×</button></td></tr>
+                <tr><td class="n">4</td><td><span class="in pick">OIL-05 · Hardwax oil</span></td><td class="r"><span class="in">0.150<span class="trade-unit">l</span></span></td><td class="r"><span class="in">5</span></td><td class="r trade-calc">0.158</td><td class="table-editor-actions"><button class="table-editor-remove" type="button">×</button></td></tr>
+                <tr><td class="n">5</td><td><span class="in pick">GL-01 · Wood glue</span></td><td class="r"><span class="in">0.050<span class="trade-unit">kg</span></span></td><td class="r"><span class="in"></span></td><td class="r trade-calc">0.050</td><td class="table-editor-actions"><button class="table-editor-remove" type="button">×</button></td></tr>
+                <tr><td class="n">6</td><td><span class="in pick">PK-140 · Packing box 140</span></td><td class="r"><span class="in">1<span class="trade-unit">pcs</span></span></td><td class="r"><span class="in"></span></td><td class="r trade-calc">1</td><td class="table-editor-actions"><button class="table-editor-remove" type="button">×</button></td></tr>
+              </tbody>
+            </table><button class="btn-link" type="button">+ Add row</button></div>
+          </div>
+        </section>
+        <section class="bpm-section is-collapsible is-folded"><h2 class="bpm-section-title">Alternates<span class="trade-fold-summary">None</span></h2><div class="bpm-grid"></div></section>
+        <section class="bpm-section is-collapsible is-folded"><h2 class="bpm-section-title">Suppliers<span class="trade-fold-summary">None — made here</span></h2><div class="bpm-grid"></div></section>
+        <section class="bpm-section is-collapsible is-folded"><h2 class="bpm-section-title">Brand, model and files<span class="trade-fold-summary">Fernside · model DK-140 · 2 files</span></h2><div class="bpm-grid"></div></section>
+
+      <hr class="bpm-divider">
+      <label class="field is-check"><span>Remove from use</span><span class="box on"></span></label>
+      <div class="confirm-bar">
+          <p><b>Remove Oak desk 140 × 70 from use?</b> 34 are ready and 12 are still to be delivered on sale 1048. Removed, it can't be ordered, made or sold any more; its records and history stay.</p>
+          <div class="confirm-actions"><span class="btn-secondary">Keep it in use</span><span class="btn-danger">Remove from use</span></div>
+      </div>
+    </div>
+    <div class="form-actions"><span class="btn-primary">Save</span></div>
+    </div></section>
+  </div>
+</div>
+<p class="caption"><b>Inside the closed sections</b> (each opens in place): <b>Stock and tracking</b> — Tracking (None / Lot / Serial), Lot prefix,
+Shelf life (days), Reorder level and reorder quantity per warehouse (with its Ready now, worked out; the quantity is what Reorder
+suggestions offers), Barcodes, Other units (1 box = 4 pcs). <b>Price, tax and size</b>
+— Tax rate, a price per price list, Weight, Length × Width × Height. <b>Recipes</b> — as drawn: the recipes, the one default, the chosen recipe's
+parts. <b>Alternates</b> — item, "either way" or "only in place of this one". <b>Suppliers</b> — supplier, their code, lead time (days), minimum
+order. <b>Brand, model and files</b> — brand, model, documents. The structure as a tree with stock lives on Stock report (a row opened), not here.</p>
+
+<!-- STOCK REPORT -->
+<h3 class="page-name" id="stock">Stock report <span class="kind-tag is-see">SEE</span></h3>
+<p class="lead">The item list of the package. A row opened shows what the item is made of, each part with its own numbers and its own ▸ —
+the one home of an item's structure. Where the item is kept is one column, not a second kind of row.</p>
+<div class="mock">
+  <div class="screen">
+    <div class="page-header"><div><span class="eyebrow">Report</span><h1>Stock report</h1></div><div class="page-header-side"><span class="btn-secondary">New item</span></div></div>
+    <section class="card"><div class="form"><div class="bpm-page-root">
+      <section class="bpm-section" data-columns="4"><h2 class="bpm-section-title">Find</h2><div class="bpm-grid">
+        <label class="field" data-span="2">Search <span class="input ph-text">Code or name</span></label>
+        <label class="field">Show <span class="select input">All items</span></label>
+        <label class="field">Warehouse <span class="select input">All warehouses</span></label>
+      </div></section>
+      <div class="menu-open">
+        <div class="bpm-downloads"><span class="btn-link">Download CSV</span></div>
+        <bpm-tree><table class="table tree-table">
+          <thead><tr><th>Code</th><th></th><th>Name</th><th>Unit</th><th class="num tree-num">Ready</th><th class="num tree-num">Embedded</th><th class="num tree-num">Reserved</th><th class="num tree-num">Total</th><th>Where</th><th></th><th class="tree-links-head"></th></tr></thead>
+          <tbody>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-toggle">▾</span>DK-140</td><td><span class="tree-thumb"></span></td><td>Oak desk 140 × 70</td><td>pcs</td><td class="num tree-num">34</td><td class="num tree-num">0</td><td class="num tree-num">0</td><td class="num tree-num"><b>34</b></td><td>Finished goods 34</td><td></td><td class="tree-links"><a class="tree-link" data-action="Edit">Edit</a><a class="tree-link" data-action="History">History</a><button class="btn-link" type="button" aria-haspopup="menu" aria-label="More for DK-140">⋯</button></td></tr>
+            <tr data-depth="1"><td class="tree-first" style="--tree-depth: 1"><span class="tree-toggle">▸</span>FR-140</td><td><span class="tree-thumb"></span></td><td>Desk frame 140 <span class="bpm-text">· 1 per piece</span></td><td>pcs</td><td class="num tree-num">6</td><td class="num tree-num">0</td><td class="num tree-num">0</td><td class="num tree-num"><b>6</b></td><td>Production floor 6</td><td></td><td class="tree-links"><a class="tree-link" data-action="Edit">Edit</a><a class="tree-link" data-action="History">History</a><button class="btn-link" type="button" aria-haspopup="menu" aria-label="More for FR-140">⋯</button></td></tr>
+            <tr data-depth="1"><td class="tree-first" style="--tree-depth: 1"><span class="tree-leaf"></span>TP-140</td><td><span class="tree-thumb"></span></td><td>Oak top 140 × 70 <span class="bpm-text">· 1 per piece</span></td><td>pcs</td><td class="num tree-num">18</td><td class="num tree-num">0</td><td class="num tree-num">0</td><td class="num tree-num"><b>18</b></td><td>Main 18</td><td><bpm-status data-status="pending">Low</bpm-status><span class="history-note">level 20 · 16 on order</span></td><td class="tree-links"><a class="tree-link" data-action="Edit">Edit</a><a class="tree-link" data-action="History">History</a><button class="btn-link" type="button" aria-haspopup="menu" aria-label="More for TP-140">⋯</button></td></tr>
+            <tr data-depth="1"><td class="tree-first" style="--tree-depth: 1"><span class="tree-leaf"></span>BR-08</td><td><span class="tree-thumb"></span></td><td>M8 bolt <span class="bpm-text">· 16 per piece</span></td><td>pcs</td><td class="num tree-num">5,200</td><td class="num tree-num">96</td><td class="num tree-num">128</td><td class="num tree-num"><b>5,424</b></td><td>Main 5,200</td><td></td><td class="tree-links"><a class="tree-link" data-action="Edit">Edit</a><a class="tree-link" data-action="History">History</a><button class="btn-link" type="button" aria-haspopup="menu" aria-label="More for BR-08">⋯</button></td></tr>
+            <tr data-depth="1"><td class="tree-first" style="--tree-depth: 1"><span class="tree-leaf"></span>OIL-05</td><td><span class="tree-thumb"></span></td><td>Hardwax oil <span class="bpm-text">· 0.150 per piece</span></td><td>l</td><td class="num tree-num">9.500</td><td class="num tree-num">0.000</td><td class="num tree-num">0.000</td><td class="num tree-num"><b>9.500</b></td><td>Main 9.500</td><td><bpm-status data-status="pending">Low</bpm-status><span class="history-note">level 10.000 · 12.000 on order</span></td><td class="tree-links"><a class="tree-link" data-action="Edit">Edit</a><a class="tree-link" data-action="History">History</a><button class="btn-link" type="button" aria-haspopup="menu" aria-label="More for OIL-05">⋯</button></td></tr>
+            <tr data-depth="1"><td class="tree-first" style="--tree-depth: 1"><span class="tree-leaf"></span>GL-01</td><td><span class="tree-thumb"></span></td><td>Wood glue <span class="bpm-text">· 0.050 per piece</span></td><td>kg</td><td class="num tree-num">31.250</td><td class="num tree-num">0.000</td><td class="num tree-num">0.000</td><td class="num tree-num"><b>31.250</b></td><td>Main 31.250</td><td><bpm-status data-status="pending">Low</bpm-status><span class="history-note">level 40.000</span></td><td class="tree-links"><a class="tree-link" data-action="Edit">Edit</a><a class="tree-link" data-action="History">History</a><button class="btn-link" type="button" aria-haspopup="menu" aria-label="More for GL-01">⋯</button></td></tr>
+            <tr data-depth="1"><td class="tree-first" style="--tree-depth: 1"><span class="tree-leaf"></span>PK-140</td><td><span class="tree-thumb"></span></td><td>Packing box 140 <span class="bpm-text">· 1 per piece</span></td><td>pcs</td><td class="num tree-num">60</td><td class="num tree-num">0</td><td class="num tree-num">0</td><td class="num tree-num"><b>60</b></td><td>Main 60</td><td></td><td class="tree-links"><a class="tree-link" data-action="Edit">Edit</a><a class="tree-link" data-action="History">History</a><button class="btn-link" type="button" aria-haspopup="menu" aria-label="More for PK-140">⋯</button></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-toggle">▸</span>SD-160</td><td><span class="tree-thumb"></span></td><td>Standing desk 160 × 80</td><td>pcs</td><td class="num tree-num">4</td><td class="num tree-num">0</td><td class="num tree-num">0</td><td class="num tree-num"><b>4</b></td><td>Finished goods 4</td><td><bpm-status data-status="pending">Short 2</bpm-status><span class="history-note">sale 1048 needs 6</span></td><td class="tree-links"><a class="tree-link" data-action="Edit">Edit</a><a class="tree-link" data-action="History">History</a><button class="btn-link" type="button" aria-haspopup="menu" aria-label="More for SD-160">⋯</button></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-toggle">▸</span>DK-120</td><td><span class="tree-thumb"></span></td><td>Oak desk 120 × 60</td><td>pcs</td><td class="num tree-num">12</td><td class="num tree-num">0</td><td class="num tree-num">0</td><td class="num tree-num"><b>12</b></td><td>Finished goods 12</td><td></td><td class="tree-links"><a class="tree-link" data-action="Edit">Edit</a><a class="tree-link" data-action="History">History</a><button class="btn-link" type="button" aria-haspopup="menu" aria-label="More for DK-120">⋯</button></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-leaf"></span>MT-24</td><td><span class="tree-thumb"></span></td><td>Lift motor 24 V</td><td>pcs</td><td class="num tree-num">3</td><td class="num tree-num">0</td><td class="num tree-num">0</td><td class="num tree-num"><b>3</b></td><td>Main 3</td><td><bpm-status data-status="pending">Low</bpm-status><span class="history-note">level 10</span></td><td class="tree-links"><a class="tree-link" data-action="Edit">Edit</a><a class="tree-link" data-action="History">History</a><button class="btn-link" type="button" aria-haspopup="menu" aria-label="More for MT-24">⋯</button></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-leaf"></span>LG-72</td><td><span class="tree-thumb"></span></td><td>Steel leg 72 cm</td><td>pcs</td><td class="num tree-num">412</td><td class="num tree-num">24</td><td class="num tree-num">32</td><td class="num tree-num"><b>468</b></td><td>Main 380 · Production floor 32</td><td></td><td class="tree-links"><a class="tree-link" data-action="Edit">Edit</a><a class="tree-link" data-action="History">History</a><button class="btn-link" type="button" aria-haspopup="menu" aria-label="More for LG-72">⋯</button></td></tr>
+          </tbody>
+        </table></bpm-tree>
+        <div class="context-menu" role="menu" aria-label="More for DK-140" style="top: 84px"><button type="button" role="menuitem">Count</button><button type="button" role="menuitem">Make</button><button type="button" role="menuitem">Sell</button></div>
+      </div>
+    </div>
+    <div class="form-actions"><span class="btn-primary">Refresh</span></div>
+    </div></section>
+  </div>
+</div>
+<p class="caption">Total = Ready + Embedded + Reserved (bold, it is the sum). The state column is empty when the stock is fine;
+<b>Short</b> wins over <b>Low</b>; both are amber. Show: All items · For sale · Not for sale · Low or short. Warehouse narrows every number
+to one warehouse. <b>Row buttons:</b> Edit and History on every row; the rest behind the product's "⋯" menu (drawn open for DK-140), whichever
+apply — Count; Make (it has a recipe); Order (it has a supplier); Sell (it is for sale). "Order" starts Buy with the supplier, item and minimum
+quantity filled; "Make" starts Produce; "Sell" starts Sale; "Count" starts a count of that one item. The menu is the product's own
+(<code>.context-menu</code>, as Backlog's sprint "⋯"); <code>&lt;bpm-tree&gt;</code> does not draw it for row buttons yet (EXPERIENCE.md, N14).</p>
+
+<!-- ITEM HISTORY -->
+<h3 class="page-name" id="history">Item history <span class="kind-tag is-hidden">FROM A ROW</span></h3>
+<p class="lead">Opened by History on a Stock report row, the item filled. Every movement of one item, newest first; the number opens the process
+that moved it.</p>
+<div class="mock">
+  <div class="screen">
+    <div class="page-header"><div><span class="eyebrow">Report</span><h1>Item history</h1></div></div>
+    <section class="card"><div class="form"><div class="bpm-page-root">
+      <section class="bpm-section" data-columns="4"><h2 class="bpm-section-title">Find</h2><div class="bpm-grid">
+        <label class="field" data-span="2">Item <span class="select input">DK-140&nbsp;· Oak desk 140 × 70</span></label>
+        <label class="field">Period <span class="select input">Last 30 days</span></label>
+        <label class="field">Show <span class="select input">Every movement</span></label>
+      </div></section>
+      <div>
+        <div class="bpm-downloads"><span class="btn-link">Download CSV</span></div>
+        <bpm-tree><table class="table tree-table">
+          <thead><tr><th>No.</th><th>When</th><th>What happened</th><th class="num tree-num">Quantity</th><th class="num tree-num">Ready after</th><th>Warehouse</th><th>By</th></tr></thead>
+          <tbody>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-leaf"></span><a class="tree-process">1048</a></td><td>21 Nov 2026 14:50</td><td>Delivered to Harborview Hotels Group</td><td class="num tree-num">−12</td><td class="num tree-num">34</td><td>Finished goods</td><td>Daniel Moore</td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-leaf"></span><a class="tree-process">1039</a></td><td>14 Nov 2026 16:10</td><td>Made, lot DK0000318</td><td class="num tree-num">+20</td><td class="num tree-num">46</td><td>Finished goods</td><td>Ayşe Demir</td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-leaf"></span><a class="tree-process">1041</a></td><td>13 Nov 2026 11:05</td><td>Delivered to Alder Street Co-working</td><td class="num tree-num">−8</td><td class="num tree-num">26</td><td>Finished goods</td><td>Daniel Moore</td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-leaf"></span><a class="tree-process">1038</a></td><td>10 Nov 2026 17:30</td><td>Counted: book 35, found 34</td><td class="num tree-num">−1</td><td class="num tree-num">34</td><td>Finished goods</td><td>Daniel Moore</td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-leaf"></span><a class="tree-process">1032</a></td><td>4 Nov 2026 10:20</td><td>Delivered to Harborview Hotels Group</td><td class="num tree-num">−10</td><td class="num tree-num">35</td><td>Finished goods</td><td>Daniel Moore</td></tr>
+          </tbody>
+        </table></bpm-tree>
+      </div>
+    </div>
+    <div class="form-actions"><span class="btn-primary">Refresh</span></div>
+    </div></section>
+  </div>
+</div>
+<p class="caption">Plain words and signs, no colours: these are facts, not states. Show: Every movement · In · Out · Counts. <b>Ready after</b> is
+what was ready of the item, in every warehouse, right after each movement: worked out when the list is read, back from what is ready now —
+never stored.</p>
+
+<!-- WAREHOUSES -->
+<h3 class="page-name" id="warehouses">Warehouses <span class="kind-tag is-both">SEE + EDIT</span></h3>
+<p class="lead">A short list with the small form it edits: the list is the page, the form is a dialog over it (New warehouse, Edit). A row
+opened shows that warehouse's counts and where each one is.</p>
+<div class="mock">
+  <div class="screen">
+    <div class="page-header"><div><span class="eyebrow">Report</span><h1>Warehouses</h1></div><div class="page-header-side"><span class="btn-secondary">New warehouse</span></div></div>
+    <section class="card"><div class="form"><div class="bpm-page-root">
+      <section class="bpm-section" data-columns="4"><h2 class="bpm-section-title">Find</h2><div class="bpm-grid">
+        <label class="field" data-span="3">Search <span class="input ph-text">Name or city</span></label>
+      </div></section>
+      <bpm-tree><table class="table tree-table">
+        <thead><tr><th>Name</th><th>Type</th><th>Address</th><th class="num tree-num">Items</th><th>Last count</th><th class="tree-links-head"></th></tr></thead>
+        <tbody>
+          <tr data-depth="0"><td class="tree-first"><span class="tree-toggle">▾</span>Main warehouse <span class="report-chip">Default</span></td><td>Main</td><td>Unit 4, Brookside Park, Leeds LS9 0PQ</td><td class="num tree-num">32</td><td><bpm-status data-status="pending">Waiting for approval</bpm-status><span class="history-note">Approve · waits for Priya Nair</span></td><td class="tree-links"><a class="tree-link" data-action="Edit">Edit</a><a class="tree-link" data-action="Count">Count</a></td></tr>
+          <tr data-depth="1"><td></td><td colspan="5"><table class="table">
+            <thead><tr><th>Count</th><th>Started</th><th>Started by</th><th>Lines</th><th>Where it is</th></tr></thead>
+            <tbody>
+              <tr><td><a class="tree-process">1058</a></td><td>23 Nov 2026</td><td>Daniel Moore</td><td>8 lines, 3 differ</td><td><bpm-status data-status="pending">Waiting for approval</bpm-status><span class="history-note">Approve · waits for Priya Nair</span></td></tr>
+              <tr><td><a class="tree-process">1012</a></td><td>20 Oct 2026</td><td>Daniel Moore</td><td>30 lines, 2 differed</td><td><bpm-status data-status="completed">Approved</bpm-status></td></tr>
+            </tbody>
+          </table></td></tr>
+          <tr data-depth="0"><td class="tree-first"><span class="tree-toggle">▸</span>Production floor</td><td>Production</td><td>Unit 4, Brookside Park, Leeds LS9 0PQ</td><td class="num tree-num">14</td><td><bpm-status data-status="completed">Approved</bpm-status><span class="history-note">2 Nov 2026</span></td><td class="tree-links"><a class="tree-link" data-action="Edit">Edit</a><a class="tree-link" data-action="Count">Count</a></td></tr>
+          <tr data-depth="0"><td class="tree-first"><span class="tree-toggle">▸</span>Finished goods</td><td>Finished goods</td><td>Unit 4, Brookside Park, Leeds LS9 0PQ</td><td class="num tree-num">9</td><td><bpm-status data-status="completed">Approved</bpm-status><span class="history-note">10 Nov 2026 · 1 line differed</span></td><td class="tree-links"><a class="tree-link" data-action="Edit">Edit</a><a class="tree-link" data-action="Count">Count</a></td></tr>
+          <tr data-depth="0"><td class="tree-first"><span class="tree-toggle">▸</span>East depot</td><td>Main</td><td>12 Dock Road, Hull HU1 2BX</td><td class="num tree-num">21</td><td><bpm-status data-status="pending">Sent back for recount</bpm-status><span class="history-note">Count · waits for Daniel Moore since 30 Oct</span></td><td class="tree-links"><a class="tree-link" data-action="Edit">Edit</a><a class="tree-link" data-action="Count">Count</a></td></tr>
+        </tbody>
+      </table></bpm-tree>
+    </div>
+    <div class="form-actions"><span class="btn-primary">Refresh</span></div>
+    </div></section>
+  </div>
+</div>
+<div class="mock">
+  <div class="mock-label">Edit on East depot: the dialog over the list</div>
+  <div class="scrim">
+    <div class="dialog">
+      <div class="form">
+        <h3>East depot</h3>
+        <div class="bpm-section" data-columns="2"><div class="bpm-grid">
+          <label class="field"><span>Name<span class="field-required"> *</span></span><span class="input">East depot</span></label>
+          <label class="field"><span>Type<span class="field-required"> *</span></span><span class="select input">Main</span></label>
+          <label class="field is-check" data-span="2"><span>Default warehouse</span><span class="box"></span></label>
+        </div></div>
+        <p class="form-text">Main warehouse is the default now. Ticking this moves the default here: work that names no warehouse uses it.</p>
+        <div class="bpm-section" data-columns="2"><h2 class="bpm-section-title">Address</h2><div class="bpm-grid">
+          <label class="field" data-span="2">Street <span class="input">12 Dock Road</span></label>
+          <label class="field">City <span class="input">Hull</span></label>
+          <label class="field">Postcode <span class="input">HU1 2BX</span></label>
+          <label class="field">Region <span class="input">East Riding of Yorkshire</span></label>
+          <label class="field">Country <span class="select input">United Kingdom</span></label>
+        </div></div>
+        <p class="form-text">Remove from use: only when nothing is kept here (21 items now).</p>
+        <div class="form-actions"><span class="btn-secondary">Cancel</span><span class="btn-primary">Save</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COUNT -->
+<h3 class="page-name" id="count">Count <span class="kind-tag is-hidden">FROM A ROW</span></h3>
+<p class="lead">Opened by Count on a Warehouses row (the sheet starts with every item kept there) or on a Stock report row (one line). The
+counter types what is on the shelf; book and difference are worked out.</p>
+<div class="mock">
+  <div class="mock-label">The count sheet (start)</div>
+  <div class="screen">
+    <div class="page-header"><div><span class="eyebrow">Start new process</span><h1>Count</h1></div></div>
+    <section class="card"><div class="form"><div class="bpm-page-root">
+      <div class="bpm-note is-warning"><b>Your step:</b> write what you find on the shelves. Book is what the records say now; the difference is worked out. A line left empty is not counted. A reason on a line that differs helps the approver; it is not required.</div>
+      <div class="bpm-section" data-columns="4"><div class="bpm-grid">
+        <label class="field" data-span="2"><span>Warehouse<span class="field-required"> *</span></span><span class="select input">Main warehouse</span></label>
+      </div></div>
+      <div class="table-field"><table class="table table-editor trade-lines">
+        <thead><tr><th class="n">#</th><th>Item</th><th class="r">Book</th><th class="r">Counted</th><th class="r">Difference</th><th>Reason</th></tr></thead>
+        <tbody>
+          <tr class="is-attention"><td class="n">1</td><td>Steel leg 72 cm<span class="history-note">LG-72</span></td><td class="r trade-calc">412<span class="trade-unit">pcs</span></td><td class="r"><span class="in">410</span></td><td class="r trade-calc">−2</td><td><span class="in">2 bent, set aside</span></td></tr>
+          <tr><td class="n">2</td><td>M8 bolt<span class="history-note">BR-08</span></td><td class="r trade-calc">5,200<span class="trade-unit">pcs</span></td><td class="r"><span class="in">5,200</span></td><td class="r trade-calc">0</td><td><span class="in"></span></td></tr>
+          <tr class="is-attention"><td class="n">3</td><td>Wood glue<span class="history-note">GL-01</span></td><td class="r trade-calc">31.250<span class="trade-unit">kg</span></td><td class="r"><span class="in">30.900</span></td><td class="r trade-calc">−0.350</td><td><span class="in">Opened drum, top had dried</span></td></tr>
+          <tr class="is-attention"><td class="n">4</td><td>Oak top 140 × 70<span class="history-note">TP-140</span></td><td class="r trade-calc">18<span class="trade-unit">pcs</span></td><td class="r"><span class="in">19</span></td><td class="r trade-calc">+1</td><td><span class="in">Found on rack B4</span></td></tr>
+          <tr><td class="n">5</td><td>Packing box 140<span class="history-note">PK-140</span></td><td class="r trade-calc">60<span class="trade-unit">pcs</span></td><td class="r"><span class="in">60</span></td><td class="r trade-calc">0</td><td><span class="in"></span></td></tr>
+          <tr><td class="n">6</td><td>Hardwax oil<span class="history-note">OIL-05</span></td><td class="r trade-calc">9.500<span class="trade-unit">l</span></td><td class="r"><span class="in">9.500</span></td><td class="r trade-calc">0</td><td><span class="in"></span></td></tr>
+          <tr><td class="n">7</td><td>Lift motor 24 V<span class="history-note">MT-24</span></td><td class="r trade-calc">3<span class="trade-unit">pcs</span></td><td class="r"><span class="in">3</span></td><td class="r trade-calc">0</td><td><span class="in"></span></td></tr>
+          <tr class="is-finished"><td class="n">8</td><td>Cable tray<span class="history-note">CB-02</span></td><td class="r trade-calc">47<span class="trade-unit">pcs</span></td><td class="r"><span class="in"></span></td><td class="r trade-calc">—</td><td><span class="in"></span></td></tr>
+        </tbody>
+      </table></div>
+      <dl class="meta"><div><dt>Lines</dt><dd>8</dd></div><div><dt>Counted</dt><dd>7</dd></div><div><dt>Differ</dt><dd>3</dd></div></dl>
+    </div>
+    <div class="form-actions"><span class="btn-primary">Send</span></div>
+    </div></section>
+  </div>
+</div>
+<div class="mock">
+  <div class="mock-label">What the approver sees</div>
+  <div class="screen">
+    <div class="page-header"><div><span class="eyebrow">Count</span><h1>Approve</h1></div><div class="process-group"><div class="process-id-cell"><span class="process-id-label">Process No.</span><span class="process-id-value">1058</span></div><a class="process-group-action">View flow →</a></div></div>
+    <dl class="meta"><div><dt>Started by</dt><dd>Daniel Moore</dd></div><div><dt>Opened</dt><dd>23 Nov 2026 16:05</dd></div></dl>
+    <section class="card"><div class="form"><div class="bpm-page-root">
+      <div class="bpm-note is-warning"><b>Your step:</b> approve to correct the stock by these differences, or send it back for a recount and say what to look at again.</div>
+      <div class="bpm-section" data-columns="4"><div class="bpm-grid">
+        <label class="field" data-span="2">Warehouse <span class="input ro">Main warehouse</span></label>
+        <label class="field is-check" data-span="2"><span>Only lines that differ</span><span class="box on"></span></label>
+      </div></div>
+      <dl class="meta"><div><dt>Counted</dt><dd>7 of 8 lines</dd></div><div><dt>Differ</dt><dd>3</dd></div><div><dt>Change</dt><dd>−2 pcs Steel leg · −0.350 kg Wood glue · +1 pcs Oak top</dd></div></dl>
+      <div class="table-field"><table class="table table-editor trade-lines">
+        <thead><tr><th class="n">#</th><th>Item</th><th class="r">Book</th><th class="r">Counted</th><th class="r">Difference</th><th>Reason</th></tr></thead>
+        <tbody>
+          <tr class="is-attention"><td class="n">1</td><td>Steel leg 72 cm<span class="history-note">LG-72</span></td><td class="r">412<span class="trade-unit">pcs</span></td><td class="r">410</td><td class="r">−2</td><td>2 bent, set aside</td></tr>
+          <tr class="is-attention"><td class="n">3</td><td>Wood glue<span class="history-note">GL-01</span></td><td class="r">31.250<span class="trade-unit">kg</span></td><td class="r">30.900</td><td class="r">−0.350</td><td>Opened drum, top had dried</td></tr>
+          <tr class="is-attention"><td class="n">4</td><td>Oak top 140 × 70<span class="history-note">TP-140</span></td><td class="r">18<span class="trade-unit">pcs</span></td><td class="r">19</td><td class="r">+1</td><td>Found on rack B4</td></tr>
+        </tbody>
+      </table></div>
+      <div class="bpm-section"><div class="bpm-grid">
+        <label class="field">Reason <span class="textarea input"><span class="ph-text">Required to send it back: what should be counted again?</span></span></label>
+      </div></div>
+    </div>
+    <div class="form-actions"><span class="btn-primary">Approve</span><span class="btn-secondary">Send back for recount</span></div>
+    </div></section>
+  </div>
+</div>
+<p class="caption">"Only lines that differ" is a box of this page alone (it is not sent): ticked by default for the approver, so the three lines
+that change the stock are what they see first; unticked, all eight show with the three tinted. A line's reason is the counter's choice (a
+differing line without one shows —); Send back for recount is refused without the approver's reason, which becomes the counter's step sentence.</p>
+
+<!-- ======================================================================================= PRODUCTION -->
+<h2 class="part" id="production">Production</h2>
+
+<!-- PRODUCE -->
+<h3 class="page-name" id="produce">Produce <span class="kind-tag is-do">DO</span></h3>
+<p class="lead">The order: three fields, then the parts it will take, checked as you type. A short part is amber, and the product's red
+note under the parts says the order can't be sent and what to do; an alternate is chosen in the line. Then the order's own page, where the work
+is recorded.</p>
+<div class="mock">
+  <div class="mock-label">The order (start)</div>
+  <div class="screen">
+    <div class="page-header"><div><span class="eyebrow">Start new process</span><h1>Produce</h1></div></div>
+    <section class="card"><div class="form"><div class="bpm-page-root">
+      <div class="bpm-note is-warning"><b>Your step:</b> choose what to make and how many. The parts are checked now and taken from the shelf when you send.</div>
+      <div class="bpm-section" data-columns="4"><div class="bpm-grid">
+        <label class="field" data-span="2"><span>Item<span class="field-required"> *</span></span><span class="select input">SD-160&nbsp;· Standing desk 160 × 80</span></label>
+        <label class="field">Recipe <span class="select input">Standard (default)</span></label>
+        <label class="field"><span>Quantity<span class="field-required"> *</span></span><span class="input" style="justify-content: space-between">6 <span class="trade-unit">pcs</span></span></label>
+      </div></div>
+      <dl class="meta"><div><dt>Ready now</dt><dd>4 pcs</dd></div><div><dt>Reorder level</dt><dd>8</dd></div><div><dt>Open sales need</dt><dd>6 (sale 1048)</dd></div></dl>
+      <div class="bpm-section">
+        <h2 class="bpm-section-title">Parts it will take</h2>
+        <div class="table-field"><table class="table table-editor trade-lines">
+          <thead><tr><th>Part</th><th class="r">Needed</th><th class="r">Ready</th><th></th><th>Use instead</th></tr></thead>
+          <tbody>
+            <tr><td>Desk frame 160<span class="history-note">FR-160</span></td><td class="r trade-calc">6<span class="trade-unit">pcs</span></td><td class="r trade-calc">9</td><td></td><td class="bpm-text">—</td></tr>
+            <tr><td>Oak top 160 × 80<span class="history-note">TP-160</span></td><td class="r trade-calc">6<span class="trade-unit">pcs</span></td><td class="r trade-calc">3</td><td><span class="bpm-text">Covered by the alternate</span></td><td><span class="in pick" style="min-width: 220px">TP-160W · Walnut top 160 × 80 — 8 ready</span></td></tr>
+            <tr class="is-attention"><td>Lift motor 24 V<span class="history-note">MT-24</span></td><td class="r trade-calc">6<span class="trade-unit">pcs</span></td><td class="r trade-calc">3</td><td><bpm-status data-status="pending">Short 3</bpm-status></td><td class="bpm-text">No alternate</td></tr>
+            <tr><td>M8 bolt<span class="history-note">BR-08 · 16 per piece + 2% scrap</span></td><td class="r trade-calc">98<span class="trade-unit">pcs</span></td><td class="r trade-calc">5,200</td><td></td><td class="bpm-text">—</td></tr>
+            <tr><td>Packing box 160<span class="history-note">PK-160</span></td><td class="r trade-calc">6<span class="trade-unit">pcs</span></td><td class="r trade-calc">40</td><td></td><td class="bpm-text">—</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="bpm-note is-error"><b>Can't be sent yet:</b> Lift motor 24 V is short by 3. Make 3 now, or order the motors first. <span class="btn-link">Order 3 Lift motor 24 V →</span></div>
+    </div>
+    <div class="form-actions"><span class="btn-primary">Send</span></div>
+    </div></section>
+  </div>
+</div>
+<div class="mock">
+  <div class="mock-label">The order's page: Production step</div>
+  <div class="screen">
+    <div class="page-header"><div><span class="eyebrow">Produce</span><h1>Production</h1></div><div class="process-group"><div class="process-id-cell"><span class="process-id-label">Process No.</span><span class="process-id-value">1052</span></div><a class="process-group-action">View flow →</a></div></div>
+    <dl class="meta"><div><dt>Started by</dt><dd>Ayşe Demir</dd></div><div><dt>Opened</dt><dd>21 Nov 2026 08:50</dd></div></dl>
+    <section class="card"><div class="form"><div class="bpm-page-root">
+      <div class="bpm-note is-warning"><b>Your step:</b> record each run — Start run, then Finish run with the good and scrap pieces. Done closes the order and puts the good pieces of its runs on the shelf (4 so far); Cancel puts the parts back.</div>
+      <dl class="meta"><div><dt>Item</dt><dd>FR-140 · Desk frame 140</dd></div><div><dt>Recipe</dt><dd>Standard</dd></div><div><dt>Ordered</dt><dd>8 pcs</dd></div></dl>
+      <div class="release-progress"><div class="ticket-time-bar"><span style="width: 50%"></span></div><span><b>4 of 8 made</b> · 0 scrap · 4 to go</span></div>
+      <div class="bpm-section">
+        <h2 class="bpm-section-title">Runs</h2>
+        <div class="table-field"><table class="table table-editor trade-lines">
+          <thead><tr><th class="n">#</th><th>Started</th><th>Finished</th><th>By</th><th class="r">Good</th><th class="r">Scrap</th><th class="r">Performance</th><th class="r">Quality</th><th></th></tr></thead>
+          <tbody>
+            <tr><td class="n">1</td><td>21 Nov 2026 09:05</td><td>21 Nov 2026 11:40</td><td>Ayşe Demir</td><td class="r">4</td><td class="r">0</td><td class="r trade-calc">90%</td><td class="r trade-calc">100%</td><td></td></tr>
+            <tr><td class="n">2</td><td>24 Nov 2026 08:30</td><td><bpm-status data-status="running">Running</bpm-status></td><td>Ayşe Demir</td><td class="r"><span class="in"></span></td><td class="r"><span class="in"></span></td><td class="r trade-calc">—</td><td class="r trade-calc">—</td><td><span class="btn-secondary">Finish run</span></td></tr>
+          </tbody>
+        </table></div>
+        <div class="bpm-grid"><p class="bpm-text">Performance = (good + scrap) × the recipe's 35 min per piece ÷ the run's time. Quality = good ÷ (good + scrap).</p></div>
+      </div>
+      <div class="bpm-section">
+        <h2 class="bpm-section-title">Parts taken for this order</h2>
+        <div class="table-field"><table class="table table-editor trade-lines">
+          <thead><tr><th>Part</th><th class="r">Per piece</th><th class="r">Taken</th><th>Lot</th></tr></thead>
+          <tbody>
+            <tr><td>Steel leg 72 cm<span class="history-note">LG-72</span></td><td class="r">4</td><td class="r trade-calc">32<span class="trade-unit">pcs</span></td><td class="bpm-text">—</td></tr>
+            <tr><td>Crossbar 140<span class="history-note">XB-140</span></td><td class="r">2</td><td class="r trade-calc">16<span class="trade-unit">pcs</span></td><td class="bpm-text">—</td></tr>
+            <tr><td>M8 bolt<span class="history-note">BR-08</span></td><td class="r">16</td><td class="r trade-calc">128<span class="trade-unit">pcs</span></td><td class="bpm-text">—</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+    <div class="form-actions"><span class="btn-primary">Done</span><span class="btn-secondary">Cancel</span></div>
+    </div></section>
+  </div>
+</div>
+<p class="caption">"Parts taken for this order" is what this order took, fixed when it was sent. Start run / Finish run are buttons of this
+page (they record a run and do not move the step); Done and Cancel are the step's own actions. <b>Done with fewer made than ordered</b> (the
+lead's working answer, still open — EXPERIENCE.md, question 10): with runs recorded, Done puts their good pieces on the shelf (here 4, not 8)
+and closes the order; with no run recorded, Done puts the whole ordered quantity on the shelf, as today.</p>
+
+<!-- PRODUCTION REPORT -->
+<h3 class="page-name" id="production-report">Production report <span class="kind-tag is-see">SEE</span></h3>
+<div class="mock">
+  <div class="screen">
+    <div class="page-header"><div><span class="eyebrow">Report</span><h1>Production report</h1></div><div class="page-header-side"><span class="btn-secondary">New order</span></div></div>
+    <section class="card"><div class="form"><div class="bpm-page-root">
+      <section class="bpm-section" data-columns="4"><h2 class="bpm-section-title">Find</h2><div class="bpm-grid">
+        <label class="field" data-span="2">Item <span class="input ph-text">Any item</span></label>
+        <label class="field">Period <span class="select input">Custom</span></label>
+        <label class="field">Show <span class="select input">All</span></label>
+        <label class="field">From <span class="input">1 Nov 2026</span></label>
+        <label class="field">To <span class="input">24 Nov 2026</span></label>
+      </div></section>
+      <div>
+        <div class="bpm-downloads"><span class="btn-link">Download CSV</span></div>
+        <bpm-tree><table class="table tree-table">
+          <thead><tr><th>No.</th><th>Item</th><th class="num tree-num">Ordered</th><th class="num tree-num">Made</th><th class="num tree-num">Scrap</th><th>Started</th><th>Finished</th><th>Lot</th><th class="num tree-num">Performance</th><th>Where it is</th></tr></thead>
+          <tbody>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-toggle">▾</span><a class="tree-process">1052</a></td><td>Desk frame 140</td><td class="num tree-num">8</td><td class="num tree-num">4</td><td class="num tree-num">0</td><td>21 Nov 2026</td><td>—</td><td>—</td><td class="num tree-num">90%</td><td><bpm-status data-status="running">Made in part</bpm-status><span class="history-note">Production · waits for Ayşe Demir</span></td></tr>
+            <tr data-depth="1"><td class="tree-first" style="--tree-depth: 1"><span class="tree-leaf"></span>LG-72</td><td>Steel leg 72 cm</td><td class="num tree-num">32 <span class="trade-unit">pcs</span><span class="history-note">taken</span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr data-depth="1"><td class="tree-first" style="--tree-depth: 1"><span class="tree-leaf"></span>XB-140</td><td>Crossbar 140</td><td class="num tree-num">16 <span class="trade-unit">pcs</span><span class="history-note">taken</span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr data-depth="1"><td class="tree-first" style="--tree-depth: 1"><span class="tree-leaf"></span>BR-08</td><td>M8 bolt</td><td class="num tree-num">128 <span class="trade-unit">pcs</span><span class="history-note">taken</span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-leaf"></span><a class="tree-process">1039</a></td><td>Oak desk 140 × 70</td><td class="num tree-num">20</td><td class="num tree-num">20</td><td class="num tree-num">1</td><td>12 Nov 2026</td><td>14 Nov 2026</td><td>DK0000318</td><td class="num tree-num">94%</td><td><bpm-status data-status="completed">Made</bpm-status></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-leaf"></span><a class="tree-process">1035</a></td><td>Standing desk 160 × 80</td><td class="num tree-num">6</td><td class="num tree-num">0</td><td class="num tree-num">0</td><td>8 Nov 2026</td><td>9 Nov 2026</td><td>—</td><td class="num tree-num">—</td><td><bpm-status data-status="cancelled">Cancelled</bpm-status><span class="history-note">by Ayşe Demir</span></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-leaf"></span><a class="tree-process">1031</a></td><td>Oak desk 120 × 60</td><td class="num tree-num">10</td><td class="num tree-num">10</td><td class="num tree-num">0</td><td>3 Nov 2026</td><td>4 Nov 2026</td><td>DK0000301</td><td class="num tree-num">101%</td><td><bpm-status data-status="completed">Made</bpm-status></td></tr>
+          </tbody>
+        </table></bpm-tree>
+      </div>
+    </div>
+    <div class="form-actions"><span class="btn-primary">Refresh</span></div>
+    </div></section>
+  </div>
+</div>
+<p class="caption">An order not finished opens, as the report does today, onto the parts set aside for it, in the list's own columns (code,
+name, the quantity taken under Ordered); a made or cancelled order has nothing set aside and does not open. Its number opens the order's page,
+and from there View flow its steps. No Structure section any more: an item's structure is on Stock report. Period "Custom" shows From and To
+(drawn here); the other choices hide them. Show: Not finished · Made · Cancelled · All.</p>
+
+<!-- ======================================================================================= BUYING -->
+<h2 class="part" id="buying">Buying</h2>
+
+<!-- BUY -->
+<h3 class="page-name" id="buy">Buy <span class="kind-tag is-do">DO</span></h3>
+<p class="lead">One page that follows the purchase through its steps (layout A). Three moments of purchase 1045: the order sent back to
+the buyer, the approval, the receiving. The prices written at the Quote step go to Prices, the same store the Quote page writes.</p>
+<div class="mock">
+  <div class="mock-label">Order step, after the approver sent it back</div>
+  <div class="screen">
+    <div class="page-header"><div><span class="eyebrow">Buy</span><h1>Order</h1></div><div class="process-group"><div class="process-id-cell"><span class="process-id-label">Process No.</span><span class="process-id-value">1045</span></div><a class="process-group-action">View flow →</a></div></div>
+    <dl class="meta"><div><dt>Started by</dt><dd>Elif Kaya</dd></div><div><dt>Opened</dt><dd>20 Nov 2026 15:02</dd></div></dl>
+    <section class="card"><div class="form"><div class="bpm-page-root">
+      <div class="bpm-note is-warning"><b>Sent back by Priya Nair</b> · 20 Nov 15:02: “Ask Larkspur for 7% on the oak tops.” Change the order and send it for approval again.</div>
+      <div class="bpm-section" data-columns="4"><div class="bpm-grid">
+        <label class="field" data-span="2"><span>Supplier<span class="field-required"> *</span></span><span class="select input">Larkspur Wood Supplies</span></label>
+        <label class="field"><span>Currency<span class="field-required"> *</span></span><span class="select input">USD</span></label>
+      </div></div>
+      <section class="bpm-section is-collapsible is-folded"><h2 class="bpm-section-title">More details<span class="trade-fold-summary">Hannah Ward · 30 days · their ref. LWS-Q-8812 · valid until 10 Dec 2026</span></h2><div class="bpm-grid"></div></section>
+      <div class="table-field"><table class="table table-editor trade-lines">
+        <thead><tr><th class="n">#</th><th>Item</th><th class="r">Quantity</th><th class="r">Unit price (USD)</th><th class="r">Disc. %</th><th class="r">VAT %</th><th class="r">Amount (USD)</th><th></th></tr></thead>
+        <tbody>
+          <tr><td class="n">1</td><td><span class="in pick">TP-140 · Oak top 140 × 70</span></td><td class="r"><span class="in">40<span class="trade-unit">pcs</span></span></td><td class="r"><span class="in">86.50</span></td><td class="r"><span class="in">5</span></td><td class="r"><span class="in">20</span></td><td class="r trade-calc">3,287.00</td><td class="table-editor-actions"><button class="table-editor-remove" type="button">×</button></td></tr>
+          <tr><td class="n">2</td><td><span class="in pick">GL-01 · Wood glue</span></td><td class="r"><span class="in">25.000<span class="trade-unit">kg</span></span></td><td class="r"><span class="in">7.80</span></td><td class="r"><span class="in"></span></td><td class="r"><span class="in">20</span></td><td class="r trade-calc">195.00</td><td class="table-editor-actions"><button class="table-editor-remove" type="button">×</button></td></tr>
+          <tr><td class="n">3</td><td><span class="in pick">OIL-05 · Hardwax oil</span></td><td class="r"><span class="in">12.000<span class="trade-unit">l</span></span></td><td class="r"><span class="in">21.40</span></td><td class="r"><span class="in"></span></td><td class="r"><span class="in">20</span></td><td class="r trade-calc">256.80</td><td class="table-editor-actions"><button class="table-editor-remove" type="button">×</button></td></tr>
+        </tbody>
+      </table><button class="btn-link" type="button">+ Add row</button></div>
+      <dl class="trade-totals">
+        <dt>Lines</dt><dd>3,911.80</dd>
+        <dt>Discount</dt><dd>−173.00</dd>
+        <dt>Net</dt><dd>3,738.80</dd>
+        <dt>VAT</dt><dd>747.76</dd>
+        <dt class="grand">Total</dt><dd class="grand">USD 4,486.56</dd>
+      </dl>
+    </div>
+    <div class="form-actions"><span class="btn-primary">Send for approval</span></div>
+    </div></section>
+  </div>
+</div>
+<p class="caption"><b>More details</b> holds Contact, Payment term (days), Their reference and Valid until; choosing the supplier fills the
+contact, the term and the currency from the company, and each line's unit price from the supplier's latest valid price and its VAT % from the
+item. A fresh order has the same page without the "Sent back" note: its sentence reads "Your step: check the lines and send the order for approval."</p>
+
+<div class="mock">
+  <div class="mock-label">Approval: what the approver sees</div>
+  <div class="screen">
+    <div class="page-header"><div><span class="eyebrow">Buy</span><h1>Approve</h1></div><div class="process-group"><div class="process-id-cell"><span class="process-id-label">Process No.</span><span class="process-id-value">1045</span></div><a class="process-group-action">View flow →</a></div></div>
+    <dl class="meta"><div><dt>Started by</dt><dd>Elif Kaya</dd></div><div><dt>Opened</dt><dd>20 Nov 2026 16:20</dd></div><div><dt>Timer</dt><dd>Due in 6h</dd></div></dl>
+    <section class="card"><div class="form"><div class="bpm-page-root">
+      <div class="bpm-note is-warning"><b>Your step:</b> approve the order, send it back to Elif Kaya with what to change, or reject it. Sending back and rejecting need a reason.</div>
+      <div class="bpm-section" data-columns="4"><div class="bpm-grid">
+        <label class="field" data-span="2">Supplier <span class="input ro">Larkspur Wood Supplies</span></label>
+        <label class="field">Currency <span class="input ro">USD</span></label>
+      </div></div>
+      <section class="bpm-section is-collapsible is-folded"><h2 class="bpm-section-title">More details<span class="trade-fold-summary">Hannah Ward · 30 days · their ref. LWS-Q-8812 · valid until 10 Dec 2026</span></h2><div class="bpm-grid"></div></section>
+      <div class="table-field"><table class="table table-editor trade-lines">
+        <thead><tr><th class="n">#</th><th>Item</th><th class="r">Quantity</th><th class="r">Unit price (USD)</th><th class="r">Disc. %</th><th class="r">VAT %</th><th class="r">Amount (USD)</th></tr></thead>
+        <tbody>
+          <tr><td class="n">1</td><td>Oak top 140 × 70<span class="history-note">TP-140</span></td><td class="r">40<span class="trade-unit">pcs</span></td><td class="r">86.50</td><td class="r">5</td><td class="r">20</td><td class="r trade-calc">3,287.00</td></tr>
+          <tr><td class="n">2</td><td>Wood glue<span class="history-note">GL-01</span></td><td class="r">25.000<span class="trade-unit">kg</span></td><td class="r">7.80</td><td class="r bpm-text">—</td><td class="r">20</td><td class="r trade-calc">195.00</td></tr>
+          <tr><td class="n">3</td><td>Hardwax oil<span class="history-note">OIL-05</span></td><td class="r">12.000<span class="trade-unit">l</span></td><td class="r">21.40</td><td class="r bpm-text">—</td><td class="r">20</td><td class="r trade-calc">256.80</td></tr>
+        </tbody>
+      </table></div>
+      <dl class="trade-totals">
+        <dt>Lines</dt><dd>3,911.80</dd>
+        <dt>Discount</dt><dd>−173.00</dd>
+        <dt>Net</dt><dd>3,738.80</dd>
+        <dt>VAT</dt><dd>747.76</dd>
+        <dt class="grand">Total</dt><dd class="grand">USD 4,486.56</dd>
+      </dl>
+      <div class="bpm-section"><div class="bpm-grid">
+        <label class="field">Reason <span class="textarea input"><span class="ph-text">Needed to send it back or reject it</span></span></label>
+      </div></div>
+    </div>
+    <div class="form-actions"><span class="btn-primary">Approve</span><span class="btn-secondary">Send back</span><span class="btn-secondary">Reject</span></div>
+    </div></section>
+  </div>
+</div>
+
+<div class="mock">
+  <div class="mock-label">Receiving, the second delivery</div>
+  <div class="screen">
+    <div class="page-header"><div><span class="eyebrow">Buy</span><h1>Receive goods</h1></div><div class="process-group"><div class="process-id-cell"><span class="process-id-label">Process No.</span><span class="process-id-value">1045</span></div><a class="process-group-action">View flow →</a></div></div>
+    <dl class="meta"><div><dt>Started by</dt><dd>Elif Kaya</dd></div><div><dt>Opened</dt><dd>21 Nov 2026 14:30</dd></div></dl>
+    <section class="card"><div class="form"><div class="bpm-page-root">
+      <div class="bpm-note is-warning"><b>Your step:</b> write what arrived today. Receive part keeps the order open for the rest; Receive and close ends it even if something is still missing — then say why below.</div>
+      <div class="table-field"><table class="table table-editor trade-lines">
+        <thead><tr><th>Item</th><th class="r">Ordered</th><th class="r">Received</th><th class="r">Remaining</th><th class="r">Received now</th><th>Supplier lot</th><th>Expiry</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>Oak top 140 × 70<span class="history-note">TP-140</span></td><td class="r trade-calc">40<span class="trade-unit">pcs</span></td><td class="r trade-calc">24</td><td class="r trade-calc">16</td><td class="r"><span class="in">16</span></td><td><span class="in">LW-2611-07</span></td><td class="bpm-text">—</td><td><bpm-status data-status="running">In part</bpm-status></td></tr>
+          <tr class="is-finished"><td>Wood glue<span class="history-note">GL-01</span></td><td class="r trade-calc">25.000<span class="trade-unit">kg</span></td><td class="r trade-calc">25.000</td><td class="r trade-calc">0.000</td><td class="r bpm-text">—</td><td class="bpm-text">—</td><td class="bpm-text">—</td><td><bpm-status data-status="completed">Received</bpm-status></td></tr>
+          <tr><td>Hardwax oil<span class="history-note">OIL-05</span></td><td class="r trade-calc">12.000<span class="trade-unit">l</span></td><td class="r trade-calc">0.000</td><td class="r trade-calc">12.000</td><td class="r"><span class="in">12.000</span></td><td><span class="in">HX-5521</span></td><td><span class="in">30 Oct 2027</span></td><td><bpm-status data-status="running">Ordered</bpm-status></td></tr>
+        </tbody>
+      </table></div>
+      <div class="bpm-section">
+        <h2 class="bpm-section-title">Received before</h2>
+        <table class="table"><thead><tr><th>When</th><th>By</th><th>What came</th></tr></thead><tbody><tr><td>21 Nov 2026 14:30</td><td>Daniel Moore</td><td>Oak top 140 × 70 24 pcs (lot LW-2611-02) · Wood glue 25.000 kg (lot BA-77310)</td></tr></tbody></table>
+      </div>
+      <div class="bpm-section" data-columns="4"><div class="bpm-grid">
+        <label class="field" data-span="2">Supplier <span class="input ro">Larkspur Wood Supplies</span></label>
+        <label class="field">Currency <span class="input ro">USD</span></label>
+      </div></div>
+      <section class="bpm-section is-collapsible is-folded"><h2 class="bpm-section-title">Order lines and prices<span class="trade-fold-summary">3 lines · total USD 4,486.56</span></h2><div class="bpm-grid"></div></section>
+        <section class="bpm-section is-collapsible is-folded"><h2 class="bpm-section-title">More details<span class="trade-fold-summary">Hannah Ward · 30 days · their ref. LWS-Q-8812</span></h2><div class="bpm-grid"></div></section>
+      <div class="bpm-section"><div class="bpm-grid">
+        <label class="field">Reason <span class="textarea input"><span class="ph-text">Required to close with something still to come: why is the rest not coming?</span></span></label>
+      </div></div>
+    </div>
+    <div class="form-actions"><span class="btn-primary">Receive part</span><span class="btn-secondary">Receive and close</span></div>
+    </div></section>
+  </div>
+</div>
+<p class="caption">On receiving the step's work comes first; the prices fold away (the warehouse rarely needs them). Expiry is asked only for an
+item with a shelf life, Supplier lot only for one tracked by lot or serial — the box is not there for others ("—"). A finished line is muted
+and takes no input. Prices stay inside the closed "Order lines and prices"; whether warehouse staff should not see them at all is a permission
+matter for later. Receive and close with something still remaining is refused without a short reason (layout D); with nothing remaining it
+asks for none.</p>
+
+<!-- PURCHASE REPORT -->
+<h3 class="page-name" id="purchase-report">Purchase report <span class="kind-tag is-see">SEE</span></h3>
+<div class="mock">
+  <div class="screen">
+    <div class="page-header"><div><span class="eyebrow">Report</span><h1>Purchase report</h1></div><div class="page-header-side"><span class="btn-secondary">New purchase</span></div></div>
+    <section class="card"><div class="form"><div class="bpm-page-root">
+      <section class="bpm-section" data-columns="4"><h2 class="bpm-section-title">Find</h2><div class="bpm-grid">
+        <label class="field">Supplier <span class="input ph-text">Any supplier</span></label>
+        <label class="field">Item <span class="input ph-text">Any item</span></label>
+        <label class="field">Period <span class="select input">Last 3 months</span></label>
+        <label class="field">Show <span class="select input">All</span></label>
+      </div></section>
+      <div>
+        <div class="bpm-downloads"><span class="btn-link">Download CSV</span></div>
+        <bpm-tree><table class="table tree-table">
+          <thead><tr><th>No.</th><th>Supplier</th><th>Started</th><th class="num tree-num">Lines</th><th class="num tree-num">Amount</th><th>Where it is</th></tr></thead>
+          <tbody>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-toggle">▸</span><a class="tree-process">1060</a></td><td>Pinecrest Packaging</td><td>24 Nov 2026</td><td class="num tree-num">1</td><td class="num tree-num">TRY 18,400.00</td><td><bpm-status data-status="draft">Quote</bpm-status><span class="history-note">Quote · waits for Elif Kaya</span></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-toggle">▸</span><a class="tree-process">1053</a></td><td>Bramble Adhesives</td><td>21 Nov 2026</td><td class="num tree-num">2</td><td class="num tree-num">USD 640.00</td><td><bpm-status data-status="pending">Waiting for approval</bpm-status><span class="history-note">Approve · waits for Priya Nair</span></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-toggle">▾</span><a class="tree-process">1045</a></td><td>Larkspur Wood Supplies</td><td>18 Nov 2026</td><td class="num tree-num">3</td><td class="num tree-num">USD 4,486.56</td><td><bpm-status data-status="running">Received in part</bpm-status><span class="history-note">Receive goods · waits for Daniel Moore</span></td></tr>
+            <tr data-depth="1"><td class="tree-first" style="--tree-depth: 1"><span class="tree-leaf"></span>TP-140</td><td>Oak top 140 × 70</td><td></td><td class="num tree-num">40 <span class="trade-unit">pcs</span></td><td class="num tree-num">USD 3,287.00</td><td></td></tr>
+            <tr data-depth="1"><td class="tree-first" style="--tree-depth: 1"><span class="tree-leaf"></span>GL-01</td><td>Wood glue</td><td></td><td class="num tree-num">25.000 <span class="trade-unit">kg</span></td><td class="num tree-num">USD 195.00</td><td></td></tr>
+            <tr data-depth="1"><td class="tree-first" style="--tree-depth: 1"><span class="tree-leaf"></span>OIL-05</td><td>Hardwax oil</td><td></td><td class="num tree-num">12.000 <span class="trade-unit">l</span></td><td class="num tree-num">USD 256.80</td><td></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-toggle">▸</span><a class="tree-process">1043</a></td><td>Coldwater Steelworks</td><td>16 Nov 2026</td><td class="num tree-num">2</td><td class="num tree-num">EUR 3,960.00</td><td><bpm-status data-status="running">Ordered</bpm-status><span class="history-note">Receive goods · waits for Warehouse</span></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-toggle">▸</span><a class="tree-process">1033</a></td><td>Northgate Drives</td><td>5 Nov 2026</td><td class="num tree-num">1</td><td class="num tree-num">USD 2,880.00</td><td><bpm-status data-status="completed">Closed</bpm-status></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-toggle">▸</span><a class="tree-process">1029</a></td><td>Meridian Fasteners</td><td>2 Nov 2026</td><td class="num tree-num">1</td><td class="num tree-num">USD 310.00</td><td><bpm-status data-status="cancelled">Rejected</bpm-status><span class="history-note">by Priya Nair</span></td></tr>
+          </tbody>
+        </table></bpm-tree>
+      </div>
+    </div>
+    <div class="form-actions"><span class="btn-primary">Refresh</span></div>
+    </div></section>
+  </div>
+</div>
+<p class="caption">Show: Not closed (the default) · Quote · Waiting for approval · Ordered · Received in part · Closed · Rejected · All. Item
+finds the purchases that have it on a line. Amount is the total with VAT in the purchase's own currency; amounts in different currencies are
+never added up. Opened, as the report does today: the purchase's lines in the list's own columns — the item's code and name, the quantity
+under Lines, the line's amount before VAT under Amount. "Where it is" is the pill, the current step and whom it waits for; the number opens the
+purchase's page, and from there View flow its steps.</p>
+
+<!-- PRICES -->
+<h3 class="page-name" id="prices">Prices <span class="kind-tag is-see">SEE</span></h3>
+<p class="lead">Suppliers' prices, one row each, by currency, then item, then price — so an item's offers in one currency sit together and the
+cheapest comes first. A row opened shows its notes.</p>
+<div class="mock">
+  <div class="screen">
+    <div class="page-header"><div><span class="eyebrow">Report</span><h1>Prices</h1></div><div class="page-header-side"><span class="btn-secondary">New price</span></div></div>
+    <section class="card"><div class="form"><div class="bpm-page-root">
+      <section class="bpm-section" data-columns="4"><h2 class="bpm-section-title">Find</h2><div class="bpm-grid">
+        <label class="field" data-span="2">Search <span class="input ph-text">Item or supplier</span></label>
+        <label class="field">Currency <span class="select input">All</span></label>
+        <label class="field is-check"><span>Only valid</span><span class="box on"></span></label>
+      </div></section>
+      <div>
+        <div class="bpm-downloads"><span class="btn-link">Download CSV</span></div>
+        <bpm-tree><table class="table tree-table">
+          <thead><tr><th>Item</th><th>Supplier</th><th class="num tree-num">Unit price</th><th class="num tree-num">For</th><th>Valid until</th><th class="num tree-num">Notes</th><th class="tree-links-head"></th></tr></thead>
+          <tbody>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-toggle">▾</span>Lift motor 24 V</td><td>Northgate Drives</td><td class="num tree-num">USD 96.00</td><td class="num tree-num">12 <span class="trade-unit">pcs</span></td><td>15 Jan 2027</td><td class="num tree-num">2</td><td class="tree-links"><a class="tree-link" data-action="Add note">Add note</a><a class="tree-link" data-action="Order">Order</a></td></tr>
+            <tr data-depth="1"><td></td><td colspan="6"><span class="bpm-text">20 Nov 2026 · Elif Kaya:</span> Price holds for 12 or more; 10% more below that.</td></tr>
+            <tr data-depth="1"><td></td><td colspan="6"><span class="bpm-text">5 Nov 2026 · Elif Kaya:</span> Lead time 21 days from the order.</td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-leaf"></span>M8 bolt</td><td>Meridian Fasteners</td><td class="num tree-num">USD 0.0450</td><td class="num tree-num">5,000 <span class="trade-unit">pcs</span></td><td>31 Mar 2027</td><td class="num tree-num">0</td><td class="tree-links"><a class="tree-link" data-action="Add note">Add note</a><a class="tree-link" data-action="Order">Order</a></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-toggle">▸</span>Oak top 140 × 70</td><td>Larkspur Wood Supplies</td><td class="num tree-num">USD 86.50</td><td class="num tree-num">40 <span class="trade-unit">pcs</span></td><td>10 Dec 2026</td><td class="num tree-num">1</td><td class="tree-links"><a class="tree-link" data-action="Add note">Add note</a><a class="tree-link" data-action="Order">Order</a></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-leaf"></span>Oak top 140 × 70</td><td>Ashgrove Timber</td><td class="num tree-num">USD 89.00</td><td class="num tree-num">20 <span class="trade-unit">pcs</span></td><td>31 Dec 2026</td><td class="num tree-num">0</td><td class="tree-links"><a class="tree-link" data-action="Add note">Add note</a><a class="tree-link" data-action="Order">Order</a></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-leaf"></span>Wood glue</td><td>Bramble Adhesives</td><td class="num tree-num">USD 7.80</td><td class="num tree-num">25.000 <span class="trade-unit">kg</span></td><td>28 Nov 2026<span class="history-note"><bpm-status data-status="pending">Ends in 4 days</bpm-status></span></td><td class="num tree-num">0</td><td class="tree-links"><a class="tree-link" data-action="Add note">Add note</a><a class="tree-link" data-action="Order">Order</a></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-leaf"></span>Steel leg 72 cm</td><td>Coldwater Steelworks</td><td class="num tree-num">EUR 9.90</td><td class="num tree-num">200 <span class="trade-unit">pcs</span></td><td>20 Dec 2026</td><td class="num tree-num">0</td><td class="tree-links"><a class="tree-link" data-action="Add note">Add note</a><a class="tree-link" data-action="Order">Order</a></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-leaf"></span>Packing box 140</td><td>Pinecrest Packaging</td><td class="num tree-num">TRY 230.00</td><td class="num tree-num">80 <span class="trade-unit">pcs</span></td><td>2 Dec 2026</td><td class="num tree-num">0</td><td class="tree-links"><a class="tree-link" data-action="Add note">Add note</a><a class="tree-link" data-action="Order">Order</a></td></tr>
+          </tbody>
+        </table></bpm-tree>
+      </div>
+    </div>
+    <div class="form-actions"><span class="btn-primary">Refresh</span></div>
+    </div></section>
+  </div>
+</div>
+<p class="caption">A valid price is quiet; one ending within 7 days says so in amber; with "Only valid" off, an expired one shows
+<bpm-status data-status="cancelled">Expired</bpm-status>. Order starts Buy with the supplier, currency, item, quantity and price filled.</p>
+
+<!-- QUOTE -->
+<h3 class="page-name" id="quote">Quote <span class="kind-tag is-hidden">FROM A ROW</span></h3>
+<p class="lead">Opened by New price on Prices. One step: the supplier, the currency, until when, and the prices. It writes the same
+supplier prices as Buy's Quote step — one store (Prices), two ways in: this page for a price list that comes without a purchase, Buy for one
+that does.</p>
+<div class="mock">
+  <div class="screen">
+    <div class="page-header"><div><span class="eyebrow">Start new process</span><h1>Quote</h1></div></div>
+    <section class="card"><div class="form"><div class="bpm-page-root">
+      <div class="bpm-section" data-columns="4"><div class="bpm-grid">
+          <label class="field" data-span="2"><span>Supplier<span class="field-required"> *</span></span><span class="select input">Ashgrove Timber</span></label>
+          <label class="field"><span>Currency<span class="field-required"> *</span></span><span class="select input">USD</span></label>
+          <label class="field">Valid until <span class="input">31 Dec 2026</span></label>
+        </div></div>
+      <div class="table-field"><table class="table table-editor trade-lines">
+        <thead><tr><th class="n">#</th><th>Item</th><th class="r">Unit price (USD)</th><th class="r">For quantity</th><th></th></tr></thead>
+        <tbody>
+          <tr><td class="n">1</td><td><span class="in pick">TP-140 · Oak top 140 × 70</span></td><td class="r"><span class="in">89.00</span></td><td class="r"><span class="in">20<span class="trade-unit">pcs</span></span></td><td class="table-editor-actions"><button class="table-editor-remove" type="button">×</button></td></tr>
+          <tr><td class="n">2</td><td><span class="in pick">TP-160 · Oak top 160 × 80</span></td><td class="r"><span class="in">112.00</span></td><td class="r"><span class="in">20<span class="trade-unit">pcs</span></span></td><td class="table-editor-actions"><button class="table-editor-remove" type="button">×</button></td></tr>
+        </tbody>
+      </table><button class="btn-link" type="button">+ Add row</button></div>
+      <div class="bpm-section"><div class="bpm-grid">
+        <label class="field">Note <span class="textarea input">Prices include delivery to Leeds.</span></label>
+      </div></div>
+    </div>
+    <div class="form-actions"><span class="btn-primary">Save</span></div>
+    </div></section>
+  </div>
+</div>
+
+<!-- ADD NOTE -->
+<h3 class="page-name" id="note">Add note to a quote <span class="kind-tag is-hidden">FROM A ROW</span></h3>
+<p class="lead">Opened by Add note on a Prices row, the price filled. What the price is and its earlier notes are read-only help above the box.</p>
+<div class="mock">
+  <div class="screen">
+    <div class="page-header"><div><span class="eyebrow">Start new process</span><h1>Add note to a quote</h1></div></div>
+    <section class="card"><div class="form"><div class="bpm-page-root">
+      <div class="bpm-section" data-columns="4"><div class="bpm-grid">
+          <label class="field" data-span="3"><span>Quote<span class="field-required"> *</span></span><span class="select input">Northgate Drives · USD · valid until 15 Jan 2027</span></label>
+        </div></div>
+      <dl class="meta"><div><dt>Price</dt><dd>Lift motor 24 V · USD 96.00 for 12 pcs</dd></div></dl>
+      <div class="bpm-section">
+        <h2 class="bpm-section-title">Notes so far</h2>
+        <table class="table"><thead><tr><th>When</th><th>By</th><th>Note</th></tr></thead><tbody>
+          <tr><td>20 Nov 2026</td><td>Elif Kaya</td><td>Price holds for 12 or more; 10% more below that.</td></tr>
+          <tr><td>5 Nov 2026</td><td>Elif Kaya</td><td>Lead time 21 days from the order.</td></tr>
+        </tbody></table>
+      </div>
+      <div class="bpm-section"><div class="bpm-grid">
+        <label class="field"><span>Note<span class="field-required"> *</span></span><span class="textarea input">Northgate confirmed by phone: the same price until March for 24 or more.</span></label>
+      </div></div>
+      <hr class="bpm-divider">
+      <section class="bpm-section"><div class="bpm-grid">
+        <label class="field is-check"><span>Take this price out of use</span><span class="box"></span></label>
+        <p class="bpm-text">It leaves Prices and is no longer offered on new orders. Its notes stay. Asks before saving.</p>
+      </div></section>
+    </div>
+    <div class="form-actions"><span class="btn-primary">Save</span></div>
+    </div></section>
+  </div>
+</div>
+
+<!-- REORDER -->
+<h3 class="page-name" id="reorder">Reorder suggestions <span class="kind-tag is-see">SEE</span></h3>
+<p class="lead">Everything at or below its reorder level, what to order and from whom. The buyer's daily list.</p>
+<div class="mock">
+  <div class="screen">
+    <div class="page-header"><div><span class="eyebrow">Report</span><h1>Reorder suggestions</h1></div></div>
+    <section class="card"><div class="form"><div class="bpm-page-root">
+      <section class="bpm-section" data-columns="4"><h2 class="bpm-section-title">Find</h2><div class="bpm-grid">
+        <label class="field" data-span="2">Search <span class="input ph-text">Code or name</span></label>
+        <label class="field">Warehouse <span class="select input">All warehouses</span></label>
+        <label class="field">Supplier <span class="input ph-text">Any supplier</span></label>
+      </div></section>
+      <div>
+        <div class="bpm-downloads"><span class="btn-link">Download CSV</span></div>
+        <bpm-tree><table class="table tree-table">
+          <thead><tr><th>Item</th><th>Warehouse</th><th class="num tree-num">Ready</th><th class="num tree-num">On order</th><th class="num tree-num">Level</th><th class="num tree-num">Suggested</th><th>Supplier</th><th class="num tree-num">Lead time</th><th></th><th class="tree-links-head"></th></tr></thead>
+          <tbody>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-leaf"></span>Standing desk 160 × 80</td><td>Finished goods</td><td class="num tree-num">4 <span class="trade-unit">pcs</span></td><td class="num tree-num">0</td><td class="num tree-num">8</td><td class="num tree-num"><b>6</b></td><td class="bpm-text">Made here</td><td class="num tree-num">—</td><td><bpm-status data-status="pending">Short 2</bpm-status></td><td class="tree-links"><a class="tree-link" data-action="Make">Make</a></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-leaf"></span>Lift motor 24 V</td><td>Main</td><td class="num tree-num">3 <span class="trade-unit">pcs</span></td><td class="num tree-num">0</td><td class="num tree-num">10</td><td class="num tree-num"><b>12</b><span class="history-note">min. order 12</span></td><td>Northgate Drives</td><td class="num tree-num">21 days</td><td><bpm-status data-status="pending">Low</bpm-status></td><td class="tree-links"><a class="tree-link" data-action="Order">Order</a></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-leaf"></span>Wood glue</td><td>Main</td><td class="num tree-num">31.250 <span class="trade-unit">kg</span></td><td class="num tree-num">0.000</td><td class="num tree-num">40.000</td><td class="num tree-num"><b>25.000</b><span class="history-note">min. order 25.000</span></td><td>Bramble Adhesives</td><td class="num tree-num">5 days</td><td><bpm-status data-status="pending">Low</bpm-status></td><td class="tree-links"><a class="tree-link" data-action="Order">Order</a></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-leaf"></span>Oak top 140 × 70</td><td>Main</td><td class="num tree-num">18 <span class="trade-unit">pcs</span></td><td class="num tree-num">16<span class="history-note">purchase 1045</span></td><td class="num tree-num">20</td><td class="num tree-num">—</td><td>Larkspur Wood Supplies</td><td class="num tree-num">7 days</td><td><bpm-status data-status="running">On order</bpm-status></td><td class="tree-links"><a class="tree-link" data-action="Order">Order</a></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-leaf"></span>Hardwax oil</td><td>Main</td><td class="num tree-num">9.500 <span class="trade-unit">l</span></td><td class="num tree-num">12.000<span class="history-note">purchase 1045</span></td><td class="num tree-num">10.000</td><td class="num tree-num">—</td><td>Larkspur Wood Supplies</td><td class="num tree-num">7 days</td><td><bpm-status data-status="running">On order</bpm-status></td><td class="tree-links"><a class="tree-link" data-action="Order">Order</a></td></tr>
+          </tbody>
+        </table></bpm-tree>
+      </div>
+    </div>
+    <div class="form-actions"><span class="btn-primary">Refresh</span></div>
+    </div></section>
+  </div>
+</div>
+<p class="caption">Order: short first, then low (both amber), then the ones open orders already cover (blue, nothing suggested). Suggested =
+the item's reorder quantity for that warehouse (set on the Item), raised to the supplier's minimum order when it is below it ("min. order" under
+it says so); open sales are not counted. An item with no reorder quantity shows —, and the buyer types the quantity on Buy. The supplier is the
+item's supplier with the lowest valid price, then the shortest lead time; Order fills Buy with that supplier, the item, the suggested quantity
+and the supplier's price. An item made here offers Make.</p>
+
+<!-- ======================================================================================= SALES -->
+<h2 class="part" id="sales">Sales</h2>
+
+<!-- SALE -->
+<h3 class="page-name" id="sale">Sale <span class="kind-tag is-do">DO</span></h3>
+<p class="lead">The same page as Buy (layout A): the process name over the title and the word Customer tell them apart. The approval step is Buy's,
+word for word, so it is not drawn again. Two moments of sale 1048: the order, and the second delivery.</p>
+<div class="mock">
+  <div class="mock-label">Order step</div>
+  <div class="screen">
+    <div class="page-header"><div><span class="eyebrow">Sale</span><h1>Order</h1></div><div class="process-group"><div class="process-id-cell"><span class="process-id-label">Process No.</span><span class="process-id-value">1048</span></div><a class="process-group-action">View flow →</a></div></div>
+    <dl class="meta"><div><dt>Started by</dt><dd>Marco Rossi</dd></div><div><dt>Opened</dt><dd>17 Nov 2026 09:30</dd></div></dl>
+    <section class="card"><div class="form"><div class="bpm-page-root">
+      <div class="bpm-note is-warning"><b>Your step:</b> check the lines and send the order for approval.</div>
+      <div class="bpm-section" data-columns="4"><div class="bpm-grid">
+        <label class="field" data-span="2"><span>Customer<span class="field-required"> *</span></span><span class="select input">Harborview Hotels Group</span></label>
+        <label class="field"><span>Currency<span class="field-required"> *</span></span><span class="select input">EUR</span></label>
+      </div></div>
+      <section class="bpm-section is-collapsible is-folded"><h2 class="bpm-section-title">Delivery and terms<span class="trade-fold-summary">Laura Chen · ship to 2 Wharf Lane, Bristol · 45 days · their order HHG-PO-30418 · valid until 15 Dec 2026</span></h2><div class="bpm-grid"></div></section>
+      <div class="table-field"><table class="table table-editor trade-lines">
+        <thead><tr><th class="n">#</th><th>Item</th><th class="r">Quantity</th><th class="r">Unit price (EUR)</th><th class="r">Disc. %</th><th class="r">VAT %</th><th class="r">Amount (EUR)</th><th class="r">Ready</th><th></th></tr></thead>
+        <tbody>
+          <tr><td class="n">1</td><td><span class="in pick">DK-140 · Oak desk 140 × 70</span></td><td class="r"><span class="in">24<span class="trade-unit">pcs</span></span></td><td class="r"><span class="in">610.00</span></td><td class="r"><span class="in">8</span></td><td class="r"><span class="in">20</span></td><td class="r trade-calc">13,468.80</td><td class="r trade-calc">46</td><td class="table-editor-actions"><button class="table-editor-remove" type="button">×</button></td></tr>
+          <tr class="is-attention"><td class="n">2</td><td><span class="in pick">SD-160 · Standing desk 160 × 80</span></td><td class="r"><span class="in">6<span class="trade-unit">pcs</span></span></td><td class="r"><span class="in">940.00</span></td><td class="r"><span class="in">8</span></td><td class="r"><span class="in">20</span></td><td class="r trade-calc">5,188.80</td><td class="r trade-calc">4 <bpm-status data-status="pending">Short 2</bpm-status></td><td class="table-editor-actions"><button class="table-editor-remove" type="button">×</button></td></tr>
+          <tr><td class="n">3</td><td><span class="in pick">CB-02 · Cable tray</span></td><td class="r"><span class="in">30<span class="trade-unit">pcs</span></span></td><td class="r"><span class="in">24.50</span></td><td class="r"><span class="in"></span></td><td class="r"><span class="in">20</span></td><td class="r trade-calc">735.00</td><td class="r trade-calc">77</td><td class="table-editor-actions"><button class="table-editor-remove" type="button">×</button></td></tr>
+        </tbody>
+      </table><button class="btn-link" type="button">+ Add row</button></div>
+      <dl class="trade-totals">
+        <dt>Lines</dt><dd>21,015.00</dd>
+        <dt>Discount</dt><dd>−1,622.40</dd>
+        <dt>Net</dt><dd>19,392.60</dd>
+        <dt>VAT</dt><dd>3,878.52</dd>
+        <dt class="grand">Total</dt><dd class="grand">EUR 23,271.12</dd>
+      </dl>
+    </div>
+    <div class="form-actions"><span class="btn-primary">Send for approval</span></div>
+    </div></section>
+  </div>
+</div>
+<p class="caption">Choosing the customer fills the currency, contact, addresses and term, and each line's unit price from the customer's price
+list (Trade partners here); the person may still change it. Ready is read-only help: a line that can't be delivered in full today says
+<b>Short</b> in amber — a warning only, it does not stop the order. <b>Delivery and terms</b> holds Contact, Billing address, Shipping address, Payment term, Their
+order No. and Valid until.</p>
+
+<div class="mock">
+  <div class="mock-label">Delivery, the second time goods leave</div>
+  <div class="screen">
+    <div class="page-header"><div><span class="eyebrow">Sale</span><h1>Deliver</h1></div><div class="process-group"><div class="process-id-cell"><span class="process-id-label">Process No.</span><span class="process-id-value">1048</span></div><a class="process-group-action">View flow →</a></div></div>
+    <dl class="meta"><div><dt>Started by</dt><dd>Marco Rossi</dd></div><div><dt>Opened</dt><dd>21 Nov 2026 14:50</dd></div></dl>
+    <section class="card"><div class="form"><div class="bpm-page-root">
+      <div class="bpm-note is-warning"><b>Your step:</b> write what leaves today, with the serial number of each serial-tracked piece. Deliver part keeps the order open; Deliver and close ends it even if something is still to go — then say why below.</div>
+      <div class="table-field"><table class="table table-editor trade-lines">
+        <thead><tr><th>Item</th><th class="r">Ordered</th><th class="r">Delivered</th><th class="r">Remaining</th><th class="r">Ready</th><th class="r">Delivered now</th><th>Serial numbers</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>Oak desk 140 × 70<span class="history-note">DK-140</span></td><td class="r trade-calc">24<span class="trade-unit">pcs</span></td><td class="r trade-calc">12</td><td class="r trade-calc">12</td><td class="r trade-calc">34</td><td class="r"><span class="in">12</span></td><td class="bpm-text">—</td><td><bpm-status data-status="running">In part</bpm-status></td></tr>
+          <tr class="is-attention"><td>Standing desk 160 × 80<span class="history-note">SD-160 · serial numbers</span></td><td class="r trade-calc">6<span class="trade-unit">pcs</span></td><td class="r trade-calc">0</td><td class="r trade-calc">6</td><td class="r trade-calc">4 <bpm-status data-status="pending">Short 2</bpm-status></td><td class="r"><span class="in">4</span></td><td><div class="ticket-chips"><span class="ticket-label is-part">SD0004127<button type="button" aria-label="Remove SD0004127">×</button></span><span class="ticket-label is-part">SD0004128<button type="button" aria-label="Remove SD0004128">×</button></span><span class="ticket-label is-part">SD0004131<button type="button" aria-label="Remove SD0004131">×</button></span><span class="ticket-label is-part">SD0004133<button type="button" aria-label="Remove SD0004133">×</button></span></div><span class="history-note">4 of 4 · scan or type the next</span></td><td><bpm-status data-status="running">Ordered</bpm-status></td></tr>
+          <tr class="is-finished"><td>Cable tray<span class="history-note">CB-02</span></td><td class="r trade-calc">30<span class="trade-unit">pcs</span></td><td class="r trade-calc">30</td><td class="r trade-calc">0</td><td class="r bpm-text">—</td><td class="r bpm-text">—</td><td class="bpm-text">—</td><td><bpm-status data-status="completed">Delivered</bpm-status></td></tr>
+        </tbody>
+      </table></div>
+      <div class="bpm-section">
+        <h2 class="bpm-section-title">Delivered before</h2>
+        <table class="table"><thead><tr><th>When</th><th>By</th><th>What left</th></tr></thead><tbody><tr><td>21 Nov 2026 14:50</td><td>Daniel Moore</td><td>Oak desk 140 × 70 12 pcs · Cable tray 30 pcs</td></tr></tbody></table>
+      </div>
+      <div class="bpm-section" data-columns="4"><div class="bpm-grid">
+        <label class="field" data-span="2">Customer <span class="input ro">Harborview Hotels Group</span></label>
+        <label class="field">Currency <span class="input ro">EUR</span></label>
+      </div></div>
+      <section class="bpm-section is-collapsible is-folded"><h2 class="bpm-section-title">Order lines and prices<span class="trade-fold-summary">3 lines · total EUR 23,271.12</span></h2><div class="bpm-grid"></div></section>
+        <section class="bpm-section is-collapsible is-folded"><h2 class="bpm-section-title">Delivery and terms<span class="trade-fold-summary">Ship to 2 Wharf Lane, Bristol BS1 6RT · Laura Chen · their order HHG-PO-30418</span></h2><div class="bpm-grid"></div></section>
+      <div class="bpm-section"><div class="bpm-grid">
+        <label class="field">Reason <span class="textarea input"><span class="ph-text">Required to close with something still to go: why will the rest not be delivered?</span></span></label>
+      </div></div>
+    </div>
+    <div class="form-actions"><span class="btn-primary">Deliver part</span><span class="btn-secondary">Deliver and close</span></div>
+    </div></section>
+  </div>
+</div>
+
+<!-- SALES REPORT -->
+<h3 class="page-name" id="sales-report">Sales report <span class="kind-tag is-see">SEE</span></h3>
+<p class="lead">The Purchase report's twin: the same columns with Customer, the same "Where it is", the order's lines when a row is opened.</p>
+<div class="mock">
+  <div class="screen">
+    <div class="page-header"><div><span class="eyebrow">Report</span><h1>Sales report</h1></div><div class="page-header-side"><span class="btn-secondary">New sale</span></div></div>
+    <section class="card"><div class="form"><div class="bpm-page-root">
+      <section class="bpm-section" data-columns="4"><h2 class="bpm-section-title">Find</h2><div class="bpm-grid">
+        <label class="field">Customer <span class="input ph-text">Any customer</span></label>
+        <label class="field">Item <span class="input ph-text">Any item</span></label>
+        <label class="field">Period <span class="select input">Last 3 months</span></label>
+        <label class="field">Show <span class="select input">All</span></label>
+      </div></section>
+      <div>
+        <div class="bpm-downloads"><span class="btn-link">Download CSV</span></div>
+        <bpm-tree><table class="table tree-table">
+          <thead><tr><th>No.</th><th>Customer</th><th>Started</th><th class="num tree-num">Lines</th><th class="num tree-num">Amount</th><th>Where it is</th></tr></thead>
+          <tbody>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-toggle">▸</span><a class="tree-process">1061</a></td><td>Westmere Library Services</td><td>24 Nov 2026</td><td class="num tree-num">2</td><td class="num tree-num">EUR 6,120.00</td><td><bpm-status data-status="draft">Quote</bpm-status><span class="history-note">Quote · valid until 8 Dec · Marco Rossi</span></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-toggle">▸</span><a class="tree-process">1055</a></td><td>Kestrel Office Interiors</td><td>22 Nov 2026</td><td class="num tree-num">4</td><td class="num tree-num">USD 11,850.00</td><td><bpm-status data-status="pending">Waiting for approval</bpm-status><span class="history-note">Approve · waits for Tom Becker</span></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-toggle">▸</span><a class="tree-process">1048</a></td><td>Harborview Hotels Group</td><td>17 Nov 2026</td><td class="num tree-num">3</td><td class="num tree-num">EUR 23,271.12</td><td><bpm-status data-status="running">Delivered in part</bpm-status><span class="history-note">Deliver · waits for Daniel Moore</span></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-toggle">▸</span><a class="tree-process">1041</a></td><td>Alder Street Co-working</td><td>12 Nov 2026</td><td class="num tree-num">2</td><td class="num tree-num">USD 4,960.00</td><td><bpm-status data-status="completed">Closed</bpm-status></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-toggle">▸</span><a class="tree-process">1036</a></td><td>Halden Architects</td><td>7 Nov 2026</td><td class="num tree-num">1</td><td class="num tree-num">EUR 1,830.00</td><td><bpm-status data-status="cancelled">Rejected</bpm-status><span class="history-note">by Tom Becker</span></td></tr>
+          </tbody>
+        </table></bpm-tree>
+      </div>
+    </div>
+    <div class="form-actions"><span class="btn-primary">Refresh</span></div>
+    </div></section>
+  </div>
+</div>
+
+<!-- COMPANIES -->
+<h3 class="page-name" id="companies">Companies <span class="kind-tag is-see">SEE</span></h3>
+<p class="lead">Only the list now. Edit and New company open the company's own page; Sales and Purchases open the two reports filtered by
+the company — its orders are no longer under a form.</p>
+<div class="mock">
+  <div class="screen">
+    <div class="page-header"><div><span class="eyebrow">Report</span><h1>Companies</h1></div><div class="page-header-side"><span class="btn-secondary">New company</span></div></div>
+    <section class="card"><div class="form"><div class="bpm-page-root">
+      <section class="bpm-section" data-columns="4"><h2 class="bpm-section-title">Find</h2><div class="bpm-grid">
+        <label class="field" data-span="2">Search <span class="input ph-text">Code, name, phone or e-mail</span></label>
+        <label class="field">Show <span class="select input">Customers and suppliers</span></label>
+        <label class="field">Owner <span class="input ph-text">Anyone</span></label>
+      </div></section>
+      <div>
+        <div class="bpm-downloads"><span class="btn-link">Download CSV</span></div>
+        <bpm-tree><table class="table tree-table">
+          <thead><tr><th>Code</th><th>Name</th><th>Kind</th><th>Owner</th><th>Phone</th><th>E-mail</th><th class="num tree-num">Open orders</th><th class="tree-links-head"></th></tr></thead>
+          <tbody>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-leaf"></span>HHG</td><td>Harborview Hotels Group</td><td>Customer</td><td><span class="avatar" data-tone="1">MR</span>&nbsp;Marco Rossi</td><td>+44 117 496 0120</td><td>harborview@example.com</td><td class="num tree-num">1</td><td class="tree-links"><a class="tree-link" data-action="Edit">Edit</a><a class="tree-link" data-action="Sales">Sales</a></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-leaf"></span>KOI</td><td>Kestrel Office Interiors</td><td>Customer</td><td><span class="avatar" data-tone="1">MR</span>&nbsp;Marco Rossi</td><td>+44 113 496 0388</td><td>kestrel@example.com</td><td class="num tree-num">1</td><td class="tree-links"><a class="tree-link" data-action="Edit">Edit</a><a class="tree-link" data-action="Sales">Sales</a></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-leaf"></span>CSW</td><td>Coldwater Steelworks</td><td>Customer, supplier</td><td><span class="avatar" data-tone="4">EK</span>&nbsp;Elif Kaya</td><td>+44 114 496 0751</td><td>coldwater@example.com</td><td class="num tree-num">1</td><td class="tree-links"><a class="tree-link" data-action="Edit">Edit</a><a class="tree-link" data-action="Sales">Sales</a><a class="tree-link" data-action="Purchases">Purchases</a></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-leaf"></span>LWS</td><td>Larkspur Wood Supplies</td><td>Supplier</td><td><span class="avatar" data-tone="4">EK</span>&nbsp;Elif Kaya</td><td>+44 1632 960 214</td><td>larkspur@example.com</td><td class="num tree-num">1</td><td class="tree-links"><a class="tree-link" data-action="Edit">Edit</a><a class="tree-link" data-action="Purchases">Purchases</a></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-leaf"></span>NGD</td><td>Northgate Drives</td><td>Supplier</td><td><span class="avatar" data-tone="4">EK</span>&nbsp;Elif Kaya</td><td>+44 1632 960 587</td><td>northgate@example.com</td><td class="num tree-num">0</td><td class="tree-links"><a class="tree-link" data-action="Edit">Edit</a><a class="tree-link" data-action="Purchases">Purchases</a></td></tr>
+            <tr data-depth="0"><td class="tree-first"><span class="tree-leaf"></span>ALD</td><td>Alder Street Co-working</td><td>Customer</td><td><span class="avatar" data-tone="1">MR</span>&nbsp;Marco Rossi</td><td>+44 113 496 0702</td><td>alderstreet@example.com</td><td class="num tree-num">0</td><td class="tree-links"><a class="tree-link" data-action="Edit">Edit</a><a class="tree-link" data-action="Sales">Sales</a></td></tr>
+          </tbody>
+        </table></bpm-tree>
+      </div>
+    </div>
+    <div class="form-actions"><span class="btn-primary">Refresh</span></div>
+    </div></section>
+  </div>
+</div>
+<p class="caption">Show: Customers and suppliers · Customers · Suppliers · Removed from use (those rows carry
+<bpm-status data-status="cancelled">Removed from use</bpm-status>). Open orders counts sales and purchases that are not closed or rejected.</p>
+
+<!-- COMPANY -->
+<h3 class="page-name" id="company">Company <span class="kind-tag is-hidden">FROM A ROW</span></h3>
+<p class="lead">Opened by Edit (the company filled) or New company on Companies. Layout B: who it is first; contacts, addresses, terms and
+registration closed. Contacts is drawn open.</p>
+<div class="mock">
+  <div class="screen">
+    <div class="page-header"><div><span class="eyebrow">Start new process</span><h1>Company</h1></div></div>
+    <section class="card"><div class="form"><div class="bpm-page-root">
+      <div class="bpm-section" data-columns="4"><div class="bpm-grid">
+          <label class="field"><span>Code<span class="field-required"> *</span></span><span class="input">HHG</span></label>
+          <label class="field" data-span="2"><span>Name<span class="field-required"> *</span></span><span class="input">Harborview Hotels Group</span></label>
+          <label class="field">Owner <span class="select input"><span class="avatar" data-tone="1">MR</span>&nbsp;Marco Rossi</span></label>
+          <label class="field">Phone <span class="input">+44 117 496 0120</span></label>
+          <label class="field">E-mail <span class="input">harborview@example.com</span></label>
+          <label class="field is-check"><span>Customer</span><span class="box on"></span></label>
+          <label class="field is-check"><span>Supplier</span><span class="box"></span></label>
+        </div></div>
+      <section class="bpm-section is-collapsible"><h2 class="bpm-section-title">Contacts<span class="trade-fold-summary">3 · Laura Chen is the main contact</span></h2>
+          <div class="bpm-grid">
+            <div class="table-field"><table class="table table-editor trade-lines">
+              <thead><tr><th>Name</th><th>Title</th><th>E-mail</th><th>Phone</th><th>Main</th><th></th></tr></thead>
+              <tbody>
+                <tr><td><span class="in">Laura Chen</span></td><td><span class="in">Procurement lead</span></td><td><span class="in">laura.chen@example.com</span></td><td><span class="in">+44 117 496 0121</span></td><td><span class="box on is-radio"></span></td><td></td></tr>
+                <tr><td><span class="in">James Okafor</span></td><td><span class="in">Facilities manager</span></td><td><span class="in">james.okafor@example.com</span></td><td><span class="in">+44 117 496 0145</span></td><td><span class="box is-radio"></span></td><td></td></tr>
+                <tr class="is-finished"><td><span class="in">Sofia Lind</span></td><td><span class="in">Buyer</span></td><td><span class="in">sofia.lind@example.com</span></td><td><span class="in"></span></td><td><span class="box is-radio"></span></td><td><bpm-status data-status="cancelled">Left</bpm-status></td></tr>
+              </tbody>
+            </table><button class="btn-link" type="button">+ Add row</button></div>
+          </div>
+        </section>
+        <section class="bpm-section is-collapsible is-folded"><h2 class="bpm-section-title">Addresses<span class="trade-fold-summary">Billing 18 Harbour Road, Bristol BS1 4QA · Shipping 2 Wharf Lane, Bristol BS1 6RT</span></h2><div class="bpm-grid"></div></section>
+        <section class="bpm-section is-collapsible is-folded"><h2 class="bpm-section-title">Terms and prices<span class="trade-fold-summary">45 days · Trade partners price list</span></h2><div class="bpm-grid"></div></section>
+        <section class="bpm-section is-collapsible is-folded"><h2 class="bpm-section-title">Registration and group<span class="trade-fold-summary">Tax no. GB 482 1173 09 · Bristol tax office · part of Harborview Holdings</span></h2><div class="bpm-grid"></div></section>
+      <hr class="bpm-divider">
+      <section class="bpm-section"><div class="bpm-grid">
+        <label class="field is-check"><span>Remove from use</span><span class="box"></span></label>
+        <p class="bpm-text">It leaves the lists and can't be chosen on new orders; its orders and history stay. Asks before saving.</p>
+      </div></section>
+    </div>
+    <div class="form-actions"><span class="btn-primary">Save</span></div>
+    </div></section>
+  </div>
+</div>
+<p class="caption"><b>Addresses</b>: kind (Billing, Shipping, Other), street, city, postcode, region, country — a changed address becomes a new
+line, the old one stays on past orders. <b>Terms and prices</b>: payment term (days), price list. <b>Registration and group</b>: tax number,
+tax office, website, parent company. Its orders: Companies → Sales / Purchases.</p>
+
+<p class="caption" style="margin-top: 64px">End of mock-ups. DESIGN.md (how it looks) and EXPERIENCE.md (how it behaves, what the product would need,
+the owner's decisions and the one question still open) sit beside this file. The two documents win over this file where they differ.</p>
+
+</div>
+</body>
+</html>

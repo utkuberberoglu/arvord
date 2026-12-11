@@ -1,0 +1,10 @@
+﻿/* "Leave Request2" page style. It applies only to this page: every rule starts
+   with .bpm-page-root (the page's own box). Use the design tokens: var(--color-primary),
+   var(--space-md), var(--radius-lg)… (FrontEnd/css/tokens.css). */
+
+.bpm-page-root .bpm-section-title {
+}
+
+/* bpm:designer begin - written by the page designer; your own CSS goes outside this block */
+.bpm-page-root [data-bpm-id="vo0r"] { font-weight: 300; text-align: left; background: var(--color-accent-soft); border-radius: 17px; border: 6px solid var(--color-accent); }
+/* bpm:designer end */

@@ -1,0 +1,52 @@
+# Paths that go only into the FIRST-INSTALL package and are the customer's afterwards (an update package never has them).
+# A line: a path relative to the repo root; "source => target" puts the file somewhere else.
+
+# The process project's skeleton: the customer's csproj only imports ../Processes.targets and never changes again.
+BackEnd/App.Processes/App.Processes.csproj
+BackEnd/App.Processes/ProcessesAssembly.cs
+
+# The entry point AI coding tools read in the process project: AGENTS.md (it points to docs/processes/, which is the
+# product's) and CLAUDE.md, which only imports it. The customer's from then on, as the skeleton.
+BackEnd/App.Processes/AGENTS.md
+BackEnd/App.Processes/CLAUDE.md
+
+# The plain settings file: the customer fills in the connection string, the first administrator and the server's one
+# address (Server:Address: the web pages, the API and the phone app).
+release/setup/appsettings.json => BackEnd/WebApp.API/appsettings.json
+
+# The company's mobile app settings, from the example (Mobile/README.md says what to fill in).
+Mobile/company.example/ => Mobile/company/
+
+# The server the mobile app talks to (serverUrl), empty: the company writes its own address there, once.
+release/setup/mobile-settings.json => Mobile/assets/settings.json
+
+# Sample organization data (run if wanted).
+db/sample-organization.sql
+db/sample-large-organization.sql
+
+# Sample process(es): they behave like the customer's own processes; used or deleted at will. An update does not bring them back.
+# Line format: BackEnd/App.Processes/<Process>/  (+ db/sample-process.sql that sets up its design, if there is one)
+
+# The inventory and trade package (optional): a data module + 8 processes + 11 reports; db/package-inventory.sql sets up
+# their designs (after the API's first start; who else may start them is one line at its end). After setup it is the customer's.
+BackEnd/App.Processes/Inventory/
+BackEnd/App.Processes/ItemCard/
+BackEnd/App.Processes/Quote/
+BackEnd/App.Processes/QuoteNote/
+BackEnd/App.Processes/Purchase/
+BackEnd/App.Processes/Sale/
+BackEnd/App.Processes/Production/
+BackEnd/App.Processes/StockCount/
+BackEnd/App.Processes/CompanyCard/
+BackEnd/App.Processes/Companies/
+BackEnd/App.Processes/Prices/
+BackEnd/App.Processes/ProductionReport/
+BackEnd/App.Processes/PurchaseReport/
+BackEnd/App.Processes/SalesReport/
+BackEnd/App.Processes/StockReport/
+BackEnd/App.Processes/ItemHistory/
+BackEnd/App.Processes/Warehouses/
+BackEnd/App.Processes/Reorder/
+BackEnd/App.Processes/Taxes/
+BackEnd/App.Processes/PriceLists/
+db/package-inventory.sql

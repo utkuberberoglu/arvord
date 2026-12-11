@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.index">BPM · Home</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/projects.css">
+  <link rel="stylesheet" href="css/home.css">
+</head>
+<body class="shell" data-screen="home">
+  <bpm-sidebar class="sidebar" active="home"></bpm-sidebar>
+
+  <div class="content">
+    <main id="app" class="page home">
+      <!-- Only the page's name and its action (user, 2026-11-15: no greeting, no date, no eyebrow) -->
+      <div class="page-header">
+        <h1 data-i18n="home.title">Home</h1>
+        <button type="button" class="btn-primary" id="start-process" data-i18n="home.startProcess">Start new process</button>
+      </div>
+
+      <p id="error" class="error" role="alert" hidden></p>
+      <!-- Delegations running now: someone acts for you, or you act for someone - a line each, what it means; one link -->
+      <section class="home-delegations" id="delegations" aria-label="Delegations running now" data-i18n-attr="aria-label:home.delegationsNow" hidden>
+        <ul id="delegation-list"></ul>
+        <a class="home-delegations-link" href="delegations.html" data-i18n="home.manageDelegations">Manage delegations</a>
+      </section>
+
+      <!-- The numbers are shortcuts to their lists -->
+      <section class="stats" aria-label="Summary" data-i18n-attr="aria-label:home.summary">
+        <a class="stat" data-tone="pending" href="#waiting">
+          <span class="stat-label" data-i18n="home.waitingForMe">Waiting for me</span>
+          <span class="stat-value" id="stat-pending">–</span>
+        </a>
+        <a class="stat" data-tone="running" href="#mine">
+          <span class="stat-label" data-i18n="home.myRunning">My running processes</span>
+          <span class="stat-value" id="stat-running">–</span>
+        </a>
+        <a class="stat" data-tone="completed" href="#mine">
+          <span class="stat-label" data-i18n="home.completedThisMonth">Completed this month</span>
+          <span class="stat-value" id="stat-completed">–</span>
+        </a>
+      </section>
+
+      <!-- Your work on the left; what you only follow on the right (shown when there is any) -->
+      <div class="home-grid" id="home-grid">
+        <div class="home-main">
+          <section class="card" id="waiting">
+            <header><h3 data-i18n="home.waitingForMe">Waiting for me</h3></header>
+            <ul class="list-rows" id="pending-list"></ul>
+            <p class="empty" id="pending-empty" data-i18n="home.nothingWaiting" hidden>Nothing is waiting for you.</p>
+          </section>
+
+          <section class="card" id="mine">
+            <header><h3 data-i18n="home.myProcesses">My processes</h3></header>
+            <ul class="list-rows" id="instances-list"></ul>
+            <p class="empty" id="instances-empty" data-i18n="home.noProcessYet" hidden>You have not started a process yet.</p>
+          </section>
+        </div>
+
+        <aside class="home-aside" id="home-aside" hidden>
+          <!-- Steps you watch, while they wait (Sally, 2026-10-07): who they wait on and since when; not your work -->
+          <section class="card" id="watching" hidden>
+            <header><h3 data-i18n="home.youCanWatch">You can watch</h3></header>
+            <ul class="list-rows" id="watching-list"></ul>
+          </section>
+
+          <!-- Unfinished tickets given to me: the due soonest first -->
+          <section class="card" id="my-tickets" hidden>
+            <header class="card-header"><h3 data-i18n="home.myTickets">My tickets</h3><span class="ticket-note" id="my-tickets-count"></span></header>
+            <ul class="list-rows" id="my-tickets-list"></ul>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- "Start new process": the processes the backend says this user may start (GET api/Me, the menu's list). -->
+  <dialog id="start-dialog" class="dialog" aria-labelledby="start-dialog-title">
+    <div class="form">
+      <h3 id="start-dialog-title" data-i18n="home.startProcess">Start new process</h3>
+      <ul id="startable-list" class="start-list"></ul>
+      <p id="startable-empty" class="empty" data-i18n="home.noStartable" hidden>There is no process you can start.</p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.close">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

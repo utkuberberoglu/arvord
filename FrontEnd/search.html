@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.search">BPM · Search</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/projects.css">
+</head>
+<body class="shell" data-screen="search">
+  <bpm-sidebar class="sidebar" active="search"></bpm-sidebar>
+
+  <div class="content">
+    <header class="topbar">
+      <a href="/" class="back-link" title="Back to the previous page" data-i18n="pages.back" data-i18n-attr="title:pages.backTitle">← Back</a>
+    </header>
+
+    <main id="app" class="page">
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <div class="page-header">
+        <div>
+          <span class="eyebrow" data-i18n="menu.processes">Processes</span>
+          <h1 data-i18n="common.search">Search</h1>
+        </div>
+      </div>
+
+      <!-- A plain GET form: the search lives in the address (shareable, Back works). -->
+      <form class="card search-form" id="search-form" action="search.html" method="get">
+        <label class="field search-words"><span data-i18n="searchPage.words">Words, process number or ticket key</span>
+          <input name="q" type="search" placeholder="e.g. annual leave, 100023, ERP-12" data-i18n-attr="placeholder:searchPage.placeholder" autocomplete="off">
+        </label>
+        <label class="field"><span data-i18n="common.process">Process</span>
+          <select name="process" id="process">
+            <option value="" data-i18n="processMonitor.allProcesses">All processes</option>
+          </select>
+        </label>
+        <label class="field"><span data-i18n="searchPage.from">From</span>
+          <input name="from" type="date">
+        </label>
+        <label class="field"><span data-i18n="searchPage.to">To</span>
+          <input name="to" type="date">
+        </label>
+        <button class="btn-primary" type="submit" data-i18n="common.search">Search</button>
+      </form>
+
+      <p class="form-error" id="unavailable" role="alert" hidden></p>
+
+      <!-- A ticket key (ERP-12) finds that ticket instead of processes; words find tickets above the processes. -->
+      <section class="card" id="ticket-results" hidden>
+        <table class="table">
+          <thead>
+            <tr>
+              <th data-i18n="searchPage.ticket">Ticket</th>
+              <th data-i18n="searchPage.project">Project</th>
+              <th data-i18n="common.status">Status</th>
+            </tr>
+          </thead>
+          <tbody id="ticket-results-body"></tbody>
+        </table>
+        <p class="empty" id="ticket-results-empty" data-i18n="searchPage.noTicket" hidden>No ticket has that key, or its project is not open to you.</p>
+      </section>
+
+      <section class="card" id="results" hidden>
+        <table class="table">
+          <thead>
+            <tr>
+              <th class="num" data-i18n="processList.no">No.</th>
+              <th data-i18n="common.process">Process</th>
+              <th data-i18n="common.step">Step</th>
+              <th data-i18n="searchPage.foundIn">Found in</th>
+              <th data-i18n="common.date">Date</th>
+              <th data-i18n="common.status">Status</th>
+            </tr>
+          </thead>
+          <tbody id="results-body"></tbody>
+        </table>
+        <p class="empty" id="results-empty" data-i18n="searchPage.noMatch" hidden>No process matches. Words match from their start ("leave" finds "leaves"); try fewer words.</p>
+        <nav class="pager" id="pager" hidden>
+          <a id="previous" class="btn-secondary" data-i18n="searchPage.previous">Previous</a>
+          <a id="next" class="btn-secondary" data-i18n="searchPage.next">Next</a>
+        </nav>
+      </section>
+    </main>
+  </div>
+
+  <template id="result-row">
+    <tr>
+      <td class="num" data-cell="number"></td>
+      <td data-cell="workflow"></td>
+      <td data-cell="step"></td>
+      <td data-cell="found"></td>
+      <td data-cell="at"></td>
+      <td data-cell="status"><bpm-status></bpm-status></td>
+    </tr>
+  </template>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

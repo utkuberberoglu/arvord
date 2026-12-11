@@ -1,0 +1,723 @@
+/* Organization page: toolbar on top, collapsible lists on the left, the chart on the right.
+   The page itself never scrolls; the lists and the chart scroll inside their own columns.
+   Everything is dense and light (no shadows in the chart) so hundreds of people stay usable.
+   Tree lines are drawn with borders only (no SVG, no library). */
+
+body[data-screen="organization"] {
+  height: 100vh;
+  overflow: hidden;
+}
+
+body[data-screen="organization"] .content {
+  min-height: 0;
+}
+
+/* Toolbar */
+.org-toolbar {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+}
+
+.org-title {
+  margin-right: var(--space-sm);
+  font-size: var(--text-heading-sm);
+  line-height: var(--leading-heading-sm);
+}
+
+.org-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.org-search input {
+  width: 240px;
+  height: 30px;
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-body-sm);
+}
+
+.org-search input:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 0;
+}
+
+.org-search-hits {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Page grid: error row (hidden when empty), then lists | chart */
+.org-page {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: var(--org-side-width) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.org-error {
+  grid-column: 1 / -1;
+  margin: var(--space-sm) var(--space-md) 0;
+}
+
+/* Left: collapsible lists, closed until clicked */
+.org-side {
+  grid-row: 2;
+  overflow-y: auto;
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+}
+
+.org-section {
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* A section's head (the menu's look, Sally 2026-10-29): its arrow, the swatch, the title, the count in a pill and "+ Add"
+   as a small blue pill; the "N not in chart" badge on its own line below, lined up with the title. Nothing inside breaks
+   mid-phrase. An open section's head stays on top while its list scrolls. */
+.org-section summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-sm);
+  row-gap: var(--space-xs);
+  min-height: var(--org-section-head);
+  padding: 10px 14px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-body-sm);
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--transition);
+}
+
+.org-section[open] > summary {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.org-section summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Disclosure arrow (the menu's chevron, drawn with two borders): points right, turns down when the section is open */
+.org-section summary::before {
+  content: "";
+  flex: none;
+  width: var(--org-arrow);
+  height: var(--org-arrow);
+  margin: 0 2px 0 1px;
+  border-right: 2px solid var(--color-text-muted);
+  border-bottom: 2px solid var(--color-text-muted);
+  transform: rotate(-45deg);
+  transition: transform var(--transition);
+}
+
+.org-section[open] summary::before {
+  transform: rotate(45deg);
+}
+
+/* Forces the badge after it onto the next line; zero height, so a hidden badge leaves no gap. */
+.org-break {
+  flex-basis: 100%;
+  height: 0;
+}
+
+.org-section summary .org-count.is-off-chart {
+  margin-left: calc(var(--space-sm) * 2 + var(--org-arrow) + 3px + var(--org-swatch-size)); /* arrow + swatch + their gaps */
+}
+
+.org-section-title,
+.org-count {
+  white-space: nowrap;
+}
+
+.org-section summary:hover {
+  background: var(--color-tint-hover);
+}
+
+/* "+ Add": a small blue pill, filled under the pointer */
+.org-section summary .btn-link {
+  margin-left: auto;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-cobalt-soft);
+  color: var(--color-cobalt);
+}
+
+.org-section summary .btn-link:hover,
+.org-section summary .btn-link:focus-visible {
+  background: var(--color-cobalt);
+  color: var(--color-on-primary);
+  text-decoration: none;
+}
+
+.org-count {
+  padding: 0 7px;
+  border-radius: var(--radius-full);
+  background: var(--color-tint-hover);
+  color: var(--color-text-muted);
+  font-family: var(--font-heading);
+  font-size: var(--text-eyebrow);
+  font-weight: 700;
+  line-height: var(--leading-eyebrow);
+}
+
+/* Color code legend: each section title carries the color its items have in the chart */
+.org-swatch {
+  width: var(--org-swatch-size);
+  height: var(--org-swatch-size);
+  flex: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius-sm);
+}
+
+/* People: a round mark, as their pictures */
+.org-swatch:not(.is-department, .is-position) {
+  border-radius: var(--radius-full);
+  background: var(--avatar-bg);
+  border-color: var(--color-cobalt);
+}
+
+/* Departments come in their divisions' colours: the swatch shows a few of them */
+.org-swatch.is-department {
+  background: conic-gradient(var(--org-tone-1) 0 25%, var(--org-tone-2) 0 50%, var(--org-tone-3) 0 75%, var(--org-tone-4) 0);
+  border-color: transparent;
+}
+
+.org-swatch.is-position {
+  background: var(--org-position);
+  border-color: var(--org-on-position);
+}
+
+/* Not in the chart: slate tint and a dashed edge ("not placed yet"), in the badge and in the rows */
+.org-count.is-off-chart {
+  background: var(--org-off-chart);
+  border: 1px dashed var(--org-on-off-chart);
+  color: var(--org-on-off-chart);
+  font-weight: 600;
+}
+
+.entity-row.is-off-chart {
+  background: var(--org-off-chart);
+  border-color: var(--org-on-off-chart);
+  border-style: dashed;
+}
+
+.entity-row.is-off-chart .entity-text span {
+  color: var(--org-on-off-chart);
+  font-style: italic;
+}
+
+/* Deleted: greyed out at the end of the list, only Restore works */
+.entity-row.is-deleted .entity-text {
+  opacity: 0.5;
+}
+
+.entity-row.is-deleted .entity-text strong {
+  text-decoration: line-through;
+}
+
+/* Administrator mark (yellow corporal chevrons) before a person's name, in the chart and the lists */
+.admin-mark {
+  display: inline-block;
+  width: var(--org-admin-size);
+  height: var(--org-admin-size);
+  margin-right: var(--space-xs);
+  vertical-align: -1px;
+  flex: none;
+}
+
+.admin-mark path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.admin-mark-edge {
+  stroke: var(--org-admin-edge);
+  stroke-width: 3.4;
+}
+
+.admin-mark-fill {
+  stroke: var(--org-admin);
+  stroke-width: 1.8;
+}
+
+/* The rows: rounded items inside the panel (as the menu's), a mark first - a department's or a position's square in its
+   division's colour, a person's picture -, then the name over where it sits, then Edit / Delete, quiet until the row is
+   under the pointer. */
+.entity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: var(--space-xs) var(--space-sm) var(--space-sm);
+  list-style: none;
+}
+
+.entity-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px var(--space-sm);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  transition: background-color var(--transition);
+}
+
+.entity-row[hidden] {
+  display: none;
+}
+
+.entity-row:hover {
+  background: var(--color-tint-hover);
+}
+
+.entity-row[draggable="true"] {
+  cursor: grab;
+}
+
+/* A department's or a position's mark: a small square in its division's colour, as in the chart (a position's lighter,
+   as its head is); one waiting outside the chart: a dashed slate square */
+.entity-row[data-division]::before {
+  content: "";
+  flex: none;
+  width: var(--org-swatch-size);
+  height: var(--org-swatch-size);
+  border-radius: var(--radius-sm);
+  background: var(--tone);
+}
+
+.entity-list[data-list="position"] .entity-row[data-division]::before {
+  background: var(--tone-bg);
+  box-shadow: inset 0 0 0 1.5px var(--tone);
+}
+
+.entity-row.is-off-chart[data-division]::before {
+  background: none;
+  box-shadow: none;
+  border: 1px dashed var(--org-on-off-chart);
+}
+
+/* A person's row: their picture first */
+.entity-row > .avatar,
+.org-people .avatar {
+  width: var(--org-avatar-size);
+  height: var(--org-avatar-size);
+  font-size: var(--text-eyebrow);
+}
+
+.entity-row > .btn-link {
+  flex: none;
+  padding: 2px 3px;
+  color: var(--color-text-muted);
+  font-size: var(--text-eyebrow);
+}
+
+.entity-row:hover > .btn-link,
+.entity-row:focus-within > .btn-link {
+  color: var(--color-cobalt);
+}
+
+.entity-row:hover > .btn-link[data-action="delete"] {
+  color: var(--color-error);
+}
+
+.entity-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.entity-text strong,
+.entity-text span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entity-text strong {
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  line-height: var(--leading-label-md);
+}
+
+.entity-text span {
+  color: var(--color-text-muted);
+  font-size: var(--text-eyebrow);
+  line-height: var(--leading-label-sm);
+}
+
+/* Right: chart column, on a plain canvas (user, 2026-10-29: no dots) */
+.org-main {
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.org-main > .zoom-surface {
+  background: var(--color-canvas);
+}
+
+/* A division's colour, set on a department (its box) and on the lists' rows; the root's is navy */
+[data-division] { --tone: var(--org-tone-0); --tone-bg: var(--org-tone-0-bg); }
+[data-division="1"] { --tone: var(--org-tone-1); --tone-bg: var(--org-tone-1-bg); }
+[data-division="2"] { --tone: var(--org-tone-2); --tone-bg: var(--org-tone-2-bg); }
+[data-division="3"] { --tone: var(--org-tone-3); --tone-bg: var(--org-tone-3-bg); }
+[data-division="4"] { --tone: var(--org-tone-4); --tone-bg: var(--org-tone-4-bg); }
+[data-division="5"] { --tone: var(--org-tone-5); --tone-bg: var(--org-tone-5-bg); }
+[data-division="6"] { --tone: var(--org-tone-6); --tone-bg: var(--org-tone-6-bg); }
+[data-division="7"] { --tone: var(--org-tone-7); --tone-bg: var(--org-tone-7-bg); }
+[data-division="8"] { --tone: var(--org-tone-8); --tone-bg: var(--org-tone-8-bg); }
+
+.org-chart {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  min-width: 100%;
+  padding: var(--space-md);
+  font-size: var(--text-label-sm);
+  line-height: var(--leading-label-sm);
+}
+
+/* Auto margins center small charts but still let a wide chart scroll from its left edge. */
+.org-chart > .tree:first-child {
+  margin-left: auto;
+}
+
+.org-chart > .tree:last-child {
+  margin-right: auto;
+}
+
+/* Trees (departments, and positions inside a department). Every rule uses child combinators
+   so a tree nested inside a department box does not pick up the outer tree's lines.
+   .tree-children fans out sideways, .tree-column hangs leaves in one column under the parent;
+   either way each connector enters its child from the top. */
+.tree,
+.tree-children,
+.tree-column {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tree,
+.tree-children {
+  display: flex;
+  justify-content: center;
+}
+
+.tree-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tree-children {
+  position: relative;
+  padding-top: var(--org-line-gap);
+}
+
+/* Line from a parent down to its children. */
+.tree-children::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: var(--org-line-gap);
+  border-left: var(--org-line);
+}
+
+.tree-children > .tree-item {
+  padding: var(--org-line-gap) var(--space-xs) 0;
+}
+
+/* Each child draws its half of the horizontal line and its own short vertical line. */
+.tree-children > .tree-item::before,
+.tree-children > .tree-item::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 50%;
+  width: 50%;
+  height: var(--org-line-gap);
+  border-top: var(--org-line);
+}
+
+.tree-children > .tree-item::after {
+  right: auto;
+  left: 50%;
+  border-left: var(--org-line);
+}
+
+.tree-children > .tree-item:only-child {
+  padding-top: 0;
+}
+
+.tree-children > .tree-item:only-child::before,
+.tree-children > .tree-item:only-child::after {
+  display: none;
+}
+
+.tree-children > .tree-item:first-child::before {
+  border: 0;
+}
+
+/* The last child: only the left half of the line, and its own vertical drawn like every other one (from the middle, to
+   the right), so a thick line meets the others in a straight column. */
+.tree-children > .tree-item:last-child::after {
+  border-top: 0;
+}
+
+/* Column of leaves: one centered line runs through the gaps, into the top of each item. */
+.tree-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tree-column > .tree-item {
+  padding-top: var(--org-line-gap);
+}
+
+.tree-column > .tree-item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: var(--org-line-gap);
+  border-left: var(--org-line);
+}
+
+/* Department box: white, its edge a light shade of its division's colour, its band the colour itself; the lines between
+   its positions in the same colour. Light: one soft shadow per box, none on the cards inside. */
+.org-dept {
+  --org-line: var(--org-line-width) solid color-mix(in srgb, var(--tone) 60%, var(--color-surface));
+  background: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--tone) 30%, var(--color-surface));
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+}
+
+.org-dept-header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  padding: 6px 10px;
+  background: var(--tone);
+  border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
+  color: var(--org-on-department);
+  cursor: pointer;
+}
+
+.org-dept-header strong {
+  font-family: var(--font-heading);
+  font-size: var(--text-body-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.org-dept-header span {
+  opacity: 0.85;
+  font-size: var(--text-eyebrow);
+  white-space: nowrap;
+}
+
+.org-dept-body {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: 10px;
+}
+
+/* Position card: fixed width, its head in its division's tint with the name in the colour, people with their pictures */
+.org-node {
+  width: var(--org-card-width);
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--tone) 28%, var(--color-surface));
+  border-radius: var(--radius-md);
+  cursor: grab;
+}
+
+.org-node-header {
+  padding: 3px var(--space-sm);
+  background: var(--tone-bg);
+}
+
+.org-node > .org-people,
+.org-node > .vacant {
+  display: block;
+  padding: var(--space-xs) var(--space-sm);
+}
+
+.org-node-name {
+  display: block;
+  overflow: hidden;
+  color: var(--tone);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.org-node-manager {
+  display: block;
+  color: var(--tone);
+  opacity: 0.8;
+  font-size: var(--text-eyebrow);
+}
+
+.org-people {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.org-people li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--color-text-body);
+  cursor: pointer;
+}
+
+.org-people .admin-mark {
+  margin-right: 0;
+}
+
+.org-person-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.org-people li:hover .org-person-name,
+.org-node-name:hover {
+  text-decoration: underline;
+}
+
+.org-people li:hover {
+  color: var(--tone);
+}
+
+.org-dept-header:focus-visible,
+.org-node-name:focus-visible,
+.org-people li:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 1px;
+}
+
+.vacant {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+/* Search */
+.is-match {
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-sm);
+}
+
+.is-current {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+/* Drag and drop feedback */
+.is-dragging {
+  opacity: 0.45;
+}
+
+.is-drop-target {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  outline: 2px dashed var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* The whole chart as a target (department to top level): frame only, no fill over everything */
+.org-chart.is-drop-target {
+  background: none;
+  outline-offset: -4px;
+}
+
+.org-node.is-drop-target {
+  border-top-color: var(--color-accent);
+}
+
+@media (max-width: 768px) {
+  body[data-screen="organization"] {
+    height: auto;
+    overflow: visible;
+  }
+
+  .org-page {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 70vh;
+  }
+
+  .org-side,
+  .org-main {
+    grid-row: auto;
+  }
+}
+
+/* A person's sign-in, in their dialog: can they sign in, their link, Unlock. */
+.sign-in-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-canvas);
+}
+
+.sign-in-box h4 {
+  color: var(--color-text);
+  font-size: var(--text-label-md);
+}
+
+.sign-in-box .form-text {
+  margin: 0;
+}
+
+.sign-in-link {
+  overflow-wrap: anywhere;
+}
+
+.sign-in-actions {
+  display: flex;
+  gap: var(--space-sm);
+}

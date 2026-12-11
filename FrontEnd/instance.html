@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.instance">BPM · Process</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/flow.css">
+</head>
+<body class="shell" data-screen="instance">
+  <bpm-sidebar class="sidebar" active=""></bpm-sidebar>
+
+  <div class="content">
+    <header class="topbar">
+      <a href="/" class="back-link" title="Back to the previous page" data-i18n="pages.back" data-i18n-attr="title:pages.backTitle">← Back</a>
+    </header>
+
+    <main id="app" class="page">
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <div class="page-header">
+        <div>
+          <span class="eyebrow" id="eyebrow" data-i18n="common.process">Process</span>
+          <h1 id="title">…</h1>
+        </div>
+        <div class="page-header-side">
+          <bpm-status id="status"></bpm-status>
+          <div class="process-group">
+            <bpm-process-id id="process-id"></bpm-process-id>
+          </div>
+        </div>
+      </div>
+
+      <dl class="meta">
+        <div><dt data-i18n="pages.startedBy">Started by</dt><dd id="initiator">—</dd></div>
+        <div><dt data-i18n="pages.started">Started</dt><dd id="started">—</dd></div>
+        <div><dt data-i18n="instance.currentStep">Current step</dt><dd id="current-step">—</dd></div>
+        <div id="ticket-meta" hidden><dt data-i18n="instance.startedFrom">Started from</dt><dd id="ticket"></dd></div>
+      </dl>
+
+      <!-- The processes that started each other: above it, itself, the sub-processes its steps started (only when it has any) -->
+      <section class="card" id="family-card" hidden>
+        <header><h3 data-i18n="instance.family">Process family</h3></header>
+        <bpm-process-family id="family"></bpm-process-family>
+      </section>
+
+      <section class="card">
+        <header class="card-header">
+          <h3 data-i18n="instance.flow">Flow</h3>
+          <ul class="legend" aria-label="Status colors" data-i18n-attr="aria-label:instance.statusColors">
+            <li data-state="completed" data-i18n="status.completed">Completed</li>
+            <li data-state="pending" data-i18n="status.pending">Pending</li>
+            <li data-state="notreached" data-i18n="instance.notReached">Not reached</li>
+          </ul>
+          <div class="zoom-group" role="group" aria-label="Zoom" data-i18n-attr="aria-label:zoom.zoom" id="flow-zoom">
+            <button type="button" data-zoom="out" aria-label="Zoom out" data-i18n-attr="aria-label:zoom.out">−</button>
+            <button type="button" data-zoom="reset" id="flow-zoom-level" title="Back to 100%" data-i18n-attr="title:zoom.backTo100">100%</button>
+            <button type="button" data-zoom="in" aria-label="Zoom in" data-i18n-attr="aria-label:zoom.in">+</button>
+            <button type="button" data-zoom="fit" data-i18n="zoom.fit">Fit</button>
+          </div>
+        </header>
+        <!-- The whole process in sight (user, 2026-11-15): every step, the ones not reached yet too, fitted on opening -->
+        <bpm-zoom-view id="flow-view" class="zoom-surface flow-view">
+          <bpm-flow id="flow"></bpm-flow>
+        </bpm-zoom-view>
+      </section>
+
+      <!-- A row a time the process was at a step, one line each (owner 2026-12-02: in columns; Sally): what happened, by
+           whom, when; the timer column only when a step has one. Who it is assigned to and when it opened: on hover, or
+           under every row with "Show details". A phone scrolls the table inside the card. -->
+      <section class="card">
+        <header class="card-header">
+          <h3 data-i18n="instance.stepHistory">Step history</h3>
+          <button type="button" class="btn-link" id="history-details" aria-controls="history-table" data-i18n="instance.showDetails" hidden>Show details</button>
+        </header>
+        <div class="history-scroll">
+          <table class="table history-table" id="history-table">
+            <thead>
+              <tr>
+                <th data-i18n="common.step">Step</th>
+                <th data-i18n="instance.action">Action</th>
+                <th data-i18n="instance.by">By</th>
+                <th id="history-timer-head" data-i18n="pages.timer" hidden>Timer</th>
+                <th class="history-when" data-i18n="instance.when">When</th>
+              </tr>
+            </thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="history-empty" data-i18n="instance.noStep" hidden>No step has been opened yet.</p>
+      </section>
+    </main>
+  </div>
+
+  <template id="history-row">
+    <tr>
+      <td data-cell="step"></td>
+      <td data-cell="action"></td>
+      <td data-cell="by" class="history-by"></td>
+      <td data-cell="timer"></td>
+      <td data-cell="when" class="history-when"></td>
+    </tr>
+  </template>
+
+  <!-- "Show details": a quiet line under a row, read with it -->
+  <template id="history-more">
+    <tr class="history-more">
+      <td data-cell="details"><span class="history-note"></span></td>
+    </tr>
+  </template>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

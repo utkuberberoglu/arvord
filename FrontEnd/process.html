@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.process">BPM · Process</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<!-- A process's own page (the menu's Processes group): start a new one, the caller's processes, and everyone's
+     (with the right to see them). Its design is in the menu (Design). What the caller may do is the backend's. -->
+<body class="shell" data-screen="process">
+  <bpm-sidebar class="sidebar"></bpm-sidebar>
+
+  <div class="content">
+    <main id="app" class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow" data-i18n="common.process">Process</span>
+          <h1 id="title">…</h1>
+        </div>
+        <div class="page-header-side">
+          <a id="start-link" class="btn-primary" data-i18n="process.startNew" hidden>Start new</a>
+        </div>
+      </div>
+
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <!-- A person filter, like the Process monitor's -->
+      <form class="card monitor-filters" id="filters" action="process.html" method="get">
+        <label class="field monitor-person"><span data-i18n="common.person">Person</span>
+          <input name="person" id="filter-person" type="search" placeholder="Started by, or waiting on…" data-i18n-attr="placeholder:pages.personPlaceholder" autocomplete="off">
+        </label>
+        <input type="hidden" name="id" id="filter-id">
+        <input type="hidden" name="view" id="filter-view">
+        <input type="hidden" name="take" id="filter-take">
+        <div class="monitor-filter-actions">
+          <button class="btn-primary" type="submit" data-i18n="pages.filter">Filter</button>
+          <button class="btn-secondary" type="button" id="filter-clear" data-i18n="pages.clear">× Clear</button>
+        </div>
+      </form>
+
+      <bpm-process-list id="list"></bpm-process-list>
+    </main>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

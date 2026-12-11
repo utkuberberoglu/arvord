@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ortak gelen kutusu tasarımı</title>
+<style>
+  :root { color-scheme: light; --navy:#0e1f3d; --cobalt:#1e40af; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; --bg:#f4f6fa; --surface:#fff; --ok:#047857; --ok-bg:#ecfdf5; --warn:#92400e; --warn-bg:#fffbeb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, "Segoe UI", sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { color: var(--navy); margin: 0 0 4px; font-size: 26px; }
+  h2 { color: var(--navy); margin: 32px 0 8px; font-size: 20px; border-bottom: 2px solid var(--border); padding-bottom: 4px; }
+  h3 { color: var(--navy); margin: 18px 0 6px; font-size: 16px; }
+  .meta { color: var(--muted); margin: 0 0 16px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin: 10px 0; }
+  .verdict { border-left: 4px solid var(--cobalt); }
+  .open { border-left: 4px solid var(--warn); background: var(--warn-bg); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); margin: 8px 0; font-size: 14px; }
+  th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f8fafc; color: var(--navy); }
+  .chip { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .karar { color: var(--ok); background: var(--ok-bg); }
+  .oneri { color: var(--warn); background: var(--warn-bg); }
+  code, pre { font-family: Consolas, monospace; font-size: 13px; }
+  pre { background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 10px; overflow-x: auto; line-height: 1.35; }
+  ul, ol { margin: 6px 0; }
+  a { color: var(--cobalt); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ortak gelen kutusu tasarımı</h1>
+  <p class="meta">20 Kasım 2026 · README "To do" #14 · Durum: tasarım, kod yok. Kod işine kullanıcı ayrıca dönecek.</p>
+
+  <div class="card verdict">
+    <b>Özet.</b> Ortak kutu ayrı bir modül olmaz. Bir ortak adrese (ör. support@) gelen her yazışma, iş takibinde bir <b>bilet</b> olur.
+    Atama, durum, iç not, ek, izleyici, bildirim, arama ve yetki zaten bilet tarafında yazılı; yeniden yazılmaz.
+    Yeni yazılacak olan yalnızca posta tarafıdır: kutuya bağlanmak, zinciri bilete eşlemek, müşteriye yanıt göndermek ve dışarıdaki kişiyi tanımak.
+  </div>
+
+  <h2>1. Kararlar ve öneriler</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Konu</th><th>Durum</th><th>Ne</th></tr></thead>
+    <tbody>
+      <tr><td>Ayrı modül mü, bilet mi</td><td><span class="chip karar">Karar</span></td><td>Bilet. Kullanıcı (20 Kasım): Jira benzeri iş takibi, ortak kutu ve süreç görevleri üç ayrı şey olursa hem kod hem anlaşılırlık zorlaşır. E-posta, bilete açılan bir kapıdır.</td></tr>
+      <tr><td>Kod zamanı</td><td><span class="chip karar">Karar</span></td><td>Şimdi değil. Bu belge kaydedildi; kullanıcı işe ayrıca dönecek.</td></tr>
+      <tr><td>Üstlenme (#6)</td><td><span class="chip oneri">Öneri</span></td><td>Ayrı ve küçük kalır. Bilette "bana ata" zaten var; #6 yalnızca süreç görevleri için (departmana düşen görevi biri alınca diğerlerinden düşmesi).</td></tr>
+      <tr><td>Hangi kutular</td><td><span class="chip karar">Karar</span></td><td>Yalnızca ortak (rol) kutuları: support@, purchasing@ gibi. Çalışanın kişisel kurumsal kutusu bağlanmaz (KVKK İlke Kararı 2026/2035, AYM 2018/31036; README #14).</td></tr>
+      <tr><td>Bağlantı yolu</td><td><span class="chip oneri">Öneri</span></td><td>Önce IMAP/SMTP (Microsoft 365, Google Workspace ve kurum içi Exchange'in hepsiyle çalışır; Emakin de böyle). Microsoft Graph sonra, isteyen müşteride.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>2. Kullanıcı ne görür</h2>
+  <ul>
+    <li><b>Kutu = proje.</b> Yönetici bir projeye ortak adresi bağlar ("Support" proje şablonu). O projenin üyeleri ekiptir; kutuya gelen her şeyi görürler.</li>
+    <li><b>Gelen e-posta = yeni bilet.</b> Başlık e-postanın konusu, açıklama gövdesi, ekler biletin ekleri. Aynı zincirdeki sonraki e-postalar aynı biletin altına düşer.</li>
+    <li><b>İki düğme.</b> "Add note" bugünkü yorumdur; yalnızca ekip görür, müşteriye asla gitmez. "Reply to customer" yenidir; e-posta olarak gider.</li>
+    <li><b>Kimden.</b> Yanıtlarken gönderen seçilir: ortak adres (varsayılan) ya da kişinin kendi adresi. İkisi de bilette görünür.</li>
+    <li><b>Atama ve yönlendirme.</b> Bugünkü atama: yönetici ya da ekip üyesi bileti birine verir; "bana ata" vardır. İlk yanıtlayan sahip olur (proje ayarı, açık).</li>
+    <li><b>Renk.</b> Bilet listesinde: bana atanan, benim yanıtımı bekleyen, sahipsiz. Bugünkü durum renklerinin yanına eklenir.</li>
+    <li><b>Çakışma uyarısı.</b> Biri yanıt yazarken diğerlerine "X şu an yanıtlıyor" görünür; müşteriye iki cevap gitmez.</li>
+    <li><b>Yönetici.</b> Ekibinin kutusunu ve iş yükünü proje yetkisiyle görür (bugünkü kural).</li>
+    <li><b>Süreç.</b> Biletten süreç başlatma zaten var; e-postadan süreç böyle çıkar.</li>
+    <li><b>Ana sayfa.</b> Bana atanan e-posta biletleri bugünkü "My tickets" listesine düşer. Yeni bir liste açılmaz.</li>
+  </ul>
+  <p>Görünüm: destek projesinde bilet sayfası yazışmayı öne alır (gelen ve giden e-postalar ile notlar tek akışta, tarih sırasıyla; notlar ayrı renkte). Pano ve liste aynı kalır.</p>
+
+  <h2>3. "Tüm görüşme gidiyor" sorunu ve kuralı</h2>
+  <div class="card">
+    <ul>
+      <li><b>Giden e-postayı biz kurarız.</b> İçine yalnızca o yanıtın metni girer. Eski yazışma alıntı olarak eklenmez; müşteri kendi kutusunda zinciri zaten görür.</li>
+      <li><b>İç notlar ayrı kayıttır.</b> Giden metne hiçbir yoldan karışmaz; "Reply to customer" yalnızca kendi kutusundaki metni gönderir.</li>
+      <li><b>Gelen e-postadaki alıntı ayıklanır.</b> Müşteri her yanıtında eski zinciri geri yollar. Ekranda yalnızca yeni yazdığı kısım gösterilir; ayıklanan kısım "Show quoted text" ile açılır. E-postanın tamamı saklanır, hiçbir şey silinmez.</li>
+      <li><b>Ayıklama tutmazsa</b> (Outlook ve Hotmail'de bozulabildiği biliniyor) e-posta olduğu gibi gösterilir. Yanlış kesmektense fazla göstermek tercih edilir.</li>
+      <li><b>Gönder öncesi önizleme.</b> Yanıt kutusunun altında kime, kimden ve tam olarak ne gideceği görünür.</li>
+    </ul>
+  </div>
+
+  <h2>4. Şema taslağı</h2>
+  <p>Mevcut tablolar değişmeden kalır; dört yeni tablo ve iki yeni kolon. Adlar "sahip önce" kuralına göre. Kod aşamasında yeniden çizilip onaylanacak.</p>
+<pre>
+Projects (var)                           ProjectMailboxes [+]  (bir projenin ortak adresi)
++----------------------------+           +----------------------------------------------+
+| Id  UNIQUEIDENTIFIER  PK   |&lt;----------| ProjectId      UNIQUEIDENTIFIER  NOT NULL    |
++----------------------------+           | Id             UNIQUEIDENTIFIER  PK          |
+                                         | Address        NVARCHAR(320)     NOT NULL UQ |
+                                         | DisplayName    NVARCHAR(200)     NULL        |
+                                         | IsDeleted      BIT               NOT NULL    |
+                                         | CreatedAt      DATETIME2(0)      NOT NULL    |
+                                         | UpdatedAt      DATETIME2(0)      NULL        |
+                                         +----------------------------------------------+
+   Bağlantı bilgisi (sunucu, kullanıcı, parola) veritabanında değil, App_Data altında mühürlü dosyada.
+
+Contacts [+]  (dışarıdaki kişi: e-postayı yazan)
++----------------------------------------------+
+| Id        UNIQUEIDENTIFIER  PK               |
+| Email     NVARCHAR(320)     NOT NULL UQ      |
+| Name      NVARCHAR(200)     NULL             |
+| CreatedAt DATETIME2(0)      NOT NULL         |
+| UpdatedAt DATETIME2(0)      NULL             |
++----------------------------------------------+
+        ^
+        |
+ProjectTickets (var)
++----------------------------------------------+
+| Id                 UNIQUEIDENTIFIER  PK      |
+| ReporterUserId     UNIQUEIDENTIFIER  NOT NULL|   bugün hep çalışan
+| ContactId     [+]  UNIQUEIDENTIFIER  NULL    |   e-postayla açıldıysa yazan kişi
+| ProjectMailboxId [+] UNIQUEIDENTIFIER NULL   |   hangi kutudan geldi (NULL: elle açılmış bilet)
++----------------------------------------------+
+        ^
+        |
+ProjectTicketMails [+]  (bir biletin gelen ve giden e-postaları; yazıldıktan sonra değişmez)
++----------------------------------------------------+
+| Id              UNIQUEIDENTIFIER  PK               |
+| ProjectTicketId UNIQUEIDENTIFIER  NOT NULL  FK     |
+| Direction       NVARCHAR(10)      NOT NULL         |  CK: 'In', 'Out'
+| MessageId       NVARCHAR(500)     NOT NULL  UQ     |  e-postanın kendi kimliği: zincir eşleme, tekrarı önleme
+| InReplyTo       NVARCHAR(500)     NULL             |
+| FromAddress     NVARCHAR(320)     NOT NULL         |
+| ToAddresses     NVARCHAR(MAX)     NOT NULL         |  alıcılar ve bilgi (cc)
+| Subject         NVARCHAR(500)     NOT NULL         |
+| Body            NVARCHAR(MAX)     NOT NULL         |  gösterilen kısım (yeni yazılan)
+| QuotedBody      NVARCHAR(MAX)     NULL             |  ayıklanan alıntı
+| ActorId         UNIQUEIDENTIFIER  NULL      FK     |  gönderen çalışan (Out); gelen için NULL
+| SendProblem     NVARCHAR(500)     NULL             |  gönderilemediyse neden
+| CreatedAt       DATETIME2(3)      NOT NULL         |  sıralama için milisaniye
++----------------------------------------------------+
+
+ProjectTicketMailFiles [+]  (bir e-postanın ekleri; Files tablosuna bağ)
++----------------------------------------------+
+| ProjectTicketMailId UNIQUEIDENTIFIER  PK, FK |
+| FileId              UNIQUEIDENTIFIER  PK, FK |
++----------------------------------------------+
+</pre>
+  <ul>
+    <li><b>Saklanmayanlar (türetilir):</b> biletin "yanıt bekliyor" durumu (son e-postanın yönünden), okunmamış sayısı (bugünkü bildirim okuma zamanından), zincirin tamamı (MessageId / InReplyTo'dan).</li>
+    <li><b>Reporter:</b> e-postayla açılan bilette bugünkü zorunlu <code>ReporterUserId</code> için ürünün kendi aktörü gerekir ("Mail" aktörü, Timer ve Assistant gibi) ya da kolon boş bırakılabilir hale gelir. Kod aşamasında karar.</li>
+  </ul>
+
+  <h2>5. Posta tarafı (yeni yazılacak kod)</h2>
+  <ol>
+    <li><b>Bağlantı.</b> <code>IMailbox</code> arayüzü; ilk uygulama IMAP + SMTP. Ayarlar Yönetim'de girilir, parola mühürlü saklanır (iki adımlı girişin anahtarı gibi). Not: IMAP ve SMTP için kendi kodumuzu mu yazacağız, ücretsiz ve kaynağı açık bir kütüphane mi alacağız; "kod bende, ücret yok" kuralına göre kod aşamasında seçilecek.</li>
+    <li><b>Okuma.</b> Zamanlayıcının turunda, kutu başına en fazla dakikada bir. Okunan e-posta <code>MessageId</code> ile bir kez işlenir; aynı e-posta iki kez bilet açmaz.</li>
+    <li><b>Eşleme.</b> Sırayla: <code>In-Reply-To</code> / <code>References</code> başlığı bilinen bir e-postayı gösteriyorsa o bilet; değilse konudaki bilet anahtarı (ör. <code>[SUP-12]</code>); hiçbiri yoksa yeni bilet.</li>
+    <li><b>Ayıklama.</b> Alıntı işaretleri (<code>&gt;</code> satırları, "On … wrote:", Outlook'un "From: / Sent:" bloğu) ve giden e-postaya koyduğumuz ayraç satırı.</li>
+    <li><b>Gönderme.</b> Yanıt bilette kaydedilir, sonra gönderilir. Gönderilemezse <code>SendProblem</code> yazılır ve bilette görünür; kendiliğinden sonsuz yeniden deneme yok (en fazla birkaç deneme, sonra kişi "Send again" der).</li>
+    <li><b>Kimlik.</b> Ortak adres adına gönderim müşterinin kendi posta sunucusundan geçer; SPF ve DKIM onların ayarıdır. Ürün başka sunucu üzerinden gönderen taklidi yapmaz.</li>
+    <li><b>Güvenlik.</b> Gelen HTML e-posta olduğu gibi gösterilmez: bugünkü zengin metin biçimine çevrilir (yalnızca izin verilen bloklar), resimler ek olarak alınır, dış bağlantılı resim yüklenmez. Ekler bugünkü dosya kuralından geçer (çalıştırılabilir reddedilir, boyut sınırı).</li>
+    <li><b>Döngü koruması.</b> Otomatik yanıtlar (<code>Auto-Submitted</code>, "out of office") bilet açmaz ve yanıt tetiklemez; iki otomatik sistem birbirine sonsuz e-posta atmaz.</li>
+  </ol>
+
+  <h2>6. Hazır olan, yeniden yazılmayacak</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>İhtiyaç</th><th>Bugün nerede</th></tr></thead>
+    <tbody>
+      <tr><td>Atama, "bana ata", yönlendirme</td><td>Biletin sahibi (<code>OwnerUserId</code>), <code>TicketBook</code></td></tr>
+      <tr><td>Durum (açık, beklemede, bitti)</td><td>Bilet iş akışı ve durumları; pano</td></tr>
+      <tr><td>İç not, bahsetme (@)</td><td>Bilet yorumları, zengin metin</td></tr>
+      <tr><td>Kim görür, kim yanıtlar</td><td>Proje yetkileri ve ayrıntılı izinler (yeni izin: "Reply to customer")</td></tr>
+      <tr><td>Ekler</td><td><code>Files</code> ve dosya deposu</td></tr>
+      <tr><td>Bildirim, canlı güncelleme, telefon bildirimi</td><td><code>TicketNotices</code>, canlı bağlantı, push</td></tr>
+      <tr><td>Arama</td><td>Bilet araması (e-posta metni de eklenecek)</td></tr>
+      <tr><td>Süreç başlatma</td><td>Biletten süreç (<code>WorkflowInstances.ProjectTicketId</code>)</td></tr>
+      <tr><td>Kayıtlı filtre, toplu değişiklik</td><td>Bilet listesi</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>7. Aşamalar (kod yazılırken)</h2>
+  <ol>
+    <li>Şema ve "Support" proje şablonu; kutu bağlama ekranı; bağlantı denemesi ("Test connection").</li>
+    <li>Gelen e-posta: okuma, eşleme, ayıklama, bilet ve eklerin oluşması.</li>
+    <li>Yanıt: "Reply to customer", kimden seçimi, önizleme, gönderme ve hata gösterimi.</li>
+    <li>Görünüm: yazışmayı öne alan bilet sayfası, liste renkleri, çakışma uyarısı.</li>
+    <li>Telefon uygulaması ve testler (kurallardan; posta sunucusu yerine testte sahte kutu).</li>
+  </ol>
+
+  <h2>8. Kod öncesi verilecek kararlar</h2>
+  <div class="card open">
+    <ol>
+      <li>IMAP/SMTP için kendi kodumuz mu, ücretsiz bir kütüphane mi?</li>
+      <li>E-postayla açılan biletin "bildiren"i: ürünün bir "Mail" aktörü mü, boş bırakılabilir kolon mu?</li>
+      <li>Kişi kendi adresinden yanıtlarsa müşterinin cevabı kişinin kutusuna gider ve bilete düşmez. Buna izin verilsin mi, yoksa kendi adıyla ama ortak adresten mi gitsin?</li>
+      <li>Bitmiş bir bilete yeni e-posta gelirse: bilet yeniden mi açılsın, yeni bilet mi açılsın?</li>
+      <li>Bir kutu birden çok projeye, bir proje birden çok kutuya bağlanabilsin mi? (Taslak: bir kutu bir projeye, bir projenin birden çok kutusu olabilir.)</li>
+      <li>E-postalar ne kadar saklanır? (Öneri: diğer kayıtlar gibi müşterinin ayarı.)</li>
+    </ol>
+  </div>
+
+  <h2>9. Dayanaklar</h2>
+  <ul>
+    <li>Emakin "Vaka Yönetimi": posta kutusunu izler, gelen e-postayı vakaya çevirir, kurala göre atar, zincirdeki yanıtları aynı vakaya ekler, vaka ekranından yanıtlatır; IMAP/SMTP. <a href="https://www.emakin.com/tr/platform/vaka-yonetimi">emakin.com</a></li>
+    <li>Front: iç yorumlar dışarıya görünmez; yanıtta gönderen adres ortak ya da kişisel seçilebilir; ilk yanıtlayana atama varsayılan. <a href="https://help.front.com/t/k924v1">Yorumlar</a>, <a href="https://help.front.com/en/articles/2247">Yanıtlama</a>, <a href="https://help.front.com/en/articles/2015">Atama</a></li>
+    <li>Help Scout: notlar müşteri bilmeden ekip içinde. <a href="https://docs.helpscout.com/article/1583-collaborate-with-your-team-in-the-inbox">Belge</a></li>
+    <li>Hiver: çakışma uyarısı. <a href="https://hiverhq.com/?p=66103">Belge</a></li>
+    <li>Alıntı ayıklama ve sınırları: <a href="https://jira.atlassian.com/browse/JSDSERVER-1707">Atlassian JSDSERVER-1707</a>, <a href="https://confluence.atlassian.com/jirakb/how-to-strip-the-old-reply-data-from-incoming-email-when-using-outlook-223218415.html">Outlook</a>, <a href="https://classichelp.kayako.com/article/46225-using-break-lines-to-remove-previous-replies-from-incoming-emails">Kayako ayraç satırı</a></li>
+    <li>Microsoft 365'te uygulamayı yalnızca ortak kutulara sınırlamak: <a href="https://learn.microsoft.com/Exchange/permissions-exo/application-rbac">RBAC for Applications</a></li>
+    <li>Doğrulanamayanlar: Emakin'in iç not ve gönderen adresi davranışı; Hiver ve Help Scout'un alıntı ayıklaması. Zincir eşleme (Message-ID, In-Reply-To, References) e-posta standardından.</li>
+  </ul>
+</main>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.releases">BPM · Releases</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/projects.css">
+</head>
+<!-- A project's releases (?project=ERP): its versions - in order, each with its state, its days and how many of its
+     tickets are done - and its components. Everyone who sees the project reads them; whoever administers it edits each
+     list in place and saves it whole, and releases a version (or takes the release back). -->
+<body class="shell" data-screen="releases">
+  <bpm-sidebar class="sidebar" active="projects"></bpm-sidebar>
+
+  <div class="content">
+    <main id="app" class="page">
+      <bpm-project-tabs id="project-tabs" active="releases"></bpm-project-tabs>
+
+      <p id="error" class="error" role="alert" hidden></p>
+      <span class="save-status settings-saving" id="releases-saving" role="status"></span>
+
+      <div class="settings" id="releases" hidden>
+        <section class="card settings-card" data-tone="green" aria-labelledby="versions-title">
+          <header>
+            <h2 id="versions-title" data-i18n="releasesPage.versions">Versions</h2>
+            <p data-i18n="releasesPage.versionsText">What the project releases, in order. A ticket's fix version says which one brings it; its bar counts those tickets.</p>
+          </header>
+          <div class="settings-body">
+            <ol class="definition-list" id="versions"></ol>
+            <p class="ticket-note" id="versions-none" hidden data-i18n="releasesPage.noVersion">No version yet.</p>
+            <div class="card-actions" data-change>
+              <button type="button" class="btn-link" id="version-add" data-i18n="releasesPage.addVersion">+ Add version</button>
+              <button type="button" class="btn-primary" id="versions-save" data-i18n="common.save">Save</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card settings-card" data-tone="indigo" aria-labelledby="components-title">
+          <header>
+            <h2 id="components-title" data-i18n="ticketPage.components">Components</h2>
+            <p data-i18n="releasesPage.componentsText">The parts of what the project builds; a component's lead is who looks after it.</p>
+          </header>
+          <div class="settings-body">
+            <ol class="definition-list" id="components"></ol>
+            <p class="ticket-note" id="components-none" hidden data-i18n="releasesPage.noComponent">No component yet.</p>
+            <div class="card-actions" data-change>
+              <button type="button" class="btn-link" id="component-add" data-i18n="releasesPage.addComponent">+ Add component</button>
+              <button type="button" class="btn-primary" id="components-save" data-i18n="common.save">Save</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Releasing a version: its day, and where its unfinished tickets go. -->
+  <dialog id="release-dialog" class="dialog" aria-labelledby="release-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="release-dialog-title" data-i18n="releasesPage.release">Release</h3>
+      <p class="form-text" id="release-text"></p>
+      <label class="field"><span data-i18n="releasesPage.releaseDay">Release day</span><input type="date" name="day" required></label>
+      <label class="field"><span data-i18n="releasesPage.moveUnfinished">Move unfinished tickets to</span><select name="moveTo"></select></label>
+      <p class="form-error" data-error role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-primary" data-i18n="releasesPage.release">Release</button>
+      </div>
+    </form>
+  </dialog>
+
+  <bpm-ticket-create id="ticket-create"></bpm-ticket-create>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

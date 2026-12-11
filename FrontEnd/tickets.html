@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.tickets">BPM · Tickets</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/projects.css">
+</head>
+<!-- A project's tickets as a table (?project=ERP; the filters, the sort and the count are in the address too). The
+     backend filters, sorts and cuts the list; a row's status and assignee can be changed in place. Sprint (the filter
+     and the column) shows with the project's Sprints feature, Points with Estimation. "Filters" puts a saved filter on
+     the list or saves the list's own; ticked rows take one change together (Change). -->
+<body class="shell" data-screen="tickets">
+  <bpm-sidebar class="sidebar" active="projects"></bpm-sidebar>
+
+  <div class="content">
+    <main id="app" class="page">
+      <bpm-project-tabs id="project-tabs" active="tickets"></bpm-project-tabs>
+
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <div class="board-toolbar tickets-toolbar" id="tickets-toolbar" hidden>
+        <input type="search" id="tickets-search" placeholder="Search key or title" aria-label="Search key or title" data-i18n-attr="placeholder:ticketsPage.search aria-label:ticketsPage.search">
+        <div class="board-people" id="tickets-people" aria-label="Show one person's tickets" data-i18n-attr="aria-label:boardPage.onePerson"></div>
+        <!-- The field filters in one panel (the address keeps them); the summary counts the ones in use. -->
+        <details class="tickets-filter-panel" id="tickets-filter-panel">
+          <summary class="btn-secondary" id="tickets-filter-summary" data-i18n="ticketsPage.filter">Filter</summary>
+          <div class="tickets-filter-body">
+            <label><span data-i18n="common.type">Type</span> <select id="tickets-type"></select></label>
+            <label><span data-i18n="common.status">Status</span> <select id="tickets-status"></select></label>
+            <label><span data-i18n="boardPage.priority">Priority</span> <select id="tickets-priority"></select></label>
+            <label id="tickets-sprint-filter"><span data-i18n="ticketsPage.sprint">Sprint</span> <select id="tickets-sprint"></select></label>
+            <label id="tickets-label-filter"><span data-i18n="ticketsPage.label">Label</span> <select id="tickets-label"></select></label>
+            <label id="tickets-component-filter"><span data-i18n="ticketsPage.component">Component</span> <select id="tickets-component"></select></label>
+            <label class="tickets-check"><input type="checkbox" id="tickets-hide-done"> <span data-i18n="ticketsPage.hideDone">Hide done</span></label>
+          </div>
+        </details>
+        <button type="button" class="btn-secondary" id="tickets-filters" aria-haspopup="menu" data-i18n="ticketsPage.savedFilters">Saved filters ▾</button>
+        <span class="save-status" id="tickets-saving" role="status"></span>
+      </div>
+
+      <div class="tickets-count" id="tickets-count" hidden>
+        <span class="tickets-total" id="tickets-showing"></span>
+        <label><span data-i18n="ticketsPage.show">Show</span> <select id="tickets-take"></select></label>
+      </div>
+
+      <p class="tickets-result" id="tickets-result" role="status" hidden></p>
+
+      <div class="card table-scroll tickets-card" id="tickets-card" hidden>
+        <table class="table tickets-table" id="tickets-table">
+          <thead>
+            <tr>
+              <th class="tickets-pick"><input type="checkbox" id="tickets-all" aria-label="Select the tickets shown (100 at most)" data-i18n-attr="aria-label:ticketsPage.selectShown"></th>
+              <th data-sort="key" aria-sort="ascending"><button type="button" data-i18n="ticketsPage.ticket">Ticket</button></th>
+              <th data-sort="status"><button type="button" data-i18n="common.status">Status</button></th>
+              <th data-sort="owner"><button type="button" data-i18n="boardPage.assignee">Assignee</button></th>
+              <th data-sort="priority"><button type="button" data-i18n="boardPage.priority">Priority</button></th>
+              <th data-sort="reporter"><button type="button" data-i18n="ticketsPage.reporter">Reporter</button></th>
+              <th data-sort="sprint"><button type="button" data-i18n="ticketsPage.sprint">Sprint</button></th>
+              <th data-sort="points" class="num"><button type="button" data-i18n="ticketsPage.points">Points</button></th>
+              <th data-sort="due"><button type="button" data-i18n="ticketsPage.due">Due</button></th>
+              <th data-sort="updated"><button type="button" data-i18n="ticketsPage.updated">Updated</button></th>
+            </tr>
+          </thead>
+          <tbody id="tickets-rows"></tbody>
+        </table>
+      </div>
+
+      <div class="empty" id="tickets-empty" hidden>
+        <p id="tickets-empty-text"></p>
+        <button type="button" class="btn-secondary" id="tickets-clear" hidden data-i18n="ticketsPage.clearFilters">Clear filters</button>
+      </div>
+
+      <!-- While rows are ticked: a bar at the bottom of the window with what can be done to them all. -->
+      <div class="tickets-bulk" id="tickets-bulk" role="toolbar" aria-label="Change the selected tickets" data-i18n-attr="aria-label:ticketsPage.changeSelected" hidden>
+        <strong id="tickets-picked"></strong>
+        <button type="button" id="tickets-pick-all" data-i18n="ticketsPage.selectAll">Select all</button>
+        <span class="tickets-bulk-line" aria-hidden="true"></span>
+        <button type="button" id="tickets-edit" data-icon="edit" data-i18n="ticketsPage.editFields">Edit fields</button>
+        <button type="button" id="tickets-move" data-icon="status" data-i18n="ticketsPage.changeStatus">Change status</button>
+        <button type="button" id="tickets-delete" data-icon="delete" data-i18n="common.delete">Delete</button>
+        <span class="tickets-bulk-line" aria-hidden="true"></span>
+        <button type="button" id="tickets-unpick" data-icon="close" aria-label="Clear the selection" title="Clear the selection" data-i18n-attr="aria-label:ticketsPage.clearSelection title:ticketsPage.clearSelection"></button>
+      </div>
+    </main>
+  </div>
+
+  <div id="status-menu" class="context-menu" role="menu" hidden></div>
+  <div id="tickets-menu" class="context-menu" role="menu" hidden></div>
+
+  <!-- Saving the list's filter under a name, or renaming a saved one. -->
+  <dialog id="filter-dialog" class="dialog" aria-labelledby="filter-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="filter-dialog-title" data-i18n="ticketsPage.saveFilter">Save filter</h3>
+      <label class="field"><span data-i18n="common.name">Name</span><input name="name" required maxlength="100" autocomplete="off"></label>
+      <label class="tickets-check" id="filter-shared"><input type="checkbox" name="shared"> <span data-i18n="ticketsPage.shareAll">Share with everyone in the project</span></label>
+      <label class="tickets-check" id="filter-board"><input type="checkbox" name="board"> <span data-i18n="ticketsPage.boardQuick">Quick filter on the board</span></label>
+      <p class="form-error" data-error role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-primary" data-i18n="common.save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- A change for the ticked tickets (the field and its value, or the status), or a yes to deleting. -->
+  <dialog id="ask-dialog" class="dialog" aria-labelledby="ask-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="ask-dialog-title"></h3>
+      <p class="form-text" data-text></p>
+      <div class="tickets-fields" data-control></div>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-primary" data-ok data-i18n="ticketsPage.change">Change</button>
+      </div>
+    </form>
+  </dialog>
+
+  <bpm-ticket-create id="ticket-create"></bpm-ticket-create>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

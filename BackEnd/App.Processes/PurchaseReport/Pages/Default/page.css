@@ -1,0 +1,9 @@
+@import url("/processes/styles/Inventory/trade.css");
+
+/* Purchase report: an amount (with its currency's code) and a line's quantity (with its unit's decimals) are numbers
+   written as text, so they are right-aligned here like the list's other numbers. */
+.bpm-page-root td:is([data-col="Amount"], [data-col="Lines"]) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

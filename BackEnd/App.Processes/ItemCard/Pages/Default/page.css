@@ -1,0 +1,21 @@
+@import url("/processes/styles/Inventory/trade.css");
+
+/* Item: the record page (DESIGN.md "The record"). Every piece is the product's; the package's few rules come from trade.css. */
+
+/* The value Save reads for "Remove from use" is set only by the confirmation (page.js); the box people tick is the one above it. */
+.bpm-page-root [data-item-remove] bpm-field[name="RemoveFromUse"] {
+  display: none;
+}
+
+/* Which item's card this is: filled by the Code list when an item is chosen, never typed (Save refuses a known code without it). */
+.bpm-page-root bpm-field[name="OpenedItem"] {
+  display: none;
+}
+
+/* The recipes component places a part's choices under its cell, as the product's table field does. */
+.bpm-page-root trade-recipes {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}

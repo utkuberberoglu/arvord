@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.business Calendar">BPM · Administration · Business calendar</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/business-calendar.css">
+</head>
+<!-- Administration → Business calendar (user decisions 2026-11-15, Sally): the company's one calendar. The working week as
+     bars on a day's clock (several ranges a day: a lunch break), the holidays on a year of small months, and "Try it" -
+     when a timer counting working time would end. Every rule is the backend's (Calendar/WorkingTime); the page draws its
+     answer and sends what was changed. -->
+<body class="shell" data-screen="business-calendar">
+  <bpm-sidebar class="sidebar" active="business-calendar"></bpm-sidebar>
+
+  <div class="content">
+    <main id="app" class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow" data-i18n="menu.administration">Administration</span>
+          <h1 data-i18n="menu.businessCalendar">Business calendar</h1>
+        </div>
+      </div>
+
+      <p class="form-text calendar-intro" data-i18n="businessCalendar.intro">The company's working time: its working week and its holidays, on its own time zone's clock. Timers that count working time and scheduled starts follow it.</p>
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <div class="calendar-page">
+        <section class="card calendar-card" aria-labelledby="week-title">
+          <header class="card-header">
+            <h2 id="week-title" data-i18n="businessCalendar.workingWeek">Working week</h2>
+            <label class="calendar-zone"><span data-i18n="businessCalendar.timeZone">Time zone</span><select id="zone"></select></label>
+          </header>
+          <div class="calendar-body">
+            <div class="week-scale" aria-hidden="true">
+              <span></span>
+              <span class="week-ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></span>
+              <span></span>
+            </div>
+            <div id="week" class="week"></div>
+            <div class="calendar-footer">
+              <button type="button" class="btn-link" id="copy-monday" data-i18n="businessCalendar.copyMonday">Copy Monday to every working day</button>
+              <span class="calendar-total" id="week-total"></span>
+              <span class="calendar-status" id="week-status" role="status"></span>
+              <button type="button" class="btn-primary" id="save-week" data-i18n="common.save">Save</button>
+            </div>
+            <p class="form-error" id="week-error" role="alert" hidden></p>
+          </div>
+        </section>
+
+        <section class="card calendar-card" aria-labelledby="holidays-title">
+          <header class="card-header">
+            <h2 id="holidays-title" data-i18n="businessCalendar.holidays">Holidays</h2>
+            <div class="year-nav">
+              <button type="button" class="btn-secondary" id="year-back" aria-label="The year before" data-i18n-attr="aria-label:businessCalendar.yearBefore">‹</button>
+              <strong id="year"></strong>
+              <button type="button" class="btn-secondary" id="year-next" aria-label="The year after" data-i18n-attr="aria-label:businessCalendar.yearAfter">›</button>
+            </div>
+            <button type="button" class="btn-primary" id="add-holiday" data-i18n="businessCalendar.addHolidayPlus">+ Add holiday</button>
+          </header>
+          <div class="calendar-body">
+            <div id="months" class="months"></div>
+            <div class="calendar-legend" aria-hidden="true">
+              <span><i class="legend-swatch is-working"></i><span data-i18n="businessCalendar.workingDay">Working day</span></span>
+              <span><i class="legend-swatch is-off"></i><span data-i18n="businessCalendar.notWorkingDay">Not a working day</span></span>
+              <span><i class="legend-swatch is-holiday"></i><span data-i18n="businessCalendar.holiday">Holiday</span></span>
+              <span><i class="legend-swatch is-eve"></i><span data-i18n="businessCalendar.eveLegend">Eve (off from a time)</span></span>
+            </div>
+            <ul id="holidays" class="holiday-list"></ul>
+            <p class="empty" id="holidays-empty" hidden></p>
+          </div>
+        </section>
+
+        <section class="card calendar-card" aria-labelledby="try-title">
+          <header><h2 id="try-title" data-i18n="businessCalendar.tryIt">Try it</h2></header>
+          <div class="calendar-body">
+            <form class="try-form" id="try" novalidate>
+              <span data-i18n="businessCalendar.aTimerOf">A timer of</span>
+              <input type="number" id="try-amount" min="1" value="16" aria-label="How long" data-i18n-attr="aria-label:businessCalendar.howLong">
+              <select id="try-unit" aria-label="Unit" data-i18n-attr="aria-label:businessCalendar.unit">
+                <option value="60" selected data-i18n="businessCalendar.workingHours">working hours</option>
+                <option value="1" data-i18n="businessCalendar.workingMinutes">working minutes</option>
+              </select>
+              <span data-i18n="businessCalendar.starting">starting</span>
+              <input type="datetime-local" id="try-at" aria-label="Starting at (empty: now)" data-i18n-attr="aria-label:businessCalendar.startingAt">
+              <span data-i18n="businessCalendar.ends">ends</span>
+            </form>
+            <p class="try-result" id="try-result" role="status"></p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="holiday-dialog" class="dialog" aria-labelledby="holiday-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="holiday-dialog-title" data-i18n="businessCalendar.addHoliday">Add holiday</h3>
+      <label class="field"><span data-i18n="common.name">Name</span><input name="name" maxlength="100" required></label>
+      <div class="form-row">
+        <label class="field"><span data-i18n="delegationsPage.firstDay">First day</span><input name="firstDay" type="date" required></label>
+        <label class="field"><span data-i18n="delegationsPage.lastDay">Last day</span><input name="lastDay" type="date" required></label>
+      </div>
+      <div class="holiday-eve">
+        <label class="calendar-check"><input type="checkbox" name="isEve"> <span data-i18n="businessCalendar.isEve">Its first day is an eve: off from</span></label>
+        <input name="offFrom" type="time" value="13:00" aria-label="Off from" data-i18n-attr="aria-label:businessCalendar.offFrom" disabled>
+      </div>
+      <fieldset class="holiday-repeat">
+        <legend data-i18n="businessCalendar.repeat">Repeat</legend>
+        <label class="calendar-check"><input type="radio" name="repeat" value="once" checked> <span data-i18n="businessCalendar.onlyTheseDates">Only these dates</span></label>
+        <label class="calendar-check"><input type="radio" name="repeat" value="yearly"> <span data-i18n="businessCalendar.everyYearOn">Every year on these dates</span></label>
+      </fieldset>
+      <p class="form-error" data-error role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-primary" data-i18n="common.save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

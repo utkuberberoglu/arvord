@@ -1,0 +1,89 @@
+# ---- .NET build output ----
+bin/
+obj/
+*.user
+*.suo
+*.rsuser
+.vs/
+TestResults/
+*.log
+
+# ---- Frontend ----
+node_modules/
+# tsc output (npm run build / npm run watch writes it from FrontEnd/ts)
+FrontEnd/js/
+# the assistant's Windows app, built from AssistantPC/ by release/build-assistant-app.ps1
+FrontEnd/downloads/
+# ts/api/schema.d.ts is generated from Swagger but kept in the repo: generating it needs the API running
+
+# ---- Editors / OS ----
+.vscode/*
+!.vscode/extensions.json
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ---- Local-only settings ----
+.claude/settings.local.json
+appsettings.*.local.json
+
+# ---- Database backups and temporary files ----
+*.bak
+*.bacpac
+*.mdf
+*.ldf
+*.tmp
+
+# ---- App packages, wherever a build leaves them (Mobile/build/ is ignored in Mobile/.gitignore) ----
+*.apk
+*.aab
+*.ipa
+*.dSYM.zip
+
+# ---- Secrets: never in git, wherever they are put by mistake. The server's own keys live in
+# BackEnd/WebApp.API/App_Data/ (auth.key, the token keys, push/ - Apple's and Firebase's keys), a company's app files in
+# Mobile/company/; both are ignored above / in Mobile/.gitignore. ----
+.env
+.env.*
+!.env.example
+secrets.json
+*.secrets.json
+*.pfx
+*.p12
+*.pem
+*.key
+*.p8
+*.cer
+*.jks
+*.keystore
+*.mobileprovision
+key.properties
+google-services.json
+GoogleService-Info.plist
+*.DotSettings.user
+
+# ---- Release packages (release/package.ps1) and the backups update.ps1 keeps at a customer ----
+release/out/
+release/backup/
+
+# Uploaded files (Files:Path default on a development machine)
+BackEnd/WebApp.API/App_Data/
+
+# The media server for meetings (release/download-livekit.ps1 downloads it; the package takes it, git does not)
+BackEnd/WebApp.API/livekit/
+
+# The website build (Website/publish.ps1)
+Website/dist/
+
+# ---- The owner's own files: of use to the owner alone (sales, revenue, prices, naming, the website's design,
+# measurements), kept on the owner's disk and never published (owner, 2026-12-10). What helps a developer who downloads
+# Arvord - the CLAUDE.md files, README.md, docs/, the product's design records - stays in the repository. ----
+_bmad-output/planning-artifacts/sales-and-launch-plan.html
+_bmad-output/planning-artifacts/product-name-candidates.html
+_bmad-output/planning-artifacts/product-features.*
+_bmad-output/planning-artifacts/ai-measure/
+_bmad-output/planning-artifacts/ux-designs/ux-BPM-2026-11-02-website/
+# BMAD, the design tool the owner works with: another project's files (its own licence), installed by whoever wants it
+_bmad/
+.claude/skills/bmad-*/

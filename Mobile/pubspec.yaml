@@ -1,0 +1,65 @@
+name: bpm_mobile
+description: "The BPM mobile app: the product on the phone for a company's employees (built per company, published privately)."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  file_picker: ^13.3.0
+  firebase_core: ^5.1.0
+  firebase_messaging: ^17.0.1
+  flutter:
+    sdk: flutter
+  flutter_image_compress: ^2.5.1
+  flutter_local_notifications: ^22.3.3
+  flutter_secure_storage: ^11.2.0
+  http: ^1.6.0
+  image_picker: ^1.2.4
+  intl: ^0.20.3
+  livekit_client: ^2.13.2
+  local_auth: ^3.0.2
+  package_info_plus: ^10.2.2
+  path_provider: ^2.1.6
+  share_plus: ^13.3.1
+  url_launcher: ^6.3.3
+  wakelock_plus: ^1.8.2
+  web_socket_channel: ^3.0.3
+  webview_flutter: ^4.14.1
+  webview_flutter_android: ^4.14.1
+  webview_flutter_wkwebview: ^3.26.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/company.json
+    - assets/settings.json
+    - assets/company/
+  fonts:
+    # The web's two families (the redesign of 2026-10-29, after creatio.com; OFL, assets/fonts/*-OFL.txt), bundled: never
+    # fetched at run time. Montserrat for headings, buttons, labels and numbers; Open Sans for text (no 500 file: it falls
+    # back to the nearest weight).
+    - family: Montserrat
+      fonts:
+        - asset: assets/fonts/Montserrat-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Montserrat-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Montserrat-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Montserrat-Bold.ttf
+          weight: 700
+    - family: OpenSans
+      fonts:
+        - asset: assets/fonts/OpenSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/OpenSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/OpenSans-Bold.ttf
+          weight: 700

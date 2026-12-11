@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.files">BPM · Administration · Files</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<!-- Administration → Files (user decision 2026-11-20): where the files people upload are kept, and "Check files" - every
+     file's content is there and unchanged. It only reads and says; nothing is deleted or mended. -->
+<body class="shell" data-screen="files">
+  <bpm-sidebar class="sidebar" active="files"></bpm-sidebar>
+
+  <div class="content">
+    <main id="app" class="page">
+      <div class="page-header">
+        <h1 data-i18n="menu.files">Files</h1>
+      </div>
+      <p class="form-text files-intro" id="files-intro">Every file people upload is kept once in the server's files folder (<code>Files:Path</code>
+        in appsettings.json; <code>App_Data/Files</code> when it is not set); the database keeps what each one is. Back the folder up
+        with the database, and let the server's antivirus scan it.</p>
+
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <section class="card" aria-labelledby="check-title">
+        <header class="card-header">
+          <h2 id="check-title" data-i18n="filesPage.check">Check files</h2>
+          <button class="btn-primary" type="button" id="check" data-i18n="filesPage.check">Check files</button>
+        </header>
+        <div class="files-check">
+          <p class="form-text" data-i18n="filesPage.checkAbout">Reads every file and checks that it is there and unchanged since it was uploaded. On a large folder
+            it takes a while; leaving the page stops it.</p>
+          <p class="form-text" id="status" role="status"></p>
+          <div id="result" hidden>
+            <p class="files-summary" id="summary"></p>
+            <div class="table-wrap" id="problems-wrap" hidden>
+              <table class="table">
+                <thead><tr><th data-i18n="filesPage.file">File</th><th data-i18n="filesPage.problem">Problem</th><th data-i18n="filesPage.size">Size</th><th data-i18n="filesPage.uploaded">Uploaded</th><th data-i18n="instance.by">By</th></tr></thead>
+                <tbody id="problems"></tbody>
+              </table>
+            </div>
+            <p class="form-text" id="more" hidden></p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

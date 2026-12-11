@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" width="1000" height="400" role="img" aria-labelledby="t">
+<!-- The README's banner: the website's hero (Website/index.html) in one picture. The six letters of Arvord hold their
+     module's photo in turn, and the orange word turns with them (approvals = A, tickets = R, ... chat = D), every
+     2.5 s. Light only. make.py puts the fonts and the photo crops into the picture,
+     since a picture on GitHub cannot load other files; edit this file, then run make.py. -->
+<title id="t">Arvord: your approvals, tickets and teamwork, on servers you own.</title>
+<style>
+@font-face { font-family: "Montserrat"; font-weight: 400 800; src: url({{font Montserrat-latin.woff2}}) format("woff2"); }
+@font-face { font-family: "Open Sans"; font-weight: 400 700; src: url({{font OpenSans-latin.woff2}}) format("woff2"); }
+.head { font-family: "Montserrat", "Segoe UI", Helvetica, Arial, sans-serif; }
+.body { font-family: "Open Sans", "Segoe UI", Helvetica, Arial, sans-serif; }
+.letter { font-size: 150px; font-weight: 800; text-anchor: middle; }
+.navy { fill: #0d2e4e; opacity: .9; }
+.label { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-anchor: middle; fill: #5c6470; }
+.bar { fill: #ff4013; transform-box: fill-box; transform-origin: 0 50%; opacity: 0; }
+.title { font-size: 50px; font-weight: 700; letter-spacing: -1.5px; fill: #0d2e4e; }
+.word { fill: #ff4013; opacity: 0; }
+
+/* without motion: the first letter and its word, standing still */
+.m0 .navy { opacity: 0; } .m0 { transform: translateY(-8px); } .m0 .label { fill: #c42a05; } .m0 .bar { opacity: 1; } .w0 { opacity: 1; }
+/* one turn is 15 s: six parts of 2.5 s (16.667 %), each coming in for 0.6 s (4 %) */
+@keyframes rise { 0% { transform: none; } 4%, 16.667% { transform: translateY(-8px); } 20.667%, 100% { transform: none; } }
+@keyframes photo { 0% { opacity: .9; } 4%, 16.667% { opacity: 0; } 20.667%, 100% { opacity: .9; } }
+@keyframes ink { 0% { fill: #5c6470; } 4%, 16.667% { fill: #c42a05; } 20.667%, 100% { fill: #5c6470; } }
+@keyframes fill { 0% { opacity: 1; transform: scaleX(0); } 16.667% { opacity: 1; transform: scaleX(1); } 17.5%, 100% { opacity: 0; transform: scaleX(1); } }
+@keyframes turn { 0% { opacity: 0; transform: translateY(56px); } 4%, 16.667% { opacity: 1; transform: none; } 20.667%, 100% { opacity: 0; transform: translateY(-56px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .m { animation: rise 15s infinite both; }
+  .m .navy { animation: photo 15s infinite both; }
+  .m .label { animation: ink 15s infinite both; }
+  .m .bar { animation: fill 15s linear infinite both; }
+  .word { animation: turn 15s infinite both; }
+  .m1, .m1 *, .w1 { animation-delay: 2.5s !important; }
+  .m2, .m2 *, .w2 { animation-delay: 5s !important; }
+  .m3, .m3 *, .w3 { animation-delay: 7.5s !important; }
+  .m4, .m4 *, .w4 { animation-delay: 10s !important; }
+  .m5, .m5 *, .w5 { animation-delay: 12.5s !important; }
+}
+</style>
+<defs>
+  <radialGradient id="glowA" cx=".06" cy="0" r=".7"><stop offset="0" stop-color="#ff4013" stop-opacity=".16"/><stop offset="1" stop-color="#ff4013" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glowB" cx="1" cy="1" r=".7"><stop offset="0" stop-color="#0d2e4e" stop-opacity=".14"/><stop offset="1" stop-color="#0d2e4e" stop-opacity="0"/></radialGradient>
+  <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1.1" fill="#0d2e4e" fill-opacity=".14"/></pattern>
+  <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".85" stop-color="#000"/></linearGradient>
+  <mask id="fadeMask"><rect width="1000" height="400" fill="url(#fade)"/></mask>
+  <clipPath id="card"><rect width="1000" height="400" rx="24"/></clipPath>
+  <clipPath id="wordBox"><rect x="40" y="232" width="600" height="72"/></clipPath>
+  <pattern id="p0" patternUnits="userSpaceOnUse" x="44" y="60" width="152" height="125"><image width="152" height="125" preserveAspectRatio="xMidYMid slice" href="{{photo mod-approvals.webp .30 .40}}"/></pattern>
+  <pattern id="p1" patternUnits="userSpaceOnUse" x="196" y="60" width="152" height="125"><image width="152" height="125" preserveAspectRatio="xMidYMid slice" href="{{photo mod-requests.webp .70 .45}}"/></pattern>
+  <pattern id="p2" patternUnits="userSpaceOnUse" x="348" y="60" width="152" height="125"><image width="152" height="125" preserveAspectRatio="xMidYMid slice" href="{{photo mod-views.webp .46 .50}}"/></pattern>
+  <pattern id="p3" patternUnits="userSpaceOnUse" x="500" y="60" width="152" height="125"><image width="152" height="125" preserveAspectRatio="xMidYMid slice" href="{{photo mod-orders.webp .45 .50}}"/></pattern>
+  <pattern id="p4" patternUnits="userSpaceOnUse" x="652" y="60" width="152" height="125"><image width="152" height="125" preserveAspectRatio="xMidYMid slice" href="{{photo mod-relations.webp .72 .35}}"/></pattern>
+  <pattern id="p5" patternUnits="userSpaceOnUse" x="804" y="60" width="152" height="125"><image width="152" height="125" preserveAspectRatio="xMidYMid slice" href="{{photo mod-discussions.webp .35 .40}}"/></pattern>
+  <symbol id="mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0d2e4e"/><path d="M8 9h8v14h7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="23" r="3.6" fill="#ff4013"/></symbol>
+  <symbol id="tick" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <filter id="lift" x="-10%" y="-20%" width="120%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0d2e4e" flood-opacity=".14"/></filter>
+</defs>
+
+<g clip-path="url(#card)">
+  <rect width="1000" height="400" fill="#f5f7fb"/>
+  <rect width="1000" height="400" fill="url(#glowA)"/>
+  <rect width="1000" height="400" fill="url(#glowB)"/>
+  <rect width="1000" height="400" fill="url(#dots)" mask="url(#fadeMask)"/>
+</g>
+<rect x=".5" y=".5" width="999" height="399" rx="24" fill="none" stroke="#e2e6ea"/>
+
+<!-- the six letters: a photo under a navy letter that clears while it is the letter's turn -->
+<g class="head">
+  <g class="m m0"><text class="letter" x="120" y="178" fill="url(#p0)">A</text><text class="letter navy" x="120" y="178">A</text><text class="label" x="120" y="214">APPROVALS</text><rect class="bar" x="90" y="224" width="60" height="3" rx="1.5"/></g>
+  <g class="m m1"><text class="letter" x="272" y="178" fill="url(#p1)">R</text><text class="letter navy" x="272" y="178">R</text><text class="label" x="272" y="214">REQUESTS</text><rect class="bar" x="242" y="224" width="60" height="3" rx="1.5"/></g>
+  <g class="m m2"><text class="letter" x="424" y="178" fill="url(#p2)">V</text><text class="letter navy" x="424" y="178">V</text><text class="label" x="424" y="214">VIEWS</text><rect class="bar" x="394" y="224" width="60" height="3" rx="1.5"/></g>
+  <g class="m m3"><text class="letter" x="576" y="178" fill="url(#p3)">O</text><text class="letter navy" x="576" y="178">O</text><text class="label" x="576" y="214">ORDERS</text><rect class="bar" x="546" y="224" width="60" height="3" rx="1.5"/></g>
+  <g class="m m4"><text class="letter" x="728" y="178" fill="url(#p4)">R</text><text class="letter navy" x="728" y="178">R</text><text class="label" x="728" y="214">RELATIONS</text><rect class="bar" x="698" y="224" width="60" height="3" rx="1.5"/></g>
+  <g class="m m5"><text class="letter" x="880" y="178" fill="url(#p5)">D</text><text class="letter navy" x="880" y="178">D</text><text class="label" x="880" y="214">DISCUSSIONS</text><rect class="bar" x="850" y="224" width="60" height="3" rx="1.5"/></g>
+</g>
+
+<!-- the headline, with the word that turns -->
+<g class="head">
+  <text class="title" x="44" y="290">Your</text>
+  <g clip-path="url(#wordBox)">
+    <text class="title word w0" x="170" y="290">approvals,</text>
+    <text class="title word w1" x="170" y="290">tickets,</text>
+    <text class="title word w2" x="170" y="290">dashboards,</text>
+    <text class="title word w3" x="170" y="290">stock,</text>
+    <text class="title word w4" x="170" y="290">customers,</text>
+    <text class="title word w5" x="170" y="290">chat,</text>
+  </g>
+  <text class="title" x="44" y="346">on servers you own.</text>
+</g>
+
+<!-- the tour's request, done: the card the site's closing band shows (the facts are words under the banner, where a
+     phone can still read them) -->
+<g filter="url(#lift)">
+  <rect x="604" y="262" width="352" height="84" rx="16" fill="#fff" stroke="#e2e6ea"/>
+</g>
+<use href="#mark" x="622" y="282" width="40" height="40"/>
+<text class="head" x="676" y="297" style="font-size:15px; font-weight:700; fill:#0d2e4e">PR-1042 · 12 laptops for Sales</text>
+<rect x="676" y="308" width="92" height="24" rx="12" fill="#e4f5e1"/>
+<use href="#tick" x="684" y="312" width="16" height="16" style="color:#087000"/>
+<text class="head" x="704" y="325" style="font-size:12.5px; font-weight:700; fill:#087000">Approved</text>
+<text class="body" x="780" y="325" style="font-size:13px; fill:#5c6470">from a phone</text>
+</svg>

@@ -1,0 +1,391 @@
+/* Administration → Business calendar (business-calendar.html; Sally, 2026-11-15). Every value is a token
+   (tokens.css → --calendar-*). */
+
+.calendar-intro {
+  max-width: 72ch;
+  margin: 0 0 var(--space-md);
+}
+
+.calendar-page {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.calendar-body {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg) var(--space-lg);
+}
+
+.calendar-zone {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+}
+
+/* ---- The working week: a row a day - its name (its box: a working day or not), its bar on the day's clock, its ranges */
+
+.week {
+  display: grid;
+}
+
+.week-scale,
+.week-day {
+  display: grid;
+  grid-template-columns: var(--calendar-day-label) minmax(0, 1fr) minmax(0, var(--calendar-ranges-width));
+  gap: var(--space-md);
+  align-items: center;
+}
+
+.week-ticks {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-text-muted);
+  font-size: var(--text-eyebrow);
+  font-variant-numeric: tabular-nums;
+}
+
+.week-day {
+  min-height: calc(var(--calendar-day-size) + var(--space-md));
+  padding: var(--space-xs) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.week-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--color-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.week-day.is-off .week-name {
+  color: var(--color-text-muted);
+}
+
+.week-track {
+  position: relative;
+  height: var(--calendar-track-height);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--calendar-track-bg);
+}
+
+/* A range on the day's clock: --from / --to are its start and end as hundredths of the day */
+.week-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--from) * 1%);
+  width: calc((var(--to) - var(--from)) * 1%);
+  border-radius: var(--radius-full);
+  background: var(--calendar-work);
+}
+
+.week-ranges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+}
+
+.week-range {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.week-range input[type="time"] {
+  width: auto;
+}
+
+.week-remove {
+  padding: 0 var(--space-xs);
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.week-remove:hover {
+  color: var(--color-error);
+}
+
+.week-off {
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+  font-style: italic;
+}
+
+.calendar-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-border);
+}
+
+.calendar-total {
+  margin-left: auto;
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.calendar-status {
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+}
+
+/* ---- Holidays: a year of small months, then the year's holidays ---- */
+
+.year-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.months {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--calendar-month-width), 1fr));
+  gap: var(--space-md) var(--space-lg);
+}
+
+.month h3 {
+  margin: 0 0 var(--space-xs);
+  color: var(--color-text);
+  font-size: var(--text-label-md);
+}
+
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, var(--calendar-day-size));
+  gap: 2px;
+}
+
+.month-head {
+  color: var(--color-text-muted);
+  font-size: var(--text-eyebrow);
+  text-align: center;
+}
+
+.month-day {
+  display: grid;
+  place-items: center;
+  width: var(--calendar-day-size);
+  height: var(--calendar-day-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-body);
+  font: inherit;
+  font-size: var(--text-label-sm);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.month-day:hover {
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
+}
+
+.month-day.is-off {
+  background: var(--calendar-off-bg);
+  color: var(--color-text-muted);
+}
+
+.month-day.is-holiday {
+  background: var(--calendar-holiday-bg);
+  color: var(--calendar-holiday);
+  font-weight: 700;
+}
+
+/* An eve: the day's lower half is the holiday's */
+.month-day.is-eve {
+  background: linear-gradient(to bottom, transparent 50%, var(--calendar-holiday-bg) 50%);
+  color: var(--calendar-holiday);
+  font-weight: 700;
+}
+
+.month-day.is-today {
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: var(--calendar-swatch);
+  height: var(--calendar-swatch);
+  margin-right: var(--space-xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  vertical-align: -2px;
+}
+
+.legend-swatch.is-working {
+  background: var(--color-surface);
+}
+
+.legend-swatch.is-off {
+  background: var(--calendar-off-bg);
+}
+
+.legend-swatch.is-holiday {
+  background: var(--calendar-holiday-bg);
+}
+
+.legend-swatch.is-eve {
+  background: linear-gradient(to bottom, var(--color-surface) 50%, var(--calendar-holiday-bg) 50%);
+}
+
+.holiday-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.holiday-row {
+  display: grid;
+  grid-template-columns: var(--calendar-holiday-date) minmax(0, 1fr) auto auto;
+  gap: var(--space-md);
+  align-items: center;
+  padding: var(--space-sm) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.holiday-row > .confirm-bar {
+  grid-column: 1 / -1;
+}
+
+.holiday-date {
+  color: var(--color-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.holiday-note {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+}
+
+.holiday-chip {
+  padding: 1px var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--calendar-off-bg);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+  white-space: nowrap;
+}
+
+.holiday-chip.is-yearly {
+  background: var(--calendar-holiday-bg);
+  color: var(--calendar-holiday);
+  font-weight: 600;
+}
+
+.holiday-actions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+/* ---- Try it ---- */
+
+.try-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.try-form input[type="number"] {
+  width: var(--calendar-try-amount);
+}
+
+.try-form input[type="datetime-local"],
+.try-form select {
+  width: auto;
+}
+
+.try-result {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-body-lg);
+}
+
+.try-result strong {
+  color: var(--calendar-work);
+}
+
+.try-note {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+}
+
+/* ---- The holiday dialog ---- */
+
+.holiday-eve {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.holiday-eve input[type="time"] {
+  width: auto;
+}
+
+.holiday-repeat {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.holiday-repeat legend {
+  margin-bottom: var(--space-xs);
+  padding: 0;
+  color: var(--color-text);
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+}
+
+.calendar-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+@media (max-width: 768px) {
+  .week-scale {
+    display: none;
+  }
+
+  .week-day {
+    grid-template-columns: 1fr;
+    gap: var(--space-xs);
+  }
+
+  .holiday-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}

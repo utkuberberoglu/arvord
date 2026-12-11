@@ -1,0 +1,3302 @@
+/* Work tracking (projects and their tickets): the project bar every project page shares, the chips of a ticket,
+   the board, the backlog and the ticket page. Linked by the project pages only. Values come from tokens.css. */
+
+/* ---- The project bar (<bpm-project-tabs>): which project, its pages, its main action ---- */
+bpm-project-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-lg);
+}
+
+.project-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  margin-right: auto;
+}
+
+.project-name h1 {
+  margin: 0;
+  font-size: var(--text-heading-md);
+  line-height: var(--leading-heading-md);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A project's code in its colour (ProjectTones by name, the tone rules below; none: the product's orange) */
+.project-code[data-tone] {
+  background: var(--tone);
+}
+
+/* An archived project: a chip beside its name, a strip on its ticket page and over its Settings (read only, slate).
+   A project on a company setup: the same strip in the shared tone over its Settings' types, fields and workflows. */
+.project-archived-chip {
+  flex: none;
+  padding: 1px var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--project-archived-bg);
+  color: var(--project-archived);
+  font-size: var(--text-label-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.project-archived,
+.project-setup {
+  --strip: var(--project-archived);
+  --strip-bg: var(--project-archived-bg);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  border-left: var(--space-xs) solid var(--strip);
+  border-radius: var(--radius);
+  background: var(--strip-bg);
+  color: var(--color-text);
+  font-size: var(--text-body-sm);
+}
+
+.project-setup {
+  --strip: var(--project-shared);
+  --strip-bg: var(--project-shared-bg);
+}
+
+.project-archived p,
+.project-setup p {
+  margin: 0;
+}
+
+.project-setup a {
+  color: var(--project-shared);
+  font-weight: 700;
+}
+
+/* ---- A ticket's chips (Jira's colours): its status (the category's colour, a dot and the word), its type (a coloured
+   square by its kind), its key, the ticket it is under ---- */
+.ticket-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--pill-height);
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--ticket-todo-bg);
+  color: var(--ticket-todo);
+  font: inherit;
+  font-family: var(--font-heading);
+  font-size: var(--text-eyebrow);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  --ticket-dot: var(--ticket-todo-dot);
+}
+
+.ticket-status::before {
+  content: "";
+  flex: none;
+  width: var(--pill-dot);
+  height: var(--pill-dot);
+  border-radius: var(--radius-full);
+  background: var(--ticket-dot);
+}
+
+.ticket-status[data-category="InProgress"] {
+  background: var(--ticket-progress-bg);
+  color: var(--ticket-progress);
+  --ticket-dot: var(--ticket-progress);
+}
+
+.ticket-status[data-category="Done"] {
+  background: var(--ticket-done-bg);
+  color: var(--ticket-done);
+  --ticket-dot: var(--ticket-done-dot);
+}
+
+.ticket-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-body);
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  --ticket-type: var(--ticket-standard);
+}
+
+/* The type's square: a standard ticket blue ✓, a sub-task teal ↳, an epic violet ⚡ */
+.ticket-type::before {
+  content: "✓";
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ticket-type-mark);
+  height: var(--ticket-type-mark);
+  border-radius: var(--radius-sm);
+  background: var(--ticket-type);
+  color: var(--color-on-primary);
+  font-size: var(--ticket-type-glyph);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ticket-type[data-kind="SubTask"] {
+  --ticket-type: var(--ticket-subtask);
+}
+
+.ticket-type[data-kind="SubTask"]::before {
+  content: "↳";
+}
+
+.ticket-type[data-kind="Epic"] {
+  color: var(--ticket-epic);
+  --ticket-type: var(--ticket-epic);
+}
+
+.ticket-type[data-kind="Epic"]::before {
+  content: "⚡";
+}
+
+.ticket-key {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ticket-parent {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 1px var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--ticket-epic-bg);
+  color: var(--ticket-epic);
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A ticket's story points and its priority, on a card and in a row */
+.ticket-points {
+  flex: none;
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-tint-hover);
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-label-sm);
+  font-weight: 700;
+  text-align: center;
+}
+
+/* The priority: three bars and its name in its level's colour (PriorityLevel: 1 red ... 5 grey) */
+.ticket-priority {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 var(--space-sm) 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--priority-bg, var(--color-tint));
+  color: var(--priority, var(--color-text-muted));
+  font-size: var(--text-label-sm);
+  line-height: var(--pill-height);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ticket-priority::before {
+  content: "";
+  flex: none;
+  width: var(--priority-mark);
+  height: var(--priority-mark);
+  background:
+    linear-gradient(currentColor, currentColor) 0 100% / 2px 40% no-repeat,
+    linear-gradient(currentColor, currentColor) 50% 100% / 2px 70% no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 100% / 2px 100% no-repeat;
+}
+
+.ticket-priority[data-level="1"] { --priority: var(--priority-1); --priority-bg: var(--priority-1-bg); }
+.ticket-priority[data-level="2"] { --priority: var(--priority-2); --priority-bg: var(--priority-2-bg); }
+.ticket-priority[data-level="3"] { --priority: var(--priority-3); --priority-bg: var(--priority-3-bg); }
+.ticket-priority[data-level="4"] { --priority: var(--priority-4); --priority-bg: var(--priority-4-bg); }
+.ticket-priority[data-level="5"] { --priority: var(--priority-5); --priority-bg: var(--priority-5-bg); }
+
+/* ---- Board: the page is as tall as the screen; the columns scroll inside it ---- */
+body[data-screen="board"] .content {
+  height: 100vh;
+}
+
+body[data-screen="board"] .page {
+  flex: 1;
+  min-height: 0;
+  max-width: none;
+  padding-top: var(--space-lg);
+  padding-bottom: var(--space-md);
+  gap: var(--space-md);
+}
+
+.board-warning {
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--ticket-warning);
+  border-radius: var(--radius);
+  background: var(--ticket-warning-bg);
+  color: var(--color-text);
+  font-size: var(--text-body-sm);
+}
+
+.board-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+  color: var(--color-text-body);
+  font-size: var(--text-body-sm);
+}
+
+.board-toolbar input[type="search"],
+.board-toolbar select {
+  min-height: var(--button-height);
+  padding: 6px 12px;
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.board-toolbar label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.board-toolbar .save-status {
+  margin-left: auto;
+}
+
+/* The people on the board: a click shows only that person's cards */
+.board-people {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.board-people button {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  cursor: pointer;
+}
+
+.board-people button[aria-pressed="true"] .avatar {
+  background: var(--color-cobalt);
+  color: var(--color-on-primary);
+}
+
+.board {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-md);
+  overflow-x: auto;
+  padding-bottom: var(--space-sm);
+}
+
+/* A column (Pipefy): a quiet lane with a line in its category's colour on top; its name in that colour with a dot,
+   its count in a small pill */
+.board-column {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: var(--board-column-width);
+  min-height: 0;
+  border: 1px solid var(--color-border);
+  border-top: var(--board-column-edge) solid var(--column-color);
+  border-radius: var(--radius-lg);
+  background: var(--board-column-bg);
+  --column-color: var(--ticket-todo-dot);
+  --column-ink: var(--ticket-todo);
+}
+
+/* With lanes: the columns' headings once, on top, each in its column's colour */
+.board-head {
+  flex: none;
+  width: var(--board-column-width);
+  border: 1px solid var(--color-border);
+  border-top: var(--board-column-edge) solid var(--column-color);
+  border-radius: var(--radius-lg);
+  background: var(--board-column-bg);
+  --column-color: var(--ticket-todo-dot);
+  --column-ink: var(--ticket-todo);
+}
+
+.board-column[data-category="InProgress"],
+.board-head[data-category="InProgress"] {
+  --column-color: var(--ticket-progress);
+  --column-ink: var(--ticket-progress);
+}
+
+.board-column[data-category="Done"],
+.board-head[data-category="Done"] {
+  --column-color: var(--ticket-done-dot);
+  --column-ink: var(--ticket-done);
+}
+
+.board-column > header,
+.board-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 10px var(--space-md) var(--space-xs);
+  color: var(--column-ink);
+  font-family: var(--font-heading);
+  font-size: var(--text-label-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.board-column-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.board-column-name::before {
+  content: "";
+  flex: none;
+  width: var(--space-sm);
+  height: var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--column-color);
+}
+
+.board-count {
+  flex: none;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-weight: 700;
+  line-height: var(--chat-badge-size);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A column over its limit (BoardColumnDto.isOverLimit: a warning, never refused): its count amber */
+.board-count.is-over {
+  background: var(--ticket-warning-bg);
+  color: var(--ticket-warning);
+  box-shadow: inset 0 0 0 1px var(--ticket-warning);
+}
+
+/* While a card is dragged: the columns it may go to say in their heading what dropping there does; the others fade.
+   The hint is always laid out and only hidden, and the heading never wraps: nothing moves when a drag starts (a
+   browser ends a drag whose card is no longer under the pointer). */
+.board-drop-hint {
+  flex: 0 100 auto;
+  min-width: 0;
+  margin-left: auto;
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius);
+  background: var(--color-accent-soft);
+  color: var(--color-primary);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  visibility: hidden;
+}
+
+.board-column.is-drop-target {
+  border-color: var(--color-accent);
+  outline: 2px dashed var(--color-accent);
+  outline-offset: -2px;
+}
+
+.board-column.is-drop-target .board-drop-hint,
+.board-head.is-drop-target .board-drop-hint {
+  visibility: visible;
+}
+
+.board.is-dragging .board-column:not(.is-drop-target) {
+  opacity: 0.45;
+}
+
+.board-cards {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-height: var(--space-xl);
+  margin: 0;
+  padding: var(--space-sm);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.board-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--ticket-todo-dot);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-1);
+  transition: box-shadow var(--transition);
+}
+
+.board-card[data-category="InProgress"] {
+  border-left-color: var(--ticket-progress);
+}
+
+.board-card[data-category="Done"] {
+  border-left-color: var(--ticket-done-dot);
+}
+
+.board-card[draggable="true"] {
+  cursor: grab;
+}
+
+.board-card:hover {
+  box-shadow: var(--shadow-2);
+}
+
+.board-card[hidden] {
+  display: none;
+}
+
+.board-card.is-dragging {
+  opacity: 0.45;
+}
+
+/* Where the dragged card will land: a bar above or below the card under the pointer */
+.board-card.is-drop-before {
+  box-shadow: 0 -3px 0 var(--color-cobalt);
+}
+
+.board-card.is-drop-after {
+  box-shadow: 0 3px 0 var(--color-cobalt);
+}
+
+.board-card-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-body-sm);
+  font-weight: 600;
+}
+
+.board-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px var(--space-sm);
+}
+
+.board-card-foot .avatar {
+  margin-left: auto;
+}
+
+.board-card[data-category="Done"] .ticket-key {
+  text-decoration: line-through;
+}
+
+.board-add {
+  align-self: flex-start;
+  margin: 0 var(--space-sm) var(--space-sm);
+}
+
+/* Lanes (Group, lanes=): the headings' row stays on top, then a folding lane per group, its row a cell of each column;
+   the board scrolls both ways */
+.board.has-lanes {
+  flex-direction: column;
+  align-items: flex-start;
+  overflow: auto;
+}
+
+.board-heads,
+.board-lane-row {
+  display: flex;
+  gap: var(--space-md);
+}
+
+.board-heads {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-canvas);
+}
+
+.board-lane {
+  min-width: 100%;
+}
+
+.board-lane-row {
+  padding-top: var(--space-sm);
+}
+
+.board-lane .board-column {
+  border-top: 1px solid var(--color-border);
+}
+
+.board-lane-name {
+  color: var(--color-text);
+  font-size: var(--text-body-sm);
+}
+
+/* The quick filters: pills, a pressed one cobalt */
+.board-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.board-quick .monitor-chip {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.board-quick .monitor-chip[aria-pressed="true"] {
+  border-color: var(--color-cobalt);
+  background: var(--color-cobalt-soft);
+  color: var(--color-cobalt);
+}
+
+/* The running sprint, over the board: which one, when it ends, what it is for */
+.sprint-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--ticket-progress);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-body-sm);
+}
+
+.sprint-goal {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text-body);
+  font-style: italic;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sprint-strip .btn-secondary,
+.backlog-actions .btn-secondary {
+  min-height: var(--button-height-compact);
+  padding: 0 var(--button-pad-compact);
+}
+
+/* ---- Backlog: a section for each open sprint, then the tickets planned nowhere; rows are dragged ---- */
+.backlog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.backlog-section > summary,
+.board-lane > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--color-tint);
+  cursor: pointer;
+  list-style: none;
+}
+
+.backlog-section > summary::-webkit-details-marker,
+.board-lane > summary::-webkit-details-marker {
+  display: none;
+}
+
+.backlog-section > summary::before,
+.board-lane > summary::before {
+  content: "▸";
+  width: 1em;
+  color: var(--color-text-muted);
+}
+
+.backlog-section[open] > summary {
+  border-bottom: 1px solid var(--color-border);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.backlog-section[open] > summary::before,
+.board-lane[open] > summary::before {
+  content: "▾";
+}
+
+.backlog-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-md);
+  min-width: 0;
+  margin-right: auto;
+}
+
+.backlog-heading strong {
+  color: var(--color-text);
+  font-size: var(--text-heading-sm);
+  line-height: var(--leading-heading-sm);
+}
+
+.backlog-meta {
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+}
+
+.backlog-meta.is-overdue {
+  color: var(--status-overdue);
+  font-weight: 600;
+}
+
+.backlog-running {
+  padding: 1px var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--ticket-progress);
+  color: var(--color-on-primary);
+  font-size: var(--text-label-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* A sprint's tickets by where they stand (to do, in progress, done), then its points */
+.backlog-sums,
+.backlog-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.backlog-actions {
+  gap: var(--space-sm);
+}
+
+.backlog-more {
+  font-size: var(--text-body-md);
+  line-height: 1;
+}
+
+.backlog-goal {
+  margin: 0;
+  padding: var(--space-sm) var(--space-md) 0;
+  color: var(--color-text-body);
+  font-size: var(--text-body-sm);
+  font-style: italic;
+}
+
+.backlog-section > .confirm-bar {
+  margin: var(--space-sm) var(--space-md) 0;
+}
+
+.backlog-rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: var(--space-xs) 0;
+  list-style: none;
+}
+
+.backlog-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 6px var(--space-md);
+  font-size: var(--text-body-sm);
+}
+
+.backlog-row + .backlog-row {
+  border-top: 1px solid var(--color-border);
+}
+
+.backlog-row:hover {
+  background: var(--color-tint);
+}
+
+.backlog-row[draggable="true"] {
+  cursor: grab;
+}
+
+.backlog-row.is-dragging {
+  opacity: 0.45;
+}
+
+/* Where the dragged ticket will land: a bar above or below the row under the pointer */
+.backlog-row.is-drop-before {
+  box-shadow: inset 0 3px 0 var(--color-cobalt);
+}
+
+.backlog-row.is-drop-after {
+  box-shadow: inset 0 -3px 0 var(--color-cobalt);
+}
+
+.backlog-row .ticket-type {
+  flex: none;
+  width: var(--backlog-type-width);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.backlog-row .ticket-key {
+  flex: none;
+  width: var(--backlog-key-width);
+}
+
+.backlog-row-title {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.backlog-row[data-category="Done"] .backlog-row-title {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+.backlog-row .ticket-parent {
+  flex: none;
+  align-self: center;
+  max-width: var(--backlog-chip-width);
+}
+
+.backlog-empty {
+  margin: 0;
+  padding: var(--space-md);
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+  text-align: center;
+}
+
+.backlog-section.is-drop-target {
+  outline: 2px dashed var(--color-accent);
+  outline-offset: -2px;
+}
+
+.backlog-add {
+  margin: 0 var(--space-md) var(--space-sm);
+}
+
+/* The sprint window's shortcuts for its end day */
+.sprint-weeks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-sm);
+}
+
+/* ---- Projects list and the New project / Create ticket windows ---- */
+.dialog.is-wide {
+  width: min(var(--dialog-width-ticket), calc(100vw - 2 * var(--space-md)));
+}
+
+.dialog.is-project {
+  width: min(var(--dialog-width-project), calc(100vw - 2 * var(--space-md)));
+}
+
+.projects-toolbar .projects-trash {
+  margin-left: auto;
+}
+
+/* Under a project's name in the list: its category */
+.project-category {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+}
+
+/* How a project works: Scrum (sprints come round: ↻) violet, Kanban (the work flows on: →) teal; beside it, a project
+   on a company setup (shared both ways: ⇄) magenta */
+.project-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.project-method,
+.project-shared {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--pill-height);
+  padding: 0 10px 0 var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--project-kanban-bg);
+  color: var(--project-kanban);
+  font-family: var(--font-heading);
+  font-size: var(--text-label-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.project-method::before {
+  content: "→";
+}
+
+.project-method[data-method="scrum"] {
+  background: var(--project-scrum-bg);
+  color: var(--project-scrum);
+}
+
+.project-method[data-method="scrum"]::before {
+  content: "↻";
+}
+
+.project-shared {
+  background: var(--project-shared-bg);
+  color: var(--project-shared);
+}
+
+.project-shared::before {
+  content: "⇄";
+}
+
+/* A feature's tone (Backlog sky, Sprints violet, Estimation amber): its chip, its tick tile, its tick chip */
+:is(.feature-chip, .feature-toggle, .check-chip)[data-feature="Backlog"]    { --feature: var(--feature-backlog); --feature-bg: var(--feature-backlog-bg); }
+:is(.feature-chip, .feature-toggle, .check-chip)[data-feature="Sprints"]    { --feature: var(--feature-sprints); --feature-bg: var(--feature-sprints-bg); }
+:is(.feature-chip, .feature-toggle, .check-chip)[data-feature="Estimation"] { --feature: var(--feature-estimation); --feature-bg: var(--feature-estimation-bg); }
+
+.feature-chip {
+  --feature: var(--color-cobalt);
+  --feature-bg: var(--color-cobalt-soft);
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--feature-bg);
+  color: var(--feature);
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+  line-height: var(--pill-height);
+  white-space: nowrap;
+}
+
+/* The New project window's templates: cards grouped by family (Software blue, Business green), a strip in the family's
+   colour on the left; the chosen card takes the family's tint */
+.project-templates {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.project-template-group {
+  --tone: var(--family-software);
+  --tone-bg: var(--family-software-bg);
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.project-template-group[data-family="Business"] {
+  --tone: var(--family-business);
+  --tone-bg: var(--family-business-bg);
+}
+
+.project-template-family {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--tone);
+  font-family: var(--font-heading);
+  font-size: var(--text-eyebrow);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.project-template-family::before {
+  content: "";
+  width: var(--org-swatch-size);
+  height: var(--org-swatch-size);
+  border-radius: var(--radius-full);
+  background: var(--tone);
+}
+
+.project-template-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--project-template-min), 1fr));
+  gap: var(--space-sm);
+}
+
+:is(.project-template, .project-kind) {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md) var(--space-sm) calc(var(--space-md) + var(--space-xs));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text-body);
+  font-size: var(--text-body-sm);
+  font-weight: 400;
+  line-height: var(--leading-body-sm);
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+:is(.project-template, .project-kind)::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--space-xs);
+  background: var(--tone);
+}
+
+:is(.project-template, .project-kind):hover {
+  border-color: var(--tone);
+}
+
+:is(.project-template, .project-kind):has(input:checked) {
+  border-color: var(--tone);
+  background: var(--tone-bg);
+  box-shadow: 0 0 0 1px var(--tone);
+}
+
+:is(.project-template, .project-kind):has(input:focus-visible) {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+
+/* The radio is the card itself */
+:is(.project-template, .project-kind) input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.project-template-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-sm);
+}
+
+.project-template-head strong {
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-body-md);
+}
+
+.project-template-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.project-template-types {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+}
+
+/* On a company setup a template gives only its features: its types and workflow step aside */
+.project-templates.is-features-only .project-template-types {
+  display: none;
+}
+
+/* How a new project is set up: two cards drawn like the templates - independent indigo, a shared setup magenta; the
+   shared one waits, dashed, while the company has no setup */
+.project-kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--project-template-min), 1fr));
+  gap: var(--space-sm);
+}
+
+.project-kind {
+  --tone: var(--project-independent);
+  --tone-bg: var(--project-independent-bg);
+}
+
+.project-kind[data-kind="shared"] {
+  --tone: var(--project-shared);
+  --tone-bg: var(--project-shared-bg);
+}
+
+.project-kind:has(input:disabled) {
+  border-style: dashed;
+  background: var(--color-canvas);
+  cursor: default;
+}
+
+.project-kind:has(input:disabled):hover {
+  border-color: var(--color-border);
+}
+
+.project-kind-note {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+  font-style: italic;
+}
+
+/* <bpm-tone-picker>: round swatches in the project tones; "none" a white one crossed through; the chosen one ringed */
+bpm-tone-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.tone-swatch {
+  position: relative;
+  flex: none;
+  width: var(--tone-swatch-size);
+  height: var(--tone-swatch-size);
+  border-radius: var(--radius-full);
+  background: var(--tone);
+  cursor: pointer;
+}
+
+.tone-swatch:not([data-tone]) {
+  --tone: var(--color-border-strong);
+  background:
+    linear-gradient(135deg, transparent calc(50% - 1px), var(--tone) calc(50% - 1px), var(--tone) calc(50% + 1px), transparent calc(50% + 1px)),
+    var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border-hover);
+}
+
+.tone-swatch:has(input:checked) {
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--tone);
+}
+
+.tone-swatch:has(input:focus-visible) {
+  outline: var(--focus-outline);
+  outline-offset: 5px;
+}
+
+.tone-swatch:has(input:disabled) {
+  cursor: default;
+}
+
+.tone-swatch input[type="radio"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+/* The trash: a removed project per row, with Restore */
+.project-trash {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-trash-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-tint);
+}
+
+.project-trash-row strong {
+  flex: 1 1 10rem;
+  color: var(--color-text);
+}
+
+.project-trash-when {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+}
+
+.project-trash-row .btn-secondary {
+  min-height: var(--button-height-compact);
+  padding: 0 var(--button-pad-compact);
+}
+
+.field-hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ---- Ticket page ---- */
+.ticket-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+}
+
+.ticket-crumbs .ticket-watch {
+  margin-left: auto;
+}
+
+.ticket-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--ticket-side-width);
+  align-items: start;
+  gap: var(--space-lg);
+}
+
+.ticket-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  min-width: 0;
+}
+
+.ticket-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.ticket-title {
+  margin: 0;
+  padding: 2px var(--space-xs);
+  margin-left: calc(-1 * var(--space-xs));
+  border-radius: var(--radius);
+  font-size: var(--text-heading-lg);
+  line-height: var(--leading-heading-lg);
+  overflow-wrap: anywhere;
+}
+
+.ticket-title[data-editable] {
+  cursor: text;
+}
+
+.ticket-title[data-editable]:hover,
+.ticket-title[data-editable]:focus-visible {
+  background: var(--color-tint-hover);
+}
+
+.ticket-title-input {
+  width: 100%;
+  padding: 2px var(--space-xs);
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-heading-lg);
+  line-height: var(--leading-heading-lg);
+  font-weight: 700;
+}
+
+.ticket-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.ticket-actions .btn-secondary {
+  padding: 5px var(--space-md);
+}
+
+.ticket-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
+}
+
+.ticket-section > h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0;
+  font-size: var(--text-heading-sm);
+  line-height: var(--leading-heading-sm);
+}
+
+.ticket-section > h2 .ticket-note,
+.ticket-section > h2 .btn-link,
+.ticket-section > h2 .design-tabs {
+  margin-left: auto;
+}
+
+.ticket-note {
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+  font-weight: 400;
+}
+
+.ticket-description {
+  margin: 0;
+  color: var(--color-text-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ticket-description.is-empty {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.ticket-editor {
+  position: relative; /* the "@" list opens over the box */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.ticket-editor .mention-menu,
+.ticket-comment-form .mention-menu {
+  left: 0;
+  max-width: 100%;
+}
+
+.ticket-editor textarea,
+.ticket-comment-form textarea {
+  width: 100%;
+  min-height: 96px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  resize: vertical;
+}
+
+.ticket-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ticket-file {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  width: var(--ticket-thumb-size);
+  font-size: var(--text-label-sm);
+}
+
+.ticket-file img {
+  width: var(--ticket-thumb-size);
+  height: var(--ticket-thumb-size);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  object-fit: cover;
+}
+
+.ticket-file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A file that is not an image: a coloured card with its kind and size, the same size as a picture. */
+.ticket-file-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  width: var(--ticket-thumb-size);
+  height: var(--ticket-thumb-size);
+  border: 1px solid var(--ticket-file-border);
+  border-radius: var(--radius);
+  background: var(--ticket-file-bg);
+  color: var(--ticket-file-ink);
+  text-decoration: none;
+}
+
+.ticket-file-card:hover,
+.ticket-file-card:focus-visible {
+  border-color: var(--ticket-file-ink);
+}
+
+.ticket-file-mark {
+  font-family: var(--font-heading);
+  font-size: var(--text-label-md);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.ticket-file-size {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+}
+
+.ticket-file button {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-1);
+  cursor: pointer;
+  line-height: 1;
+}
+
+.ticket-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ticket-list > li {
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ticket-list > li:last-child {
+  border-bottom: 0;
+}
+
+.ticket-child {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--text-body-sm);
+}
+
+.ticket-child a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ticket-add-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.ticket-comment {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-sm);
+}
+
+.ticket-comment-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-sm);
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+}
+
+.ticket-comment-head strong {
+  color: var(--color-text);
+}
+
+.ticket-comment-head .btn-link:first-of-type {
+  margin-left: auto;
+}
+
+.ticket-comment-body {
+  margin: var(--space-xs) 0 0;
+  color: var(--color-text-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The comment a notification opened the page at. */
+.ticket-comment.is-highlighted {
+  background: var(--notice-unread-bg);
+  box-shadow: inset 3px 0 0 var(--notice-unread-edge);
+}
+
+.ticket-comment-form {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-sm);
+}
+
+.ticket-history-line {
+  color: var(--color-text-body);
+  font-size: var(--text-body-sm);
+}
+
+.ticket-history-line strong {
+  color: var(--color-text);
+}
+
+.ticket-history-when {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+}
+
+/* Details: the ticket's fields; each is a control that saves when it changes */
+/* Beside the ticket: Details, then Time tracking */
+.ticket-side {
+  position: sticky;
+  top: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.ticket-details {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+  margin: 0;
+  padding: var(--space-md) var(--space-lg);
+}
+
+.ticket-details dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ticket-details dd {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-body-sm);
+}
+
+/* "Assign to me" goes under the assignee's choice, which keeps its width */
+.ticket-details dd:has(> .ticket-take) {
+  flex-wrap: wrap;
+}
+
+.ticket-details dd:has(> .ticket-take) select {
+  flex: 1 1 0;
+}
+
+.ticket-take {
+  flex-basis: 100%;
+  text-align: start;
+}
+
+.ticket-details select,
+.ticket-details input {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+/* When it was opened and last changed: under the fields, apart */
+.ticket-times {
+  border-top: 1px solid var(--color-border);
+}
+
+button.ticket-status {
+  cursor: pointer;
+}
+
+button.ticket-status:disabled {
+  cursor: default;
+}
+
+@media (max-width: 1024px) {
+  .ticket-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .ticket-side {
+    position: static;
+  }
+}
+
+/* ---- Tickets: a project's tickets as a table (user decision 2026-10-30, Jira's list; Sally: Linear's quiet table with
+   room to breathe). The toolbar is the board's; the table sits in a white card; each row carries its status's colour as
+   a strip on its left (to do grey, in progress blue, done green); a heading sorts; status and assignee change in place ---- */
+body[data-screen="tickets"] .page {
+  display: grid;
+  gap: var(--space-md);
+  align-content: start;
+}
+
+.tickets-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+}
+
+.tickets-total {
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--color-cobalt-soft);
+  color: var(--color-cobalt);
+  font-family: var(--font-heading);
+  font-size: var(--text-label-sm);
+  font-weight: 700;
+}
+
+.tickets-count label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.tickets-count select {
+  padding: 4px 10px;
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font: inherit;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.tickets-table th button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.tickets-table th button:hover,
+.tickets-table th[aria-sort] button {
+  color: var(--color-cobalt);
+}
+
+.tickets-table th[aria-sort="ascending"] button::after {
+  content: " ▲";
+}
+
+.tickets-table th[aria-sort="descending"] button::after {
+  content: " ▼";
+}
+
+.tickets-table td {
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.tickets-table tbody tr {
+  cursor: pointer;
+}
+
+.tickets-table td:not(:first-child, .tickets-pick + td) {
+  white-space: nowrap;
+}
+
+/* A row's tick for a bulk change (the heading's ticks the rows shown) */
+.tickets-pick {
+  width: 1%;
+}
+
+/* The bulk bar: at the bottom middle of the window while rows are ticked, navy with white words; the list keeps room
+   under its last row so the bar never covers it */
+.tickets-bulk {
+  position: fixed;
+  bottom: var(--space-lg);
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+  max-width: calc(100vw - 2 * var(--space-md));
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-xl);
+  background: var(--bulk-bar-bg);
+  color: var(--bulk-bar-ink);
+  box-shadow: var(--shadow-modal);
+  font-size: var(--text-body-sm);
+  transform: translateX(-50%);
+}
+
+.page:has(> .tickets-bulk:not([hidden])) {
+  padding-bottom: var(--bulk-bar-room);
+}
+
+.tickets-bulk strong {
+  white-space: nowrap;
+}
+
+.tickets-bulk button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--button-height-compact);
+  padding: 0 var(--space-sm);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tickets-bulk button:hover,
+.tickets-bulk button:focus-visible {
+  background: var(--bulk-bar-hover);
+}
+
+.tickets-bulk-icon {
+  flex: none;
+  width: var(--nav-icon);
+  height: var(--nav-icon);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tickets-bulk-line {
+  align-self: stretch;
+  width: 1px;
+  background: var(--bulk-bar-line);
+}
+
+/* What the last bulk change did, ticket by ticket */
+.tickets-result {
+  margin: 0;
+  color: var(--color-text-body);
+  font-size: var(--text-body-sm);
+}
+
+/* The bulk change's window: the field and its value one under the other */
+.tickets-fields {
+  display: grid;
+  gap: var(--space-md);
+}
+
+/* "Me" among the people to filter by: a small pill beside the initials */
+.board-people .tickets-me {
+  min-height: var(--avatar-size);
+  padding: 0 var(--space-sm);
+  background: var(--avatar-bg);
+  color: var(--color-cobalt);
+  font: inherit;
+  font-size: var(--text-label-sm);
+  font-weight: 700;
+}
+
+.board-people .tickets-me[aria-pressed="true"] {
+  background: var(--color-cobalt);
+  color: var(--color-on-primary);
+}
+
+/* A choice in the filter window */
+.tickets-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--color-text-body);
+  font-size: var(--text-body-sm);
+}
+
+/* The row's status colour, a strip on its left edge */
+.tickets-table tbody td:first-child {
+  box-shadow: inset 3px 0 0 var(--ticket-todo-dot);
+}
+
+.tickets-table tbody tr[data-category="InProgress"] td:first-child {
+  box-shadow: inset 3px 0 0 var(--ticket-progress);
+}
+
+.tickets-table tbody tr[data-category="Done"] td:first-child {
+  box-shadow: inset 3px 0 0 var(--ticket-done-dot);
+}
+
+.tickets-ticket {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* The Tickets list keeps a title readable and scrolls sideways instead; Home's My tickets and Search wrap it. */
+.tickets-table .tickets-ticket {
+  min-width: 20rem;
+}
+
+.tickets-title {
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tickets-title:hover {
+  color: var(--color-cobalt);
+}
+
+.tickets-table tr[data-category="Done"] .tickets-title {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.tickets-table button.ticket-status {
+  cursor: pointer;
+}
+
+.tickets-table button.ticket-status::after {
+  content: "▾";
+  font-size: var(--text-label-sm);
+}
+
+.tickets-person {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  white-space: nowrap;
+}
+
+.tickets-owner {
+  max-width: 13rem;
+  min-height: var(--pill-height);
+  padding: 0 var(--space-sm);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background: var(--color-tint);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tickets-owner:hover,
+.tickets-owner:focus {
+  border-color: var(--color-border-hover);
+  background: var(--color-surface);
+}
+
+#tickets-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xl) var(--space-md);
+  border: 1px dashed var(--color-border-hover);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+#tickets-empty p {
+  margin: 0;
+}
+
+/* ---- Project settings (Sally, 2026-10-30): one airy page, a card per part, each with its own Save and its own colour -
+   a 4 px band on top (Monday's tiles) from the organization's tones: General blue, Access indigo, Ticket types violet,
+   Workflow teal, Board green. General and Access side by side when there is room ---- */
+.settings {
+  display: grid;
+  /* One column that never grows past the page: without it a card's own grid (its fr columns) is measured by its longest
+     line and pushes the card wider than the screen (found on the Permissions card, 2026-11-07). */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+  max-width: 72rem;
+}
+
+.settings-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.settings-stack {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.settings-saving {
+  display: block;
+  min-height: 1.25em;
+}
+
+/* The cards an archived project's Settings lock (a disabled fieldset: every control in it is read only); its buttons
+   step aside */
+.settings-lock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.settings-lock:disabled .card-actions button {
+  display: none;
+}
+
+/* Features: a tile to tick per feature, in its tone, with what it gives; the line under them says how it works */
+.feature-toggles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-sm);
+}
+
+.feature-toggle {
+  --feature: var(--color-cobalt);
+  --feature-bg: var(--color-cobalt-soft);
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-left: var(--space-xs) solid var(--feature);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--text-body-sm);
+  cursor: pointer;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.feature-toggle:has(input:checked) {
+  border-color: var(--feature);
+  background: var(--feature-bg);
+}
+
+.feature-toggle:has(input:disabled) {
+  cursor: default;
+}
+
+.feature-toggle input {
+  accent-color: var(--feature);
+}
+
+.feature-toggle > span {
+  display: grid;
+  gap: 2px;
+}
+
+.feature-toggle strong {
+  color: var(--feature);
+  font-family: var(--font-heading);
+}
+
+.feature-mode {
+  margin: 0;
+  color: var(--project-kanban);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+}
+
+.feature-mode[data-method="scrum"] {
+  color: var(--project-scrum);
+}
+
+.settings-card {
+  --tone: var(--org-tone-1);
+  --tone-bg: var(--org-tone-1-bg);
+  position: relative;
+  overflow: hidden;
+}
+
+/* A tone by its name (ProjectTones: the organization's tones 1-8): a card's colour (the settings cards, the ticket
+   page's sections: a band on top and a dot before its title), a project's code badge, a colour swatch */
+:is(.settings-card, .ticket-section, .project-code, .tone-swatch)[data-tone="blue"]   { --tone: var(--org-tone-1); --tone-bg: var(--org-tone-1-bg); }
+:is(.settings-card, .ticket-section, .project-code, .tone-swatch)[data-tone="amber"]  { --tone: var(--org-tone-2); --tone-bg: var(--org-tone-2-bg); }
+:is(.settings-card, .ticket-section, .project-code, .tone-swatch)[data-tone="violet"] { --tone: var(--org-tone-3); --tone-bg: var(--org-tone-3-bg); }
+:is(.settings-card, .ticket-section, .project-code, .tone-swatch)[data-tone="green"]  { --tone: var(--org-tone-4); --tone-bg: var(--org-tone-4-bg); }
+:is(.settings-card, .ticket-section, .project-code, .tone-swatch)[data-tone="magenta"] { --tone: var(--org-tone-5); --tone-bg: var(--org-tone-5-bg); }
+:is(.settings-card, .ticket-section, .project-code, .tone-swatch)[data-tone="teal"]   { --tone: var(--org-tone-6); --tone-bg: var(--org-tone-6-bg); }
+:is(.settings-card, .ticket-section, .project-code, .tone-swatch)[data-tone="indigo"] { --tone: var(--org-tone-7); --tone-bg: var(--org-tone-7-bg); }
+:is(.settings-card, .ticket-section, .project-code, .tone-swatch)[data-tone="sky"]    { --tone: var(--org-tone-8); --tone-bg: var(--org-tone-8-bg); }
+
+.settings-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--space-xs);
+  background: var(--tone);
+}
+
+.settings-card > header {
+  padding-top: var(--space-lg);
+}
+
+.settings-card > header h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0;
+}
+
+/* The card's colour, as a dot before its title */
+.settings-card > header h2::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--tone);
+}
+
+.settings-card > header p {
+  margin: var(--space-xs) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+}
+
+.settings-body {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+}
+
+.settings-body h3 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-body-sm);
+}
+
+.settings-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-md);
+}
+
+.settings-wide {
+  grid-column: 1 / -1;
+}
+
+.settings-code {
+  max-width: 9rem;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+
+.card-actions .btn-link:first-child {
+  margin-right: auto;
+}
+
+/* A small rounded label: "Default", "This project's", "2 tickets" */
+.settings-chip {
+  padding: 1px var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--color-tint);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.settings-chip.is-own {
+  background: var(--tone-bg);
+  color: var(--tone);
+}
+
+/* Access: three tiles, each in its own tone (see, work, administer) */
+.settings-access {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.settings-access-tile {
+  --tone: var(--org-tone-1);
+  --tone-bg: var(--org-tone-1-bg);
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  border-left: 4px solid var(--tone);
+  border-radius: var(--radius-md);
+  background: var(--tone-bg);
+  color: var(--color-text-body);
+  font-size: var(--text-body-sm);
+}
+
+.settings-access-tile[data-code="project.work"]  { --tone: var(--org-tone-6); --tone-bg: var(--org-tone-6-bg); }
+.settings-access-tile[data-code="project.admin"] { --tone: var(--org-tone-7); --tone-bg: var(--org-tone-7-bg); }
+
+.settings-access-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.settings-access-head strong {
+  color: var(--tone);
+}
+
+.settings-access-tile .settings-chip.is-own {
+  background: var(--color-surface);
+}
+
+/* Ticket types: small cards to tick; a chosen one takes the card's tint */
+.settings-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.settings-type {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.settings-type:hover {
+  border-color: var(--tone);
+}
+
+.settings-type:has(input:checked) {
+  border-color: var(--tone);
+  background: var(--tone-bg);
+}
+
+.settings-type input {
+  accent-color: var(--tone);
+}
+
+/* The board: lanes left to right (the hidden statuses first), each with the statuses it shows */
+.settings-lanes {
+  display: flex;
+  gap: var(--space-md);
+  overflow-x: auto;
+  padding-bottom: var(--space-xs);
+}
+
+.settings-lane {
+  display: flex;
+  flex: 0 0 13rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-top: 3px solid var(--tone);
+  border-radius: var(--radius-lg);
+  background: var(--color-tint);
+}
+
+.settings-lane.is-hidden {
+  border-top: 3px dashed var(--color-border-hover);
+  background: var(--color-surface);
+  outline: 1px dashed var(--color-border-hover);
+  outline-offset: -1px;
+}
+
+.settings-lane-name {
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+}
+
+.settings-lane-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+}
+
+.settings-lane-head input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+
+/* A column's card limit (empty: none) */
+.settings-limit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+}
+
+.settings-limit input {
+  width: 6rem;
+}
+
+.settings-placing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.settings-place {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm) var(--space-xs) var(--space-xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+}
+
+.settings-place select {
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-body-sm);
+  cursor: pointer;
+}
+
+/* ---- The workflow editor (a project's own copy, or a template; Sally 2026-10-30): the start status and the name on
+   top, then the statuses as coloured pills and the moves read "From → To", each part in a soft box ---- */
+bpm-workflow-editor {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.workflow-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.workflow-name {
+  min-width: 16rem;
+}
+
+.workflow-box {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--color-tint);
+}
+
+.workflow-box h3 {
+  margin: 0;
+  font-size: var(--text-body-sm);
+}
+
+.workflow-box .form-text {
+  margin: 0;
+}
+
+.workflow-statuses {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.workflow-statuses select {
+  min-height: var(--pill-height);
+  padding: 0 var(--space-sm);
+  border: 1px dashed var(--color-border-hover);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-cobalt);
+  font: inherit;
+  font-size: var(--text-body-sm);
+  cursor: pointer;
+}
+
+.workflow-count {
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-weight: 700;
+}
+
+.workflow-remove {
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.workflow-moves {
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.workflow-moves td {
+  padding-top: var(--space-sm);
+  padding-bottom: var(--space-sm);
+}
+
+/* The small controls of a row (a move, a column's name): the fields' line and corners, one size down */
+.workflow-moves input,
+.workflow-moves select {
+  width: 100%;
+}
+
+.workflow-moves input,
+.workflow-moves select,
+.settings-lane-head input,
+.settings-limit input {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-body);
+  font: inherit;
+  font-size: var(--text-body-sm);
+}
+
+.workflow-moves input:focus-visible,
+.workflow-moves select:focus-visible,
+.settings-lane-head input:focus-visible,
+.settings-limit input:focus-visible {
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+
+/* "Both ways": a plain box, not a field */
+.workflow-moves input[type="checkbox"] {
+  width: auto;
+  min-height: 0;
+  padding: 0;
+}
+
+/* The workflow drawn as in Jira (<bpm-status-flow>, the owner's picture, 2026-12-10), above its lists: as big as it is,
+   scrolling in its box. A status is a small rounded box in its category's colour (the board's), the start one ringed; a move
+   an arrow with its words on a light ground; the start circle, the ALL tag of a move from any status; handles to drag. */
+.workflow-drawing {
+  overflow: auto;
+  max-height: var(--flow-view-max-height);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+bpm-status-flow {
+  display: block;
+  width: max-content;
+}
+
+bpm-status-flow svg {
+  display: block;
+  font-family: var(--font-heading);
+}
+
+bpm-status-flow .status-box {
+  --box: var(--ticket-todo);
+  --box-bg: var(--ticket-todo-bg);
+  cursor: grab;
+  outline: none;
+}
+
+bpm-status-flow .status-box[data-category="InProgress"] {
+  --box: var(--ticket-progress);
+  --box-bg: var(--ticket-progress-bg);
+}
+
+bpm-status-flow .status-box[data-category="Done"] {
+  --box: var(--ticket-done);
+  --box-bg: var(--ticket-done-bg);
+}
+
+bpm-status-flow .status-box rect {
+  fill: var(--box-bg);
+  stroke: var(--box);
+  stroke-width: 1.5;
+}
+
+bpm-status-flow .status-box.is-start rect {
+  stroke-width: 3;
+}
+
+bpm-status-flow .status-box:focus-visible rect,
+bpm-status-flow .status-box.is-drop-target rect {
+  stroke: var(--color-accent);
+  stroke-width: 3;
+}
+
+bpm-status-flow .status-box text {
+  fill: var(--box);
+  font-size: var(--text-body-sm);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+bpm-status-flow .status-connect {
+  fill: var(--color-surface);
+  stroke: var(--box);
+  stroke-width: 2;
+  cursor: crosshair;
+}
+
+bpm-status-flow .status-edge {
+  fill: none;
+  stroke: var(--color-cobalt);
+  stroke-width: 1.75;
+}
+
+bpm-status-flow .status-edge-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  cursor: pointer;
+}
+
+bpm-status-flow marker path {
+  fill: var(--color-cobalt);
+}
+
+bpm-status-flow .status-label {
+  cursor: pointer;
+}
+
+bpm-status-flow .status-label rect {
+  fill: var(--color-surface);
+  fill-opacity: 0.92;
+}
+
+bpm-status-flow .status-label text {
+  fill: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-label-md);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+bpm-status-flow .status-label text.is-left {
+  text-anchor: start;
+}
+
+bpm-status-flow .status-start {
+  fill: var(--color-text-muted);
+}
+
+bpm-status-flow .status-all rect {
+  fill: var(--color-text-muted);
+}
+
+bpm-status-flow .status-all text {
+  fill: var(--color-surface);
+  font-size: var(--text-label-sm);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+bpm-status-flow .status-all {
+  cursor: pointer;
+}
+
+bpm-status-flow .status-end {
+  fill: var(--color-surface);
+  stroke: var(--color-cobalt);
+  stroke-width: 2;
+  cursor: grab;
+}
+
+bpm-status-flow .status-drag {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  pointer-events: none;
+}
+
+/* Who may take a move: its chips, or that everyone may, and "Change"; the picker opens in a row under it */
+.workflow-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.workflow-who-all {
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+}
+
+.workflow-who-edit {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.workflow-who-edit .form-text {
+  margin: 0;
+}
+
+/* "Any status": the from-everywhere moves read lighter */
+.workflow-moves tr[data-any="true"] td:first-child select {
+  border-style: dashed;
+  color: var(--color-text-muted);
+}
+
+.workflow-arrow {
+  color: var(--org-tone-6);
+  font-size: var(--text-heading-sm);
+  font-weight: 700;
+}
+
+/* ---- Administration → Work tracking (Sally, 2026-10-30): each list a card in its tone, its rows soft tiles with the
+   name, the detail, what uses it and the order buttons; a status row carries its category's colour on its left ---- */
+.definition-list {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.definition-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-left: 3px solid var(--tone);
+  border-radius: var(--radius-md);
+  background: var(--color-tint);
+}
+
+.definition-row[data-category="ToDo"]       { border-left-color: var(--ticket-todo-dot); }
+.definition-row[data-category="InProgress"] { border-left-color: var(--ticket-progress); }
+.definition-row[data-category="Done"]       { border-left-color: var(--ticket-done-dot); }
+
+.definition-row input,
+.definition-row select,
+.template-new input {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-body);
+  font: inherit;
+  font-size: var(--text-body-sm);
+}
+
+.definition-row > input:first-child {
+  flex: 1 1 10rem;
+  font-weight: 600;
+}
+
+.definition-row input:focus-visible,
+.definition-row select:focus-visible,
+.template-new input:focus-visible {
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+
+.definition-choices {
+  flex: 1 0 100%;
+}
+
+.definition-row > .definition-wide {
+  flex: 2 1 16rem;
+}
+
+/* A labelled line of chips in a row (a project template's types and features) */
+.definition-line {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+}
+
+.definition-label {
+  min-width: 5rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+}
+
+/* A chip with a tick box: ticked, it takes its tile's tint (a feature: the feature's) */
+.check-chip {
+  --feature: var(--tone);
+  --feature-bg: var(--tone-bg);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 2px var(--space-sm) 2px 6px;
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-body);
+  font-size: var(--text-body-sm);
+  cursor: pointer;
+}
+
+.check-chip:has(input:checked) {
+  border-color: var(--feature);
+  background: var(--feature-bg);
+}
+
+.definition-row .check-chip input {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--feature);
+}
+
+/* The Setups card takes the shared setup's tone (its chip and strip on the project pages) */
+.settings-card[data-tone="shared"] {
+  --tone: var(--project-shared);
+  --tone-bg: var(--project-shared-bg);
+}
+
+/* A company setup: a tile whose types sit in a small white table - the type's square and choice, its workflow, its
+   custom fields one under another (Required, order, ×) */
+.setup-types-box {
+  flex: 1 0 100%;
+  display: grid;
+  justify-items: start;
+  gap: var(--space-xs);
+}
+
+.setup-types-box > .table-scroll {
+  justify-self: stretch;
+}
+
+.setup-types {
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.setup-types th,
+.setup-types td {
+  padding: var(--space-sm) var(--space-md);
+  vertical-align: top;
+}
+
+.setup-types th {
+  background: none;
+}
+
+.setup-types select {
+  max-width: 100%;
+}
+
+.setup-type {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.setup-fields {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-xs);
+}
+
+.setup-field-list {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.setup-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+}
+
+/* A project template: its family's colour on its edge (Software blue, Business green) */
+.project-template-row {
+  --tone: var(--family-software);
+  --tone-bg: var(--family-software-bg);
+}
+
+.project-template-row[data-family="Business"] {
+  --tone: var(--family-business);
+  --tone-bg: var(--family-business-bg);
+}
+
+.template {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-top: 3px solid var(--tone);
+  border-radius: var(--radius-lg);
+}
+
+.template-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.template-head strong {
+  color: var(--tone);
+  font-family: var(--font-heading);
+}
+
+.template-new {
+  justify-content: flex-start;
+}
+
+.template-new input {
+  min-width: 16rem;
+}
+
+/* ---- The ticket page: links, processes, labels, watchers, time (Sally, 2026-10-30) ---------------------------- */
+
+.ticket-section[data-tone] {
+  position: relative;
+  overflow: hidden;
+  padding-top: calc(var(--space-md) + var(--space-xs));
+}
+
+.ticket-section[data-tone]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--space-xs);
+  background: var(--tone);
+}
+
+.ticket-section[data-tone] > h2::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--tone);
+}
+
+/* A short form on one line under a section's list: link a ticket, start a process */
+.ticket-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border-radius: var(--radius);
+  background: var(--tone-bg, var(--color-tint));
+}
+
+.ticket-inline-form select,
+.ticket-inline-form input {
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.ticket-inline-form input {
+  flex: 1 1 12rem;
+}
+
+.ticket-link,
+.ticket-process {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.ticket-link a,
+.ticket-process-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ticket-link-phrase {
+  flex: none;
+  min-width: 7rem;
+  color: var(--tone, var(--color-text-muted));
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+}
+
+.ticket-remove {
+  flex: none;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-muted);
+  padding: 0 var(--space-xs);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ticket-remove:hover {
+  background: var(--color-tint-hover);
+  color: var(--color-text);
+}
+
+/* Chips in Details: labels and watchers, then the box that adds one */
+.ticket-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.ticket-details .ticket-chips input,
+.ticket-details .ticket-chips select {
+  width: auto;
+  flex: 1 1 8rem;
+}
+
+.ticket-details input[type="checkbox"] {
+  width: auto;
+}
+
+.ticket-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 1px var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--ticket-label-bg);
+  color: var(--ticket-label);
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+  line-height: var(--leading-label-sm);
+  white-space: nowrap;
+}
+
+.tickets-ticket .ticket-label {
+  flex: none;
+}
+
+/* A version or a component on a ticket: a quiet chip beside the violet labels */
+.ticket-label.is-part {
+  background: var(--color-tint);
+  color: var(--color-text-body);
+}
+
+/* A flagged ticket's mark in its head; a late version's chip on the Releases page */
+.ticket-flag,
+.ticket-status.is-late {
+  background: var(--ticket-alert-bg);
+  color: var(--ticket-alert);
+  --ticket-dot: var(--ticket-alert);
+}
+
+.ticket-flag {
+  padding: 1px var(--space-sm);
+  border-radius: var(--radius-full);
+  font-size: var(--text-label-sm);
+  font-weight: 700;
+}
+
+/* A comment's reactions: a chip per emoji (the reader's own outlined, as in chat), then "+ React" */
+.ticket-reactions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-top: var(--space-xs);
+}
+
+.ticket-reaction {
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--chat-reaction-bg);
+  color: var(--color-text-body);
+  font: inherit;
+  font-size: var(--text-label-sm);
+  line-height: 1.8;
+  cursor: pointer;
+}
+
+.ticket-reaction.is-mine {
+  border-color: var(--chat-reaction-mine-edge);
+  background: var(--chat-reaction-mine-bg);
+  color: var(--color-text);
+}
+
+.ticket-reaction:disabled {
+  cursor: default;
+}
+
+/* Releases: a version's bar of tickets done, on its own line in the tile */
+.release-progress {
+  flex: 1 0 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.definition-row p {
+  margin: 0;
+}
+
+.ticket-label button,
+.ticket-person button,
+.settings-field-chip button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0 2px;
+  font: inherit;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.ticket-label button:hover,
+.ticket-person button:hover,
+.settings-field-chip button:hover {
+  opacity: 1;
+}
+
+.ticket-person {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 1px var(--space-xs) 1px 1px;
+  border-radius: var(--radius-full);
+  background: var(--color-tint);
+  font-size: var(--text-label-sm);
+}
+
+/* Watch and Vote: lit while the person watches / has voted */
+.ticket-watch[aria-pressed="true"],
+.ticket-vote[aria-pressed="true"] {
+  border-color: var(--org-tone-8);
+  background: var(--org-tone-8-bg);
+  color: var(--org-tone-8);
+}
+
+.ticket-time {
+  border-top: var(--space-xs) solid var(--ticket-time-done);
+}
+
+.ticket-time-body {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+}
+
+.ticket-time-body .ticket-details {
+  padding: 0;
+}
+
+.ticket-time-bar {
+  height: var(--ticket-time-bar);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--ticket-time-track);
+}
+
+.ticket-time-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ticket-time-done);
+}
+
+.ticket-time-bar > span.is-over {
+  background: var(--ticket-time-over);
+}
+
+/* Settings: a type's custom fields */
+.settings-type-fields {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.settings-type-row {
+  display: grid;
+  grid-template-columns: minmax(8rem, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius);
+  background: var(--tone-bg);
+}
+
+.settings-field-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 2px var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-size: var(--text-body-sm);
+}
+
+.settings-field-chip label {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+}
+
+.settings-type-row select {
+  padding: 4px 8px;
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-body-sm);
+}
+
+/* ---- Sprint reports (reports.html): burndown and velocity as our own SVG, side by side where they fit, each with its
+   numbers in a table under it ---- */
+.reports {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--chart-card-min)), 1fr));
+  align-items: start;
+  gap: var(--space-lg);
+}
+
+.reports-body,
+.reports-shown {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.reports-body {
+  padding: var(--space-md) var(--space-lg) var(--space-lg);
+}
+
+.reports-shown > p {
+  margin: 0;
+}
+
+.reports-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-body);
+  font-size: var(--text-body-sm);
+  list-style: none;
+}
+
+.reports-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.reports-key {
+  width: var(--chart-key);
+  height: var(--chart-key);
+  border-radius: var(--radius-sm);
+}
+
+.reports-key.is-remaining { background: var(--chart-remaining); height: 2px; }
+.reports-key.is-guide { background: var(--chart-guide); height: 2px; }
+.reports-key.is-committed { background: var(--chart-committed); }
+.reports-key.is-completed { background: var(--chart-completed); }
+
+.reports-chart {
+  display: block;
+  width: 100%;
+  max-width: var(--chart-max-width);
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.chart-grid {
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart-guide {
+  stroke: var(--chart-guide);
+  stroke-width: 2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart-remaining {
+  fill: none;
+  stroke: var(--chart-remaining);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* A day's point: the line's colour with a ring of the card around it */
+.chart-dot {
+  fill: var(--chart-remaining);
+  stroke: var(--color-surface);
+  stroke-width: 2;
+}
+
+.chart-committed { fill: var(--chart-committed); }
+.chart-completed { fill: var(--chart-completed); }
+
+.chart-label {
+  fill: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-label-sm);
+}
+
+.reports-numbers > summary {
+  color: var(--color-cobalt);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reports-numbers > .table {
+  margin-top: var(--space-sm);
+}
+
+/* The work reports (2026-12-10): the chooser's date fields as its selects, the downloads at the end of the row */
+.reports-tools input[type="date"] {
+  min-height: var(--button-height);
+  padding: 6px 12px;
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.reports-tools #reports-downloads {
+  display: inline-flex;
+  gap: var(--space-xs);
+  margin-left: auto;
+}
+
+.reports-tools #reports-downloads[hidden] {
+  display: none;
+}
+
+/* A table wider than its card scrolls in it, not the page */
+.reports-table {
+  overflow-x: auto;
+}
+
+.reports-numbers > .reports-table {
+  margin-top: var(--space-sm);
+}
+
+.reports-subhead {
+  margin: 0;
+  font-size: var(--text-body-md);
+}
+
+/* A version's shipped tickets under their type */
+.reports-shipped {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding-left: var(--space-lg);
+}
+
+/* Created against resolved: a line each, its days' points on it */
+.chart-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart-line.chart-created { stroke: var(--chart-created); }
+.chart-line.chart-resolved { stroke: var(--chart-resolved); }
+
+.chart-point {
+  stroke: var(--color-surface);
+  stroke-width: 2;
+}
+
+.chart-point.chart-created { fill: var(--chart-created); }
+.chart-point.chart-resolved { fill: var(--chart-resolved); }
+.reports-key.is-created { background: var(--chart-created); height: 2px; }
+.reports-key.is-resolved { background: var(--chart-resolved); height: 2px; }
+
+/* The cumulative flow: a band per status in its category's colour, the statuses of one category told apart by shade */
+.chart-band {
+  stroke: var(--color-surface);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart-band.is-todo { fill: var(--ticket-todo-dot); }
+.chart-band.is-inprogress { fill: var(--ticket-progress); }
+.chart-band.is-done { fill: var(--ticket-done-dot); }
+.chart-band.is-shade-1 { fill-opacity: 0.7; }
+.chart-band.is-shade-2 { fill-opacity: 0.45; }
+
+.reports-key-band {
+  flex: none;
+  width: var(--chart-key);
+  height: var(--chart-key);
+}
+
+/* The Tickets list's field filters in one panel under its button (the summary counts the ones in use). */
+.tickets-filter-panel {
+  position: relative;
+}
+
+.tickets-filter-panel > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.tickets-filter-panel > summary::-webkit-details-marker {
+  display: none;
+}
+
+.tickets-filter-panel > summary::after {
+  content: " ▾";
+}
+
+.tickets-filter-body {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + var(--space-xs));
+  left: 0;
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 260px;
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
+}
+
+.tickets-filter-body label {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.tickets-filter-body .tickets-check {
+  display: flex;
+}
+
+/* The ticket's "+ Add" and "⋯" menus: a small list under the button. */
+.ticket-menu-group {
+  position: relative;
+}
+
+.ticket-menu-group > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.ticket-menu-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ticket-menu-body {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + var(--space-xs));
+  left: 0;
+  display: grid;
+  min-width: 220px;
+  padding: var(--space-xs);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
+}
+
+.ticket-menu-body button {
+  padding: var(--space-xs) var(--space-sm);
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--color-text-body);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ticket-menu-body button:hover,
+.ticket-menu-body button:focus-visible {
+  background: var(--color-tint);
+}
+
+.ticket-menu-body button.is-danger {
+  color: var(--color-error);
+}

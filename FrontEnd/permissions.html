@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.permissions">BPM · Administration · Permissions</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<!-- Who may do what with a process (Sally, 2026-10-05): one card per process answering two questions, no tabs -
+     who can start it (its start step's list, changed there) and, smaller, its design access (who can change it
+     in the designer: its own list or the default one). "Check a person" answers both for someone. A project
+     (user decision 2026-10-30) answers three: who sees it, works in it, administers it. -->
+
+<body class="shell" data-screen="permissions">
+  <bpm-sidebar class="sidebar" active="permissions"></bpm-sidebar>
+
+  <div class="content">
+    <main id="app" class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow" data-i18n="menu.administration">Administration</span>
+          <h1 data-i18n="menu.permissions">Permissions</h1>
+        </div>
+      </div>
+
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <div class="perm-layout">
+        <section class="card perm-list" aria-label="Processes and projects" data-i18n-attr="aria-label:permissionsPage.listLabel">
+          <div id="rules"></div>
+        </section>
+
+        <section class="card perm-rule" aria-live="polite">
+          <p class="empty" id="rule-empty" data-i18n="permissionsPage.choose">Choose a process or a project on the left.</p>
+          <div id="rule-body" hidden>
+            <header class="perm-rule-head">
+              <div>
+                <span class="eyebrow" id="rule-scope"></span>
+                <h2 id="rule-title"></h2>
+              </div>
+              <label class="perm-check"><span data-i18n="permissionsPage.checkPerson">Check a person</span>
+                <select id="check-person"></select>
+              </label>
+            </header>
+            <p class="perm-verdicts" id="check-result" role="status" hidden></p>
+
+            <!-- Who can start it: the start step's list, read here, changed in the start step -->
+            <section class="perm-section" id="start-panel" aria-labelledby="start-title">
+              <h3 id="start-title" data-i18n="permissionsPage.whoStarts">Who can start it</h3>
+              <ul id="start-targets" class="perm-exceptions perm-box"></ul>
+              <p class="empty perm-none" id="start-none" data-i18n="permissionsPage.nobodyStarts" hidden>Nobody can start it: choose who can in its start step.</p>
+              <a class="btn-secondary perm-start-edit" id="start-edit" data-i18n="permissionsPage.changeInStart">Change in the start step →</a>
+            </section>
+
+            <!-- The rules of the chosen item, one folded section each: a process's design access (workflow.design, given
+                 rarely), a project's Browse / Work / Administer. Drawn by permissions.ts (ruleSection). -->
+            <div id="rule-sections"></div>
+            <p class="form-text" id="rule-lead" hidden></p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

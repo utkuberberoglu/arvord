@@ -1,0 +1,707 @@
+/* A meeting (meeting.html): the page is as tall as the screen; the stage takes what is left under the heading. */
+body[data-screen="meeting"] .content {
+  height: 100vh;
+}
+
+body[data-screen="meeting"] .page {
+  flex: 1;
+  min-height: 0;
+  max-width: none;
+  padding-top: calc(var(--user-menu-size) + 2 * var(--space-xs)); /* under the user menu, top right */
+  padding-bottom: var(--space-md);
+  gap: var(--space-md);
+}
+
+.meeting-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-lg);
+}
+
+.meeting-head-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-md);
+  min-width: 0;
+}
+
+.meeting-head h1 {
+  margin: 0;
+  font-size: var(--text-heading-sm);
+}
+
+.meeting-meta {
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+}
+
+.meeting-problem {
+  margin: 0;
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-md);
+  background: var(--meeting-card-bg);
+  color: var(--color-text-body);
+}
+
+.meeting-problem[hidden] {
+  display: none;
+}
+
+.meeting-room {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-height: 0;
+}
+
+.meeting-room[hidden] {
+  display: none;
+}
+
+/* ---- Before going in ---- */
+.meeting-prejoin {
+  display: grid;
+  grid-template-columns: minmax(0, var(--meeting-preview-width)) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-lg);
+}
+
+.meeting-prejoin[hidden] {
+  display: none;
+}
+
+.meeting-preview-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  background: var(--meeting-tile-bg);
+  overflow: hidden;
+}
+
+.meeting-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.meeting-preview[hidden],
+.meeting-preview-off[hidden] {
+  display: none;
+}
+
+.meeting-preview-off {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.meeting-prejoin-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+
+.meeting-devices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  width: 100%;
+}
+
+.meeting-devices label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+}
+
+.meeting-devices select {
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-body-sm);
+}
+
+.meeting-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.meeting-note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+}
+
+.meeting-note[hidden] {
+  display: none;
+}
+
+/* ---- Inside ---- */
+.meeting-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-height: 0;
+}
+
+.meeting-stage[hidden] {
+  display: none;
+}
+
+.meeting-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--meeting-main-min-height);
+  container-type: size; /* its tile is sized from it */
+}
+
+/* The large one: the biggest 16:9 box the area holds, centred - never a thin strip. A shared screen fills the area and is
+   shown whole (contain), whatever its shape. */
+.meeting-main .meeting-tile {
+  flex: none;
+  width: min(100cqw, calc(100cqh * 16 / 9));
+  aspect-ratio: 16 / 9;
+}
+
+.meeting-main .meeting-tile.is-screen {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.meeting-strip {
+  flex: none;
+  display: flex;
+  align-items: flex-start; /* each keeps its own 16:9 height, none is stretched */
+  justify-content: center;
+  gap: var(--space-sm);
+}
+
+/* The small ones: always 16:9, never narrower than their least width (as many go on a page as fit - meeting-room.ts). */
+.meeting-strip .meeting-tile {
+  flex: 0 1 var(--meeting-small-width);
+  min-width: var(--meeting-small-min-width);
+  aspect-ratio: 16 / 9;
+}
+
+.meeting-strip .meeting-face {
+  width: var(--meeting-face-size-small);
+  height: var(--meeting-face-size-small);
+  font-size: var(--text-label-md);
+}
+
+.meeting-strip:empty {
+  display: none;
+}
+
+.meeting-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  margin: 0;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--meeting-tile-bg);
+  overflow: hidden;
+}
+
+.meeting-tile.is-speaking {
+  border-color: var(--meeting-speaking);
+}
+
+.meeting-tile video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.meeting-tile.is-screen video {
+  object-fit: contain;
+}
+
+.meeting-tile.is-me video {
+  transform: scaleX(-1);
+}
+
+.meeting-tile video[hidden],
+.meeting-face[hidden] {
+  display: none;
+}
+
+.meeting-face {
+  width: var(--meeting-face-size);
+  height: var(--meeting-face-size);
+  font-size: var(--text-heading-sm);
+}
+
+.meeting-tile figcaption {
+  position: absolute;
+  bottom: var(--space-xs);
+  left: var(--space-xs);
+  max-width: calc(100% - 2 * var(--space-xs));
+  padding: 0 var(--space-sm);
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-label-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meeting-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+}
+
+.meeting-pages[hidden] {
+  display: none;
+}
+
+.meeting-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.meeting-controls[hidden] {
+  display: none;
+}
+
+.meeting-controls .is-off,
+.meeting-toggles .is-off {
+  border-color: var(--color-error);
+  background: var(--color-error-bg);
+  color: var(--color-on-error-bg);
+}
+
+.meeting-count,
+.meeting-status {
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+}
+
+.meeting-leave {
+  margin-left: auto;
+}
+
+.meeting-audio {
+  display: none;
+}
+
+/* A narrow screen: the picture over the choices; four small ones in a row. */
+@media (max-width: 768px) {
+  .meeting-prejoin {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- The stage and the panel beside it: its people, its chat (Sally, 2026-10-27) ---- */
+.meeting-body {
+  position: relative;
+  flex: 1;
+  display: flex;
+  gap: var(--space-md);
+  min-height: 0;
+  container: meeting-body / inline-size;
+}
+
+.meeting-body[hidden] {
+  display: none;
+}
+
+.meeting-side {
+  display: flex;
+  flex-direction: column;
+  width: var(--meeting-side-width);
+  min-height: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.meeting-side[hidden] {
+  display: none;
+}
+
+.meeting-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* The panel's two tabs (Sally, 2026-10-27): the chosen one underlined. */
+.meeting-side-tabs {
+  display: flex;
+  gap: var(--space-lg);
+}
+
+.meeting-side-tab {
+  margin-bottom: -1px;
+  padding: var(--space-sm) 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-label-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.meeting-side-tab:hover {
+  color: var(--color-text);
+}
+
+.meeting-side-tab.is-active {
+  border-bottom-color: var(--color-cobalt);
+  color: var(--color-text);
+}
+
+.meeting-side-close {
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-heading-sm);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.meeting-people,
+.meeting-chat {
+  flex: 1;
+  min-height: 0;
+}
+
+.meeting-people {
+  overflow-y: auto;
+  padding: var(--space-sm) 0;
+}
+
+.meeting-people[hidden],
+.meeting-chat[hidden] {
+  display: none;
+}
+
+.meeting-chat {
+  display: flex;
+  flex-direction: column;
+}
+
+.meeting-chat .message-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* The chat (Sally, 2026-10-27): only the messages, a little tighter for the panel, and the box under them. One meeting is
+   one day: no day lines. */
+.meeting-chat .message-list {
+  padding: var(--space-sm) 0;
+}
+
+.meeting-chat .message {
+  padding-right: var(--space-md);
+  padding-left: var(--space-sm);
+}
+
+.meeting-chat .message-start {
+  padding: 0 var(--space-md);
+  font-size: var(--text-label-sm);
+}
+
+.meeting-chat .message-day {
+  display: none;
+}
+
+.meeting-chat .message-actions {
+  right: var(--space-md);
+}
+
+.meeting-chat .composer {
+  padding: var(--space-sm) var(--space-md) var(--space-md);
+  background: var(--color-surface);
+}
+
+.meeting-chat-note {
+  margin: 0;
+  padding: var(--space-md);
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+}
+
+.meeting-door {
+  margin: 0 var(--space-sm) var(--space-sm);
+  padding: var(--space-sm);
+  border-radius: var(--radius-md);
+  background: var(--meeting-knock-bg);
+}
+
+.meeting-door h3 {
+  margin: 0 0 var(--space-xs);
+  font-size: var(--text-label-sm);
+}
+
+.meeting-host-actions {
+  display: flex;
+  gap: var(--space-sm);
+  padding: 0 var(--space-md) var(--space-sm);
+}
+
+.meeting-people-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meeting-person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-md);
+  font-size: var(--text-body-sm);
+}
+
+.meeting-door .meeting-person {
+  padding: var(--space-xs) 0;
+}
+
+.meeting-person-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meeting-host-badge {
+  color: var(--meeting-host);
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+}
+
+.meeting-hand {
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius);
+  background: var(--meeting-hand-bg);
+  color: var(--meeting-hand);
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+}
+
+.meeting-mic {
+  font-size: var(--text-label-sm);
+}
+
+.meeting-person-more {
+  padding: 0 var(--space-xs);
+}
+
+/* A person's connection: three bars, lit by how good it is. */
+.meeting-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: var(--meeting-bars-height);
+}
+
+.meeting-bars i {
+  display: block;
+  width: var(--meeting-bar-width);
+  border-radius: 1px;
+  background: var(--meeting-quality-off);
+}
+
+.meeting-bars i:nth-child(1) { height: calc(var(--meeting-bars-height) / 3); }
+.meeting-bars i:nth-child(2) { height: calc(var(--meeting-bars-height) * 2 / 3); }
+.meeting-bars i:nth-child(3) { height: var(--meeting-bars-height); }
+
+.meeting-bars[data-quality="excellent"] i,
+.meeting-bars[data-quality="good"] i:nth-child(-n+2) {
+  background: var(--meeting-quality-good);
+}
+
+.meeting-bars[data-quality="poor"] i:nth-child(1) {
+  background: var(--meeting-quality-poor);
+}
+
+.meeting-bars[data-quality="lost"] i:nth-child(1) {
+  background: var(--meeting-quality-lost);
+}
+
+/* On a person's place: a raised hand and the connection, in its corner; a reaction floats up over it. */
+.meeting-signs {
+  position: absolute;
+  top: var(--space-xs);
+  right: var(--space-xs);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.meeting-signs:empty {
+  display: none;
+}
+
+.meeting-reaction {
+  position: absolute;
+  bottom: var(--space-lg);
+  left: 50%;
+  font-size: var(--meeting-reaction-size);
+  line-height: 1;
+  pointer-events: none;
+  animation: meeting-float 3s ease-out forwards;
+}
+
+.meeting-reaction.is-away {
+  left: auto;
+  right: var(--space-md);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-1);
+  font-size: var(--text-body-md);
+}
+
+@keyframes meeting-float {
+  from { opacity: 1; transform: translate(-50%, 0); }
+  to { opacity: 0; transform: translate(-50%, calc(-1 * var(--meeting-reaction-rise))); }
+}
+
+.meeting-stage {
+  position: relative;
+}
+
+/* ---- The controls' pop-ups: the reactions, the devices ---- */
+.meeting-pop {
+  position: relative;
+}
+
+.meeting-popover {
+  position: absolute;
+  bottom: calc(100% + var(--space-xs));
+  left: 0;
+  z-index: 20;
+  padding: var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-2);
+}
+
+.meeting-popover[hidden],
+.meeting-popover label[hidden] {
+  display: none;
+}
+
+.meeting-reactions {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.meeting-emoji {
+  padding: var(--space-xs);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  font-size: var(--text-heading-sm);
+  cursor: pointer;
+}
+
+.meeting-emoji:hover {
+  background: var(--color-tint);
+}
+
+.meeting-popover.meeting-devices {
+  width: var(--meeting-popover-width);
+}
+
+.meeting-controls .is-on {
+  border-color: var(--color-cobalt);
+  background: var(--color-tint);
+}
+
+.meeting-unread {
+  margin-left: var(--space-xs);
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius-full);
+  background: var(--nav-badge-bg);
+  color: var(--nav-badge-ink);
+  font-size: var(--text-label-sm);
+}
+
+.meeting-quality {
+  display: inline-flex;
+}
+
+/* ---- Who came (a host) ---- */
+.meeting-attendance {
+  padding: var(--space-sm) var(--space-md);
+}
+
+.meeting-attendance[hidden] {
+  display: none;
+}
+
+.meeting-attendance summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.meeting-attendance-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+  overflow-x: auto;
+}
+
+.meeting-attendance-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+
+/* Too narrow for the stage and the panel side by side (the stage's least width + the panel; a container query takes no
+   custom property): the panel lies over the stage's right side instead of squeezing it, and the stage keeps its size.
+   The room then does not open it by itself (meeting-room.ts asks whether it lies over). */
+@container meeting-body (max-width: 860px) {
+  .meeting-side {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 15;
+    width: min(var(--meeting-side-width), 100%);
+    box-shadow: var(--shadow-modal);
+  }
+}

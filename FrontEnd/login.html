@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.login">BPM · Sign in</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-page" data-screen="login">
+  <main class="auth-card">
+    <div class="brand auth-brand">BPM<span>.</span></div>
+
+    <!-- 1. E-mail and password -->
+    <form id="sign-in" class="auth-form" novalidate>
+      <h1 data-i18n="signIn.signIn">Sign in</h1>
+      <p id="note" class="auth-note" role="status" hidden></p>
+      <label class="field"><span data-i18n="signIn.email">E-mail</span>
+        <input id="email" type="email" autocomplete="username" required>
+      </label>
+      <label class="field"><span data-i18n="profilePage.password">Password</span>
+        <input id="password" type="password" autocomplete="current-password" required>
+      </label>
+      <label class="field is-check"><span data-i18n="signIn.keepSignedIn">Keep me signed in</span>
+        <input id="remember" type="checkbox">
+      </label>
+      <p id="error" class="error" role="alert" hidden></p>
+      <button type="submit" class="btn-primary auth-submit" data-i18n="signIn.signIn">Sign in</button>
+      <p class="auth-help" data-i18n="signIn.help">No password yet, or forgot it? Ask an administrator for a sign-in link.</p>
+    </form>
+
+    <!-- 2. The two-step code, when the person turned it on -->
+    <form id="code-step" class="auth-form" novalidate hidden>
+      <h1 data-i18n="accountDialog.twoStep">Two-step sign-in</h1>
+      <p id="code-text" class="form-text" data-i18n="signIn.typeCode">Type the six-digit code your authenticator app shows.</p>
+      <label class="field"><span id="code-label" data-i18n="signIn.code">Code</span>
+        <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" required>
+      </label>
+      <p id="code-error" class="error" role="alert" hidden></p>
+      <button type="submit" class="btn-primary auth-submit" data-i18n="signIn.verify">Verify</button>
+      <div class="auth-links">
+        <button type="button" class="btn-link" id="use-recovery" data-i18n="signIn.useRecovery">Use a recovery code instead</button>
+        <button type="button" class="btn-link" id="code-back" data-i18n="common.back">Back</button>
+      </div>
+    </form>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

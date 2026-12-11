@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>BPM · New look (proposal)</title>
+<style>
+@font-face { font-family: "Montserrat"; font-weight: 400 700; font-display: swap; src: url("../../../../FrontEnd/fonts/Montserrat-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: "Montserrat"; font-weight: 400 700; font-display: swap; src: url("../../../../FrontEnd/fonts/Montserrat-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Open Sans"; font-weight: 400 700; font-display: swap; src: url("../../../../FrontEnd/fonts/OpenSans-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: "Open Sans"; font-weight: 400 700; font-display: swap; src: url("../../../../FrontEnd/fonts/OpenSans-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
+
+:root {
+  color-scheme: light;
+  --accent: #FF4013; --accent-hover: #E5340A; --accent-press: #C42A05; --accent-soft: #FFE8E3; --accent-ink: #C42A05;
+  --accent-b: #D92D06;
+  --navy: #0D2E4E; --blue: #004FD6; --blue-hover: #0036C6; --blue-soft: #E0EAFA;
+  --canvas: #F8FAFE; --surface: #FFFFFF; --line: #E2E6EA; --line-strong: #C4CFDF; --path: #8095B3;
+  --text: #181818; --muted: #666666;
+  --run: #004FD6; --run-bg: #E0EAFA; --wait: #9A4F00; --wait-dot: #FF8800; --wait-bg: #FFF1DC;
+  --err: #C41010; --err-bg: #FDE4E4; --done: #087000; --done-dot: #22AC14; --done-bg: #E4F5E1;
+  --off: #475569; --off-bg: #EEF1F5; --violet: #5B2FD6; --violet-bg: #EEE8FD;
+  --head: "Montserrat", "Segoe UI", sans-serif; --body: "Open Sans", "Segoe UI", sans-serif;
+  --shadow-1: 0 1px 2px rgba(13, 46, 78, .06); --shadow-2: 0 8px 24px -6px rgba(13, 46, 78, .12);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--canvas); color: var(--text); font: 14px/22px var(--body); }
+h1, h2, h3, h4 { font-family: var(--head); color: var(--navy); margin: 0; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 40px 32px 80px; }
+.lead { color: var(--muted); max-width: 760px; }
+section.block { margin-top: 48px; }
+section.block > h2 { font-size: 20px; line-height: 28px; font-weight: 700; margin-bottom: 4px; }
+section.block > p { margin: 0 0 20px; color: var(--muted); }
+.eyebrow { display: block; font: 700 11px/16px var(--head); letter-spacing: .08em; text-transform: uppercase; color: var(--accent-ink); margin-bottom: 4px; }
+
+/* Palette */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.swatch { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-1); }
+.swatch i { display: block; height: 64px; }
+.swatch div { padding: 8px 12px 10px; font-size: 12px; line-height: 18px; }
+.swatch b { display: block; font: 600 13px/20px var(--head); color: var(--navy); }
+.swatch code { color: var(--muted); }
+
+/* Type */
+.type { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px; display: grid; gap: 10px; }
+.type .t1 { font: 700 28px/36px var(--head); color: var(--navy); }
+.type .t2 { font: 600 18px/26px var(--head); color: var(--navy); }
+.type .t3 { font: 600 15px/22px var(--head); color: var(--navy); }
+.type .t4 { font: 400 14px/22px var(--body); }
+.type .t5 { font: 400 13px/20px var(--body); color: var(--muted); }
+
+/* Controls */
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-1); }
+.card > header { padding: 14px 20px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.card > header h3 { font-size: 15px; line-height: 22px; font-weight: 600; }
+.pad { padding: 20px; }
+.btn { height: 36px; padding: 0 20px; border-radius: 9999px; border: 1px solid transparent; font: 600 14px/1 var(--head); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; transition: background-color .2s, border-color .2s, color .2s; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary-b { background: var(--accent-b); color: #fff; }
+.btn-secondary { background: var(--surface); color: var(--navy); border-color: var(--line-strong); }
+.btn-secondary:hover { border-color: var(--navy); }
+.btn-quiet { background: transparent; color: var(--blue); padding: 0 12px; }
+.btn-quiet:hover { background: var(--blue-soft); }
+.btn-danger { background: var(--surface); color: var(--err); border-color: var(--err); }
+.btn-small { height: 30px; padding: 0 14px; font-size: 13px; }
+.field { display: grid; gap: 6px; min-width: 240px; }
+.field label { font: 600 12px/16px var(--body); color: var(--navy); }
+.field input, .field select { height: 40px; border: 1px solid var(--line-strong); border-radius: 8px; padding: 0 12px; font: 14px var(--body); color: var(--text); background: var(--surface); }
+.field input.focus { border-color: var(--navy); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); outline: none; }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 10px; border-radius: 9999px; font: 600 12px/1 var(--body); white-space: nowrap; }
+.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.p-run { color: var(--run); background: var(--run-bg); }
+.p-wait { color: var(--wait); background: var(--wait-bg); } .p-wait::before { background: var(--wait-dot); }
+.p-err { color: var(--err); background: var(--err-bg); }
+.p-done { color: var(--done); background: var(--done-bg); } .p-done::before { background: var(--done-dot); }
+.p-off { color: var(--off); background: var(--off-bg); }
+.p-violet { color: var(--violet); background: var(--violet-bg); }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+.tabs a { padding: 10px 14px; font: 600 13px/1 var(--head); color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs a.on { color: var(--navy); border-bottom-color: var(--accent); }
+.avatar { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--blue-soft); color: var(--blue); font: 700 11px/1 var(--head); flex: none; }
+.avatar.o { background: var(--accent-soft); color: var(--accent-ink); }
+.avatar.v { background: var(--violet-bg); color: var(--violet); }
+.choice { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.choice .card { padding: 20px; display: grid; gap: 12px; }
+.choice small { color: var(--muted); }
+
+/* The app shell (Linear) */
+.app { display: grid; grid-template-columns: 240px 1fr; min-height: 640px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--canvas); box-shadow: var(--shadow-2); }
+.side { background: var(--surface); border-right: 1px solid var(--line); padding: 16px 12px; display: flex; flex-direction: column; gap: 2px; }
+.brand { font: 800 20px/1 var(--head); color: var(--navy); padding: 4px 10px 18px; }
+.brand span { color: var(--accent); }
+.nav { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px; border-radius: 8px; font: 500 13px/1 var(--head); color: var(--navy); text-decoration: none; position: relative; }
+.nav:hover { background: #F1F4F8; }
+.nav.on { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); font-weight: 700; }
+.nav.on::before { content: ""; position: absolute; left: -12px; top: 6px; bottom: 6px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); }
+.nav .count { margin-left: auto; min-width: 18px; height: 18px; border-radius: 9999px; background: var(--err); color: #fff; font: 700 11px/18px var(--head); text-align: center; padding: 0 5px; }
+.nav-group { margin-top: 14px; padding: 0 10px 4px; font: 700 10px/16px var(--head); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.main { display: flex; flex-direction: column; min-width: 0; }
+.top { height: 56px; background: var(--surface); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; }
+.top a { color: var(--blue); font: 600 13px/1 var(--head); text-decoration: none; }
+.me { position: relative; }
+.me .avatar { width: 32px; height: 32px; }
+.me .dot { position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; border-radius: 50%; background: var(--done-dot); border: 2px solid var(--surface); }
+.page { padding: 28px 32px; display: grid; gap: 20px; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+.page-head h1 { font-size: 28px; line-height: 36px; font-weight: 700; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px 16px; position: relative; overflow: hidden; box-shadow: var(--shadow-1); }
+.tile::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--c); }
+.tile b { display: block; font: 700 32px/40px var(--head); color: var(--navy); font-variant-numeric: tabular-nums; }
+.tile span { color: var(--muted); font-size: 13px; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font: 700 11px/16px var(--head); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 10px 20px; border-bottom: 1px solid var(--line); }
+td { padding: 11px 20px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: #F7F9FC; }
+td.strong { font-weight: 600; color: var(--navy); }
+td .who { display: inline-flex; align-items: center; gap: 8px; }
+a.link { color: var(--blue); text-decoration: none; font-weight: 600; }
+
+/* Flow designer (Creatio) - the pieces stay where they are today */
+.canvas { position: relative; height: 430px; border-radius: 16px; border: 1px solid var(--line); overflow: hidden;
+  background-color: var(--canvas); background-image: radial-gradient(circle, #CDD6E3 1px, transparent 1.2px); background-size: 16px 16px; }
+.step { position: absolute; width: 196px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-2); }
+.step::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 4px; border-radius: 0 4px 4px 0; background: var(--k); }
+.step .head { padding: 12px 14px 10px 18px; }
+.step .kind { font: 700 10px/14px var(--head); letter-spacing: .08em; text-transform: uppercase; color: var(--k); }
+.step .name { font: 600 14px/20px var(--head); color: var(--navy); }
+.step .who { font-size: 12px; color: var(--muted); }
+.step .ports { position: absolute; right: -58px; top: 14px; display: grid; gap: 6px; }
+.port { height: 22px; padding: 0 10px; border-radius: 9999px; background: var(--surface); border: 1px solid var(--line-strong); font: 600 11px/20px var(--head); color: var(--navy); white-space: nowrap; }
+.port.go { border-color: var(--blue); color: var(--blue); }
+.port.no { border-color: var(--err); color: var(--err); }
+.step .code { display: flex; justify-content: space-between; padding: 8px 12px; border-top: 1px solid var(--line); }
+.code-btn { height: 22px; padding: 0 10px; border-radius: 9999px; font: 600 11px/20px var(--head); border: 1px solid var(--blue); background: var(--blue); color: #fff; }
+.code-btn.written { background: var(--surface); color: var(--blue); border-style: dashed; }
+.code-btn.none { background: var(--off-bg); color: var(--off); border-color: var(--off-bg); }
+.step .edge-tabs { position: absolute; left: 14px; bottom: -22px; display: flex; gap: 6px; }
+.edge-tab { height: 22px; padding: 0 9px; border-radius: 0 0 8px 8px; background: var(--blue); color: #fff; font: 600 11px/22px var(--head); }
+.edge-tab.off { background: #EEF1F5; color: var(--off); }
+.diamond { position: absolute; width: 150px; padding: 14px 12px; text-align: center; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; border-top: 4px solid var(--violet); box-shadow: var(--shadow-2); }
+.diamond .kind { font: 700 10px/14px var(--head); letter-spacing: .08em; text-transform: uppercase; color: var(--violet); }
+.diamond .name { font: 600 14px/20px var(--head); color: var(--navy); }
+.if-btn { position: absolute; height: 22px; padding: 0 9px; border-radius: 9999px; background: var(--blue); color: #fff; font: 600 11px/22px var(--head); box-shadow: var(--shadow-1); opacity: .92; }
+.legend { position: absolute; right: 14px; top: 14px; display: flex; gap: 8px; }
+
+/* Board (Linear + ClickUp) */
+.board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.col { background: #F1F4F8; border-radius: 12px; padding: 12px; display: grid; gap: 10px; align-content: start; }
+.col h4 { font: 700 12px/16px var(--head); letter-spacing: .04em; text-transform: uppercase; color: var(--navy); display: flex; align-items: center; gap: 8px; padding: 2px 4px; }
+.col h4 i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.col h4 em { font-style: normal; color: var(--muted); font-weight: 600; }
+.tcard { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 10px; box-shadow: var(--shadow-1); }
+.tcard .key { font: 600 11px/1 ui-monospace, Consolas, monospace; color: var(--muted); }
+.tcard .title { font-weight: 600; color: var(--text); line-height: 20px; }
+.tcard .foot { display: flex; align-items: center; justify-content: space-between; }
+.prio { display: inline-flex; gap: 2px; align-items: flex-end; height: 12px; }
+.prio i { width: 3px; border-radius: 1px; background: var(--line-strong); }
+.prio i:nth-child(1) { height: 5px; } .prio i:nth-child(2) { height: 8px; } .prio i:nth-child(3) { height: 12px; }
+.prio.high i { background: var(--accent); }
+.prio.mid i:nth-child(-n+2) { background: var(--wait-dot); }
+.note { margin-top: 12px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="eyebrow">Sally · proposal · 2026-10-29</span>
+  <h1 style="font-size:34px;line-height:42px">BPM — the new look</h1>
+  <p class="lead">Creatio's palette and type, Linear's quiet shell, Monday's tiles, Pipefy's statuses, Linear and ClickUp's board,
+    Attio's record tables. Nothing is removed and nothing moves: the flow designer's tabs, code row, "If" and the 👁 / ⏱ tabs
+    stay where they are — only their look changes. The whole spec: DESIGN.md beside this file.</p>
+
+  <section class="block">
+    <h2>Palette</h2>
+    <p>Measured from creatio.com. Light theme only.</p>
+    <div class="swatches">
+      <div class="swatch"><i style="background:#FF4013"></i><div><b>Orange</b><code>#FF4013</code> · primary button, chosen row, chosen path</div></div>
+      <div class="swatch"><i style="background:#C42A05"></i><div><b>Orange ink</b><code>#C42A05</code> · orange text, pressed</div></div>
+      <div class="swatch"><i style="background:#FFE8E3"></i><div><b>Orange tint</b><code>#FFE8E3</code> · drop targets, light marks</div></div>
+      <div class="swatch"><i style="background:#0D2E4E"></i><div><b>Navy</b><code>#0D2E4E</code> · headings, departments</div></div>
+      <div class="swatch"><i style="background:#004FD6"></i><div><b>Blue</b><code>#004FD6</code> · links, running, designer marks</div></div>
+      <div class="swatch"><i style="background:#E0EAFA"></i><div><b>Blue tint</b><code>#E0EAFA</code></div></div>
+      <div class="swatch"><i style="background:#181818"></i><div><b>Text</b><code>#181818</code></div></div>
+      <div class="swatch"><i style="background:#666666"></i><div><b>Muted</b><code>#666666</code></div></div>
+      <div class="swatch"><i style="background:#F8FAFE;border-bottom:1px solid #E2E6EA"></i><div><b>Page</b><code>#F8FAFE</code></div></div>
+      <div class="swatch"><i style="background:#E2E6EA"></i><div><b>Line</b><code>#E2E6EA</code> · strong <code>#C4CFDF</code></div></div>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <span class="pill p-run">Running</span><span class="pill p-wait">Pending</span><span class="pill p-err">Stuck</span>
+      <span class="pill p-done">Completed</span><span class="pill p-off">Cancelled</span><span class="pill p-violet">Epic</span>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Type</h2>
+    <p>Montserrat for headings, buttons, menu and numbers; Open Sans for text. Both self-hosted (OFL), Turkish letters included.</p>
+    <div class="type">
+      <div class="t1">Satın alma talepleri · Purchase requests</div>
+      <div class="t2">Waiting for me · Ğğ Şş İı Öö Çç Üü</div>
+      <div class="t3">Manager approval</div>
+      <div class="t4">Ayşe Kaya started this process on 21 October; it waits for Mehmet Demir in the Finance department.</div>
+      <div class="t5">Opened 21 Oct, 10:22 · waiting 2d</div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Controls</h2>
+    <p>Pill buttons, 8 px fields with an orange focus ring, chips with a word and a dot.</p>
+    <div class="card pad" style="display:grid;gap:20px">
+      <div class="row">
+        <button class="btn btn-primary">+ Start new process</button>
+        <button class="btn btn-secondary">Save version</button>
+        <button class="btn btn-quiet">View flow →</button>
+        <button class="btn btn-danger">Cancel process</button>
+        <button class="btn btn-primary btn-small">Approve</button>
+        <button class="btn btn-secondary btn-small">Reject</button>
+      </div>
+      <div class="row">
+        <div class="field"><label>Employee</label><input value="Ayşe Kaya"></div>
+        <div class="field"><label>Amount</label><input class="focus" value="12 500,00"></div>
+        <div class="field"><label>Department</label><select><option>Finance</option></select></div>
+      </div>
+      <div class="tabs"><a class="on" href="#">Flow</a><a href="#">Pages</a><a href="#">Settings</a></div>
+    </div>
+    <h3 style="margin:24px 0 10px;font-size:15px">The one choice: the primary button's orange</h3>
+    <div class="choice">
+      <div class="card"><b>A · Creatio exact — #FF4013</b><div><button class="btn btn-primary">Start new process</button></div>
+        <small>The site's own button. White on it is 3.5:1 — under the 4.5:1 a small label should have.</small></div>
+      <div class="card"><b>B · Readable — #D92D06</b><div><button class="btn btn-primary-b">Start new process</button></div>
+        <small>The same family a little deeper: 4.85:1. Everything else stays #FF4013.</small></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>The shell and Home — Linear + Monday</h2>
+    <p>A white menu with a line, compact rows, the chosen one in light orange with an orange bar; the top bar white; tiles with a colour bar.</p>
+    <div class="app">
+      <aside class="side">
+        <div class="brand">BPM<span>.</span></div>
+        <a class="nav on" href="#">Home</a>
+        <a class="nav" href="#">Notifications <span class="count">3</span></a>
+        <a class="nav" href="#">Chat <span class="count">2</span></a>
+        <a class="nav" href="#">Search</a>
+        <div class="nav-group">Processes ▾</div>
+        <a class="nav" href="#">Leave request</a>
+        <a class="nav" href="#">Purchase</a>
+        <a class="nav" href="#">Stock report</a>
+        <div class="nav-group">Projects ▸</div>
+        <div class="nav-group">Administration ▸</div>
+      </aside>
+      <div class="main">
+        <div class="top"><a href="#">← Back</a><span class="me"><span class="avatar o">UB</span><span class="dot"></span></span></div>
+        <div class="page">
+          <div class="page-head">
+            <div><span class="eyebrow">Home</span><h1>Good evening, Utku</h1></div>
+            <button class="btn btn-primary">+ Start new process</button>
+          </div>
+          <div class="tiles">
+            <div class="tile" style="--c:#FF8800"><b>3</b><span>Waiting for me</span></div>
+            <div class="tile" style="--c:#004FD6"><b>3</b><span>Running</span></div>
+            <div class="tile" style="--c:#22AC14"><b>46</b><span>Completed this month</span></div>
+          </div>
+          <div class="card">
+            <header><h3>Waiting for me</h3><a class="link" href="#">See all</a></header>
+            <table>
+              <thead><tr><th>Process</th><th>Step</th><th>Started by</th><th>Waiting</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td class="strong">Leave Request2 · No. 1</td><td>Request Check</td><td><span class="who"><span class="avatar">UB</span>Utku Berberoğlu</span></td><td>24d</td><td><span class="pill p-wait">Pending</span></td></tr>
+                <tr><td class="strong">Buy · No. 34</td><td>Receive goods</td><td><span class="who"><span class="avatar">UB</span>Utku Berberoğlu</span></td><td>20d</td><td><span class="pill p-wait">Pending</span></td></tr>
+                <tr><td class="strong">Sale · No. 41</td><td>Deliver</td><td><span class="who"><span class="avatar v">AK</span>Ayşe Kaya</span></td><td>20d</td><td><span class="pill p-err">Stuck</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Flow designer — Creatio</h2>
+    <p>A dotted canvas; white cards with a strip by kind. The action tabs on the right edge, the code row under the card, the 👁 / ⏱ tabs on the bottom edge and the path's "If" stay exactly where they are today.</p>
+    <div class="canvas">
+      <svg width="100%" height="100%" style="position:absolute;inset:0" aria-hidden="true">
+        <defs>
+          <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8095B3"/></marker>
+          <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF4013"/></marker>
+        </defs>
+        <path d="M284 92 H330 Q340 92 340 102 V142 Q340 152 350 152 H384" fill="none" stroke="#8095B3" stroke-width="2" marker-end="url(#a)"/>
+        <path d="M650 150 H700" fill="none" stroke="#FF4013" stroke-width="2.5" marker-end="url(#ao)"/>
+        <path d="M650 178 H676 Q686 178 686 188 V300 Q686 310 696 310 H760" fill="none" stroke="#8095B3" stroke-width="2" marker-end="url(#a)"/>
+      </svg>
+      <div class="step" style="left:30px;top:56px;--k:#FF4013">
+        <div class="head"><div class="kind">Start</div><div class="name">Request</div><div class="who">Who can start: Everyone</div></div>
+        <div class="ports"><span class="port go">Submit</span></div>
+        <div class="code"><span class="code-btn none">⚡ On enter</span><span class="code-btn none">⚡ On exit</span></div>
+      </div>
+      <div class="step" style="left:388px;top:116px;--k:#004FD6">
+        <div class="head"><div class="kind">Task</div><div class="name">Manager approval</div><div class="who">Assigned to: Manager of who started</div></div>
+        <div class="ports"><span class="port go">Approve</span><span class="port no">Reject</span></div>
+        <div class="code"><span class="code-btn">⚡ On enter</span><span class="code-btn written">⚡ On exit</span></div>
+        <div class="edge-tabs"><span class="edge-tab">👁 2</span><span class="edge-tab">⏱ 24h</span></div>
+      </div>
+      <div class="diamond" style="left:762px;top:282px"><div class="kind">Condition</div><div class="name">Amount &gt; 10 000</div></div>
+      <div class="step" style="left:706px;top:110px;--k:#004FD6;width:180px">
+        <div class="head"><div class="kind">Task</div><div class="name">Finance check</div><div class="who">Position: Accountant</div></div>
+        <div class="code"><span class="code-btn none">⚡ On enter</span><span class="code-btn none">⚡ On exit</span></div>
+        <div class="edge-tabs"><span class="edge-tab off">👁</span><span class="edge-tab off">⏱</span></div>
+      </div>
+      <span class="if-btn" style="left:668px;top:236px">⚡ If</span>
+      <div class="legend"><span class="pill p-run">v2 active</span><span class="pill p-wait">v3 saved · new changes</span></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Board — Linear + ClickUp</h2>
+    <p>Columns on a light grey, white cards, the key in mono, priority as a small mark, the assignee's picture.</p>
+    <div class="board">
+      <div class="col" style="--c:#475569"><h4><i></i>To do <em>3</em></h4>
+        <div class="tcard"><span class="key">ERP-142</span><span class="title">Fix leave balance rounding</span><div class="foot"><span class="prio high"><i></i><i></i><i></i></span><span class="avatar o">UB</span></div></div>
+        <div class="tcard"><span class="key">ERP-139</span><span class="title">Stock report: warehouse filter</span><div class="foot"><span class="prio mid"><i></i><i></i><i></i></span><span class="avatar v">AK</span></div></div>
+      </div>
+      <div class="col" style="--c:#004FD6"><h4><i></i>In progress <em>2</em></h4>
+        <div class="tcard"><span class="key">ERP-131</span><span class="title">Purchase receipt by lot</span><span class="pill p-violet" style="justify-self:start">Inventory</span><div class="foot"><span class="prio"><i></i><i></i><i></i></span><span class="avatar">MD</span></div></div>
+      </div>
+      <div class="col" style="--c:#22AC14"><h4><i></i>Done <em>12</em></h4>
+        <div class="tcard"><span class="key">ERP-120</span><span class="title">Two-step sign-in</span><div class="foot"><span class="pill p-done">Done</span><span class="avatar o">UB</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Record tables — Attio</h2>
+    <p>Process pages' lists: a bold first column, quiet headers, links as chips, row buttons as small pills.</p>
+    <div class="card">
+      <header><h3>Companies</h3><div class="row"><button class="btn btn-secondary btn-small">Download</button><button class="btn btn-primary btn-small">+ New company</button></div></header>
+      <table>
+        <thead><tr><th>Company</th><th>Owner</th><th>Country</th><th>Open deals</th><th></th></tr></thead>
+        <tbody>
+          <tr><td class="strong">Anadolu Makina A.Ş.</td><td><span class="who"><span class="avatar o">UB</span>Utku Berberoğlu</span></td><td>Türkiye</td><td><span class="pill p-run">2 open</span></td><td><button class="btn btn-secondary btn-small">Quote</button></td></tr>
+          <tr><td class="strong">Nordic Parts AB</td><td><span class="who"><span class="avatar v">AK</span>Ayşe Kaya</span></td><td>Sweden</td><td><span class="pill p-off">None</span></td><td><button class="btn btn-secondary btn-small">Quote</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">This page is a picture of the direction; when you approve it, the product's own tokens and stylesheets change, page by page, and each is checked in the browser.</p>
+  </section>
+</div>
+</body>
+</html>

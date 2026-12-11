@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.designer">BPM · Designer</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/flow.css">
+  <link rel="stylesheet" href="css/designer.css">
+</head>
+<body class="shell" data-screen="designer">
+  <bpm-sidebar class="sidebar" active="design"></bpm-sidebar>
+
+  <div class="content">
+    <!-- The process's code that does not run as saved (development machine) -->
+    <bpm-code-state id="code-state" class="code-pending" hidden></bpm-code-state>
+    <!-- Same three zones as the page designer: who (left), which view (centre), tools + main action (right) -->
+    <header class="topbar designer-toolbar">
+      <div class="toolbar-left">
+        <h1 id="process-name" class="designer-title">…</h1>
+        <button type="button" class="btn-link" id="rename-process" data-i18n="designer.rename">Rename</button>
+        <span id="process-state" class="design-state"></span>
+      </div>
+      <bpm-design-tabs id="design-tabs" active="flow"></bpm-design-tabs>
+      <div class="toolbar-right">
+        <div class="zoom-group" role="group" aria-label="Zoom" data-i18n-attr="aria-label:designer.zoom">
+          <button type="button" data-zoom="out" aria-label="Zoom out" data-i18n-attr="aria-label:designer.zoomOut">−</button>
+          <button type="button" data-zoom="reset" id="zoom-level" title="Back to 100%" data-i18n-attr="title:designer.zoomReset">100%</button>
+          <button type="button" data-zoom="in" aria-label="Zoom in" data-i18n-attr="aria-label:designer.zoomIn">+</button>
+          <button type="button" data-zoom="fit" data-i18n="designer.fit">Fit</button>
+        </div>
+        <span id="save-status" class="save-status" role="status" aria-live="polite"></span>
+        <!-- The problems, beside the action their errors block (as "Layout not saved" beside Save page in the page designer):
+             in the left zone, a third of the width, they cut the process's name (2026-12-01) -->
+        <button type="button" id="problem-count" class="design-problem-count" title="Show the problems" data-i18n-attr="title:designer.showProblems" hidden></button>
+        <!-- The main action: the design as it is now becomes a version (an administrator chooses it for new processes) -->
+        <bpm-save-version id="save-version"></bpm-save-version>
+      </div>
+    </header>
+
+    <main id="app" class="designer-page">
+      <p id="error" class="error designer-error" role="alert" hidden></p>
+
+      <bpm-zoom-view id="canvas-view" class="zoom-surface designer-canvas">
+        <bpm-flow id="design" mode="design"></bpm-flow>
+      </bpm-zoom-view>
+
+      <!-- Help, problems and the selected item's settings (folds away where it is) -->
+      <bpm-side-panel side="right" label="Design panel" data-i18n-attr="label:designer.designPanel">
+      <aside class="designer-side">
+        <!-- Nothing selected: how it works and what is left to fix -->
+        <section id="panel-help" class="design-panel">
+          <h3 data-i18n="designer.howTo">How to design</h3>
+          <p class="form-text" data-i18n="designer.helpFlow">Right-click a step to add an action (e.g. Approve). Right-click an action to add the step it
+            leads to, or drag the action onto a step to connect them - onto its own step too, to do the step
+            again. Drag a path's end (the dot by its arrow) onto another step to move it. Click a step to
+            choose who does it.</p>
+          <p class="form-text" data-i18n="designer.helpCode">Code: what a button does goes in the button's code (the ⚡ in its tab); what every button of a
+            step shares goes in the step's Post-work; an If only says whether to go down that path.</p>
+          <h4 class="design-panel-heading" data-i18n="designer.problems">Problems</h4>
+          <ul id="problems" class="design-problems"></ul>
+          <p id="no-problems" class="empty" data-i18n="designer.noProblems" hidden>No problems. The design can be saved as a version.</p>
+        </section>
+
+        <!-- A step -->
+        <form id="panel-step" class="form design-panel" novalidate hidden>
+          <h3 id="step-title" data-i18n="common.step">Step</h3>
+          <label class="field"><span data-i18n="common.name">Name</span><input name="name" maxlength="200" autocomplete="off"></label>
+          <div class="field" id="assignee-row"><span id="assignee-label" data-i18n="designer.assignedTo">Assigned to</span>
+            <bpm-assignee-picker id="step-assignees"></bpm-assignee-picker>
+          </div>
+          <!-- The start step: its scheduled starts (the process starts by itself at set times, on someone's behalf) -->
+          <div class="field" id="schedule-row"><span data-i18n="designer.scheduledStarts">Scheduled starts</span>
+            <ul id="schedule-list" class="schedule-list"></ul>
+            <p id="schedule-needs-action" class="form-text" data-i18n="designer.scheduleNeedsAction" hidden>Add an action to the start step first (for example "Send"): a scheduled start takes it.</p>
+            <button type="button" class="btn-link timer-add" id="schedule-add" data-i18n="designer.addScheduleLink">+ Add schedule</button>
+            <div class="timer-setting" id="schedule-form" hidden>
+              <p class="timer-sentence">
+                <span data-i18n="designer.start">Start</span>
+                <select name="scheduleRepeat" aria-label="How often" data-i18n-attr="aria-label:designer.howOften">
+                  <option value="Once" data-i18n="designer.once">once</option>
+                  <option value="Daily" data-i18n="designer.daily">every day</option>
+                  <option value="Weekly" data-i18n="designer.weekly">every week</option>
+                  <option value="Monthly" data-i18n="designer.monthly">every month</option>
+                </select>
+                <span data-i18n="designer.from">from</span>
+                <span class="timer-time schedule-when">
+                  <input name="scheduleDate" type="date" aria-label="First run, day" data-i18n-attr="aria-label:designer.firstRunDay">
+                  <input name="scheduleTime" type="time" aria-label="First run, time" data-i18n-attr="aria-label:designer.firstRunTime">
+                </span>
+              </p>
+              <p class="timer-sentence">
+                <span data-i18n="designer.as">as</span>
+                <select name="scheduleAs" aria-label="On whose behalf" data-i18n-attr="aria-label:designer.onWhoseBehalf"></select>
+                <span id="schedule-action-label" data-i18n="designer.taking">taking</span>
+                <select name="scheduleAction" aria-label="Start action" data-i18n-attr="aria-label:designer.startAction"></select>
+              </p>
+              <p class="timer-sentence">
+                <span data-i18n="designer.onDayOff">On a day off</span>
+                <select name="scheduleDayOff" aria-label="A run on a day that is not a working day" data-i18n-attr="aria-label:designer.dayOffLabel">
+                  <option value="Run" data-i18n="designer.runAnyway">run anyway</option>
+                  <option value="NextWorkday" data-i18n="designer.runNextWorkday">run on the next working day</option>
+                  <option value="Skip" data-i18n="designer.skipRun">skip that run</option>
+                </select>
+              </p>
+              <span class="form-text" data-i18n="designer.scheduleAsHint">It starts the process on this person's behalf; they must be able to start it.</span>
+              <div class="schedule-buttons">
+                <button type="button" class="btn-secondary" id="schedule-save" data-i18n="designer.addSchedule">Add schedule</button>
+                <button type="button" class="btn-link" id="schedule-cancel" data-i18n="common.cancel">Cancel</button>
+              </div>
+            </div>
+          </div>
+          <!-- Who watches it: they follow it on their Home while it waits, they cannot act (Task) -->
+          <div class="field" id="watcher-row"><span data-i18n="designer.watchers">Watchers</span>
+            <bpm-assignee-picker id="step-watchers"></bpm-assignee-picker>
+          </div>
+          <!-- Its timer (Task): if nobody acts in time, the step takes this action by itself -->
+          <div class="field" id="timer-row"><span data-i18n="designer.timer">Timer</span>
+            <button type="button" class="btn-link timer-add" id="timer-add" data-i18n="designer.addTimer">+ Add timer</button>
+            <div class="timer-setting" id="timer-setting" hidden>
+              <p class="timer-sentence">
+                <span data-i18n="designer.timerIf">If nobody acts within</span>
+                <span class="timer-time">
+                  <input name="timerHours" type="number" min="0" step="1" inputmode="numeric" aria-label="Hours" data-i18n-attr="aria-label:designer.hours"><span data-i18n="designer.hoursShort">h</span>
+                  <input name="timerMinutes" type="number" min="0" max="59" step="1" inputmode="numeric" aria-label="Minutes" data-i18n-attr="aria-label:designer.minutes"><span data-i18n="designer.minutesShort">min</span>
+                </span>
+                <select name="timerCounts" aria-label="What the timer counts" data-i18n-attr="aria-label:designer.timerCounts">
+                  <option value="Clock" data-i18n="designer.clockTime">of clock time</option>
+                  <option value="WorkingTime" data-i18n="designer.workingTime">of working time</option>
+                </select>
+                <span data-i18n="designer.take">take</span>
+                <select name="timerActionId" aria-label="Action the timer takes" data-i18n-attr="aria-label:designer.timerAction"></select>
+              </p>
+              <div class="timer-presets" role="group" aria-label="Quick times" data-i18n-attr="aria-label:designer.quickTimes">
+                <button type="button" data-timer-hours="1" data-i18n="designer.oneHour">1 h</button>
+                <button type="button" data-timer-hours="4" data-i18n="designer.fourHours">4 h</button>
+                <button type="button" data-timer-hours="8" data-i18n="designer.eightHours">8 h</button>
+                <button type="button" data-timer-hours="24" data-i18n="designer.oneDay">1 day</button>
+                <button type="button" data-timer-hours="48" data-i18n="designer.twoDays">2 days</button>
+                <button type="button" data-timer-hours="168" data-i18n="designer.oneWeek">1 week</button>
+              </div>
+              <span class="form-text" data-i18n="designer.timerHint">The step takes this action by itself; history shows it as Timer. Working time is the business calendar's (Administration → Business calendar): nights, days off and holidays do not count.</span>
+              <button type="button" class="btn-link timer-remove" id="timer-remove" data-i18n="designer.removeTimer">Remove timer</button>
+            </div>
+          </div>
+          <!-- Sub-processes (Task): the processes the step starts when a process arrives at it; it takes no action until they have finished -->
+          <div class="field" id="sub-process-row"><span data-i18n="designer.subProcesses">Sub-processes</span>
+            <ul id="sub-process-list" class="schedule-list"></ul>
+            <p class="timer-sentence" id="sub-process-form">
+              <span data-i18n="designer.start">Start</span>
+              <select name="subProcess" aria-label="Process to start" data-i18n-attr="aria-label:designer.processToStart"></select>
+              <button type="button" class="btn-secondary" id="sub-process-add" data-i18n="common.add">Add</button>
+            </p>
+            <p class="timer-sentence" id="sub-process-done">
+              <span data-i18n="designer.whenAllFinished">When they have all finished</span>
+              <select name="subProcessesDone" aria-label="What happens when the sub-processes have all finished" data-i18n-attr="aria-label:designer.whenAllFinishedLabel"></select>
+            </p>
+            <span class="form-text" data-i18n="designer.subProcessesHint">They start when a process arrives at this step; it waits until they have all finished.</span>
+          </div>
+          <!-- The step's own code (SDK 1.10): on arriving, on leaving (whatever the action) -->
+          <div id="step-code-row">
+            <h4 class="design-panel-heading" data-i18n="designer.code">Code</h4>
+            <ul class="design-actions">
+              <li><span id="step-code-enter-state"></span> <button type="button" class="btn-link" data-step-code="enter"></button></li>
+              <li><span id="step-code-exit-state"></span> <button type="button" class="btn-link" data-step-code="exit"></button></li>
+            </ul>
+          </div>
+          <div id="actions-row">
+            <h4 class="design-panel-heading" data-i18n="designer.actions">Actions</h4>
+            <ul id="step-actions" class="design-actions"></ul>
+            <button type="button" class="btn-link" id="add-action" data-i18n="designer.addActionLink">+ Add action</button>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn-secondary" id="delete-step" data-i18n="designer.deleteStep">Delete step</button>
+            <button type="submit" class="btn-primary" data-i18n="common.save">Save</button>
+          </div>
+        </form>
+
+        <!-- An action -->
+        <form id="panel-action" class="form design-panel" novalidate hidden>
+          <h3 data-i18n="designer.action">Action</h3>
+          <p id="action-step" class="form-text"></p>
+          <label class="field"><span data-i18n="common.name">Name</span><input name="name" maxlength="100" autocomplete="off"></label>
+          <!-- When it is offered: a path can bring the process back to this step (e.g. to the start) -->
+          <fieldset class="design-visibility">
+            <legend class="design-panel-heading" data-i18n="designer.offered">Offered</legend>
+            <label><input type="checkbox" name="hideOnFirstVisit"> Hide the first time <span data-i18n="designer.hideFirstExample">(e.g. "Resubmit" when it starts)</span></label>
+            <label><input type="checkbox" name="hideOnRevisit"> Hide when the step comes back <span data-i18n="designer.hideOnReturnExample">(e.g. "Submit" after being sent back)</span></label>
+            <p class="design-visibility-note" data-i18n="designer.neitherTicked">Neither ticked: always offered.</p>
+          </fieldset>
+          <!-- The action's own C# ([Action], 2026-12-01; its tab's ⚡ on the canvas): what taking it does, e.g. what Accept writes to the process's row -->
+          <div id="action-code-row">
+            <h4 class="design-panel-heading" data-i18n="designer.code">Code</h4>
+            <ul class="design-actions">
+              <li><span id="action-code-state"></span> <button type="button" class="btn-link" id="action-code"></button></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="design-panel-heading" data-i18n="designer.leadsTo">Leads to</h4>
+            <ul id="action-paths" class="design-actions"></ul>
+            <p id="action-no-paths" class="design-ends-here" data-i18n="designer.endsBranch">Ends this branch: no step follows. When no task is left open, the process is completed. To go on, add where it leads:</p>
+            <div id="action-add" class="design-add"></div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn-secondary" id="delete-action" data-i18n="designer.deleteAction">Delete action</button>
+            <button type="submit" class="btn-primary" data-i18n="common.save">Save</button>
+          </div>
+        </form>
+
+        <!-- A path -->
+        <section id="panel-path" class="design-panel" hidden>
+          <h3 data-i18n="designer.path">Path</h3>
+          <p id="path-summary" class="form-text"></p>
+          <p id="path-condition" class="form-text"></p>
+          <!-- The condition's C# file: where it is, and opening it in an editor on this machine -->
+          <div id="path-file" class="design-file" hidden>
+            <span class="design-panel-heading" data-i18n="designer.conditionFile">Condition file</span>
+            <div class="design-file-path">
+              <code id="path-file-name"></code>
+              <button type="button" class="btn-link" id="path-file-copy" data-i18n="common.copy">Copy</button>
+            </div>
+            <div class="design-file-open">
+              <select id="path-editor" aria-label="Editor" data-i18n-attr="aria-label:designer.editor"></select>
+              <button type="button" class="btn-primary" id="path-open" data-i18n="common.open">Open</button>
+            </div>
+            <!-- "Remove condition": only while the file is the designer's untouched skeleton; it asks in place first -->
+            <button type="button" class="btn-link design-file-remove" id="remove-condition" data-i18n="designer.removeCondition" hidden>Remove condition</button>
+            <div id="remove-condition-ask" class="confirm-bar" hidden>
+              <p data-i18n="designer.removeConditionAsk">Remove the condition? Its file is deleted, and the path is followed every time.</p>
+              <div class="confirm-actions">
+                <button type="button" class="btn-secondary" id="remove-condition-no" data-i18n="common.cancel">Cancel</button>
+                <button type="button" class="btn-danger" id="remove-condition-yes" data-i18n="designer.removeCondition">Remove condition</button>
+              </div>
+            </div>
+            <p id="condition-changed" class="form-text" data-i18n="designer.conditionChanged" hidden>The condition was changed by hand - remove it in the editor.</p>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn-secondary" id="delete-path" data-i18n="designer.deletePath">Delete path</button>
+            <button type="button" class="btn-primary" id="add-condition" data-i18n="designer.addCondition">Add condition (C#)</button>
+          </div>
+        </section>
+      </aside>
+      </bpm-side-panel>
+    </main>
+  </div>
+
+  <div id="designer-menu" class="context-menu" role="menu" hidden></div>
+
+  <dialog id="name-dialog" class="dialog" aria-labelledby="name-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="name-dialog-title" data-title></h3>
+      <label class="field"><span data-i18n="common.name">Name</span><input name="name" maxlength="200" autocomplete="off"></label>
+      <!-- A new step: who does it (optional; can also be set later in its panel) -->
+      <div class="field" data-assign-row><span data-i18n="designer.assignedToOptional">Assigned to (optional)</span>
+        <bpm-assignee-picker></bpm-assignee-picker>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-primary" data-i18n="designer.ok">OK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Before a step's, an action's or a path's code is written or opened: what it is, where it goes, which editor -->
+  <dialog id="code-dialog" class="dialog" aria-labelledby="code-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="code-dialog-title" data-title></h3>
+      <p class="form-text" data-text></p>
+      <p class="form-text" data-where></p>
+      <label class="field" data-editor-row><span data-i18n="designer.openIn">Open in</span><select name="editor"></select></label>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-primary" data-ok></button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.audit">BPM · Administration · Audit log</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<!-- The administrators' Audit log (Sally, 2026-10-07): who changed what in the administration, newest first, one
+     entry per save; narrowed by area or by one person (a click on a name). Read only. The filters are in the address. -->
+<body class="shell" data-screen="audit">
+  <bpm-sidebar class="sidebar" active="audit"></bpm-sidebar>
+
+  <div class="content">
+    <main id="app" class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow" data-i18n="menu.administration">Administration</span>
+          <h1 data-i18n="menu.auditLog">Audit log</h1>
+        </div>
+      </div>
+      <p class="form-text audit-intro" data-i18n="auditPage.intro">Every change to processes, lists, permissions, the organization and delegations: who made it and
+        when. Entries cannot be changed.</p>
+
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <div class="card audit-bar">
+        <span class="audit-areas" id="areas"></span>
+        <span class="audit-person" id="person" hidden></span>
+        <label class="field audit-take"><span data-i18n="auditPage.show">Show</span>
+          <select id="take"></select>
+        </label>
+      </div>
+      <p class="form-text" id="count"></p>
+
+      <ol class="audit-list" id="changes"></ol>
+      <p class="empty" id="empty" data-i18n="auditPage.none" hidden>No change recorded yet.</p>
+    </main>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

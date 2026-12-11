@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.design">BPM · Design</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/designer.css">
+</head>
+<body class="shell" data-screen="design">
+  <bpm-sidebar class="sidebar" active="design"></bpm-sidebar>
+
+  <div class="content">
+    <main id="app" class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow" data-i18n="designList.eyebrow">Design</span>
+          <h1 data-i18n="designList.title">Processes</h1>
+        </div>
+        <div class="page-header-side">
+          <button type="button" class="btn-secondary" id="menu-groups" data-i18n="designList.menuGroups" hidden>Menu groups</button>
+          <button type="button" class="btn-primary" id="new-process" data-i18n="designList.newProcess">New process</button>
+        </div>
+      </div>
+
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <section class="card">
+        <table class="table" id="processes-table">
+          <thead>
+            <tr>
+              <th data-i18n="common.process">Process</th>
+              <th data-i18n="designList.group">Group</th>
+              <th data-i18n="common.status">Status</th>
+              <th data-i18n="designList.version">Version</th>
+              <th data-i18n="designList.steps">Steps</th>
+              <th data-i18n="designList.running">Running</th>
+              <th data-i18n="designList.needsAttention">Needs attention</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="processes-body"></tbody>
+        </table>
+        <p class="empty" id="processes-empty" data-i18n="designList.empty" hidden>No process yet. Create the first one.</p>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="process-dialog" class="dialog" aria-labelledby="process-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="process-dialog-title" data-i18n="designList.newProcess">New process</h3>
+      <label class="field"><span data-i18n="common.name">Name</span><input name="name" maxlength="200" autocomplete="off" required></label>
+      <fieldset class="field kind-choice">
+        <legend><span data-i18n="designList.kind">Kind</span> <span class="form-text" data-i18n="designList.kindNow">chosen only now</span></legend>
+        <label class="is-check"><input type="radio" name="kind" value="process" checked> <span data-i18n="common.process">Process</span>
+          <span class="form-text" data-i18n="designList.kindProcessHint">In the menu: people start it.</span></label>
+        <label class="is-check"><input type="radio" name="kind" value="report"> <span data-i18n="designList.kindReport">Report</span>
+          <span class="form-text" data-i18n="designList.kindReportHint">One step, opened from the menu: its page shows data and can be downloaded. Nothing is started or kept.</span></label>
+        <label class="is-check"><input type="radio" name="kind" value="background"> <span data-i18n="designList.kindBackground">Background</span>
+          <span class="form-text" data-i18n="designList.kindBackgroundHint">Not in the menu: started from the background (a schedule on its start step, or the API).</span></label>
+      </fieldset>
+      <p class="form-text" data-i18n="designList.newHint">It starts on design with its start step. Save a version when the design is complete; an administrator takes it live.</p>
+      <p class="form-error" data-error role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-primary" data-i18n="common.create">Create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- The menu groups (Processes → Products, Buying, …): an administrator adds, renames, orders and removes them;
+       a process is put in a group in its settings. Each change is saved at once. -->
+  <dialog id="groups-dialog" class="dialog" aria-labelledby="groups-dialog-title">
+    <div class="form">
+      <h3 id="groups-dialog-title" data-i18n="designList.menuGroups">Menu groups</h3>
+      <p class="form-text" data-i18n="designList.groupsHint">The menu shows Processes → group → its processes and lists. A group shows to whoever can open
+        something in it. Put a process in a group from its Settings.</p>
+      <ul class="list groups-list" id="groups-list"></ul>
+      <p class="empty" id="groups-empty" data-i18n="designList.noGroupYet" hidden>No group yet.</p>
+      <form class="groups-add" id="groups-add" novalidate>
+        <label class="field"><span data-i18n="designList.newGroup">New group</span><input name="name" maxlength="100" autocomplete="off" placeholder="Products" data-i18n-attr="placeholder:designList.groupExample"></label>
+        <button type="submit" class="btn-secondary" data-i18n="common.add">Add</button>
+      </form>
+      <p class="form-error" id="groups-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-primary" id="groups-done" data-i18n="common.done">Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- A process's settings (shared with Administration → Processes) -->
+  <bpm-process-settings id="process-settings"></bpm-process-settings>
+
+  <template id="process-row">
+    <tr>
+      <td data-cell="name"></td>
+      <td data-cell="group"></td>
+      <td data-cell="status"></td>
+      <td data-cell="version"></td>
+      <td data-cell="steps"></td>
+      <td data-cell="running"></td>
+      <td data-cell="note"></td>
+      <td data-cell="settings"></td>
+    </tr>
+  </template>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

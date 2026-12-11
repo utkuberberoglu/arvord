@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.backlog">BPM · Backlog</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/projects.css">
+</head>
+<!-- A project's backlog (?project=ERP): its open sprints with their tickets (the running one first), then the
+     tickets planned nowhere. Dragging a ticket changes its place or the sprint it is in; sprints are made, started,
+     completed and removed here. What the caller may do is the backend's answer. -->
+<body class="shell" data-screen="backlog">
+  <bpm-sidebar class="sidebar" active="projects"></bpm-sidebar>
+
+  <div class="content">
+    <main id="app" class="page">
+      <bpm-project-tabs id="project-tabs" active="backlog"></bpm-project-tabs>
+
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <div class="board-toolbar" id="backlog-toolbar" hidden>
+        <input type="search" id="backlog-search" placeholder="Search the backlog" aria-label="Search the backlog" data-i18n-attr="placeholder:backlogPage.search aria-label:backlogPage.search">
+        <div class="board-people" id="backlog-people" aria-label="Show one person's tickets" data-i18n-attr="aria-label:boardPage.onePerson"></div>
+        <label><input type="checkbox" id="backlog-mine"> <span data-i18n="boardPage.onlyMine">Only my tickets</span></label>
+        <label><span data-i18n="common.type">Type</span> <select id="backlog-type"></select></label>
+        <label><span data-i18n="boardPage.epic">Epic</span> <select id="backlog-epic"></select></label>
+        <span class="save-status" id="backlog-status" role="status"></span>
+      </div>
+
+      <div class="backlog" id="backlog"></div>
+    </main>
+  </div>
+
+  <!-- One window for a sprint's name, goal and end: "Edit sprint" saves them, "Start sprint" also starts it. -->
+  <dialog id="sprint-dialog" class="dialog" aria-labelledby="sprint-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="sprint-dialog-title" data-i18n="backlogPage.startSprint">Start sprint</h3>
+      <p class="form-text" id="sprint-dialog-note" hidden></p>
+      <label class="field"><span data-i18n="common.name">Name</span><input name="name" required maxlength="200" autocomplete="off"></label>
+      <label class="field"><span data-i18n="backlogPage.goal">Goal</span><textarea name="goal" rows="2" maxlength="500" placeholder="What this sprint is for" data-i18n-attr="placeholder:backlogPage.goalHint"></textarea></label>
+      <div class="field"><span data-i18n="backlogPage.ends">Ends</span>
+        <div class="sprint-weeks" id="sprint-weeks">
+          <button type="button" class="btn-link" data-weeks="1" data-i18n="backlogPage.oneWeek">1 week</button>
+          <button type="button" class="btn-link" data-weeks="2" data-i18n="backlogPage.twoWeeks">2 weeks</button>
+          <button type="button" class="btn-link" data-weeks="3" data-i18n="backlogPage.threeWeeks">3 weeks</button>
+          <button type="button" class="btn-link" data-weeks="4" data-i18n="backlogPage.fourWeeks">4 weeks</button>
+        </div>
+        <input type="date" name="end" aria-label="The day the sprint ends" data-i18n-attr="aria-label:backlogPage.endDay">
+      </div>
+      <p class="form-error" data-error role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-primary" data-i18n="backlogPage.startSprint">Start sprint</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="sprint-menu" class="context-menu" role="menu" hidden></div>
+  <bpm-ticket-create id="ticket-create"></bpm-ticket-create>
+  <bpm-sprint-complete id="sprint-complete"></bpm-sprint-complete>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

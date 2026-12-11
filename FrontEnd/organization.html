@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.organization">BPM · Administration · Organization</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/organization.css">
+</head>
+<body class="shell" data-screen="organization">
+  <bpm-sidebar class="sidebar" active="organization"></bpm-sidebar>
+
+  <div class="content">
+    <header class="topbar org-toolbar">
+      <h1 class="org-title" data-i18n="menu.organization">Organization</h1>
+      <label class="org-search">
+        <input id="org-search" type="search" placeholder="Search people, positions, departments" autocomplete="off" aria-label="Search" data-i18n-attr="placeholder:organizationPage.searchPlaceholder aria-label:common.search">
+        <span id="search-hits" class="org-search-hits" aria-live="polite"></span>
+      </label>
+      <span id="save-status" class="save-status" role="status" aria-live="polite"></span>
+      <div class="zoom-group" role="group" aria-label="Zoom" data-i18n-attr="aria-label:zoom.zoom">
+        <button type="button" data-zoom="out" aria-label="Zoom out" data-i18n-attr="aria-label:zoom.out">−</button>
+        <button type="button" data-zoom="reset" id="zoom-level" title="Back to 100%" data-i18n-attr="title:zoom.backTo100">100%</button>
+        <button type="button" data-zoom="in" aria-label="Zoom in" data-i18n-attr="aria-label:zoom.in">+</button>
+        <button type="button" data-zoom="fit" data-i18n="zoom.fit">Fit</button>
+      </div>
+    </header>
+
+    <main id="app" class="org-page">
+      <p id="error" class="error org-error" role="alert" hidden></p>
+
+      <aside class="org-side">
+        <details class="org-section">
+          <summary>
+            <span class="org-swatch is-department" aria-hidden="true"></span>
+            <span class="org-section-title" data-i18n="assigneePicker.departments">Departments</span>
+            <span id="department-count" class="org-count"></span>
+            <button type="button" class="btn-link" data-action="add" data-type="department" data-i18n="organizationPage.add">+ Add</button>
+            <span class="org-break" aria-hidden="true"></span>
+            <span id="department-off-count" class="org-count is-off-chart" hidden></span>
+          </summary>
+          <ul id="department-list" class="entity-list" data-drop="list" data-list="department"></ul>
+        </details>
+
+        <details class="org-section">
+          <summary>
+            <span class="org-swatch is-position" aria-hidden="true"></span>
+            <span class="org-section-title" data-i18n="assigneePicker.positions">Positions</span>
+            <span id="position-count" class="org-count"></span>
+            <button type="button" class="btn-link" data-action="add" data-type="position" data-i18n="organizationPage.add">+ Add</button>
+            <span class="org-break" aria-hidden="true"></span>
+            <span id="position-off-count" class="org-count is-off-chart" hidden></span>
+          </summary>
+          <ul id="position-list" class="entity-list" data-drop="list" data-list="position"></ul>
+        </details>
+
+        <details class="org-section">
+          <summary>
+            <span class="org-swatch" aria-hidden="true"></span>
+            <span class="org-section-title" data-i18n="common.people">People</span>
+            <span id="people-count" class="org-count"></span>
+            <button type="button" class="btn-link" data-action="add" data-type="user" data-i18n="organizationPage.add">+ Add</button>
+            <span class="org-break" aria-hidden="true"></span>
+            <span id="people-off-count" class="org-count is-off-chart" hidden></span>
+          </summary>
+          <ul id="people-list" class="entity-list" data-drop="list" data-list="user"></ul>
+        </details>
+      </aside>
+
+      <section class="org-main">
+        <bpm-zoom-view id="chart-view" class="zoom-surface">
+          <bpm-org-chart id="org-chart" class="org-chart" data-drop="chart"></bpm-org-chart>
+        </bpm-zoom-view>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="department-dialog" class="dialog" aria-labelledby="department-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="department-dialog-title" data-title></h3>
+      <label class="field"><span data-i18n="common.name">Name</span><input name="name" maxlength="200" autocomplete="off"></label>
+      <label class="field"><span data-i18n="organizationPage.parentDepartment">Parent department</span><select name="parentDepartmentId"></select></label>
+      <label class="field"><span data-i18n="assigneePicker.manager">Manager</span><select name="managerUserId"></select></label>
+      <p class="form-error" data-error role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-primary" data-i18n="common.save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="position-dialog" class="dialog" aria-labelledby="position-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="position-dialog-title" data-title></h3>
+      <label class="field"><span data-i18n="common.name">Name</span><input name="name" maxlength="200" autocomplete="off"></label>
+      <label class="field"><span data-i18n="assigneePicker.department">Department</span><select name="departmentId"></select></label>
+      <label class="field"><span data-i18n="organizationPage.reportsTo">Reports to</span><select name="managerPositionId"></select></label>
+      <p class="form-error" data-error role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-primary" data-i18n="common.save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="user-dialog" class="dialog" aria-labelledby="user-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="user-dialog-title" data-title></h3>
+      <label class="field"><span data-i18n="organizationPage.firstName">First name</span><input name="firstName" maxlength="100" autocomplete="off"></label>
+      <label class="field"><span data-i18n="organizationPage.lastName">Last name</span><input name="lastName" maxlength="100" autocomplete="off"></label>
+      <label class="field"><span data-i18n="organizationPage.email">Email</span><input name="email" type="email" maxlength="256" autocomplete="off"></label>
+      <label class="field"><span data-i18n="assigneePicker.position">Position</span><select name="positionId"></select></label>
+      <!-- An existing person's sign-in: whether they can, and the link that sets their password -->
+      <section class="sign-in-box" data-sign-in hidden>
+        <h4 data-i18n="organizationPage.signIn">Sign-in</h4>
+        <p class="form-text" data-sign-in-state></p>
+        <p class="form-text sign-in-link" data-sign-in-link hidden></p>
+        <div class="sign-in-actions">
+          <button type="button" class="btn-link" data-sign-in-copy></button>
+          <button type="button" class="btn-link" data-sign-in-unlock data-i18n="organizationPage.unlock" hidden>Unlock</button>
+        </div>
+      </section>
+      <p class="form-error" data-error role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-primary" data-i18n="common.save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="dialog" aria-labelledby="confirm-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="confirm-dialog-title" data-title></h3>
+      <p class="form-text" data-text></p>
+      <p class="form-error" data-error role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-danger" data-i18n="common.delete">Delete</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Right-click menu of an item (chart or list); entries appear when they apply.
+       Taking something out of the chart is not deleting. -->
+  <div id="context-menu" class="context-menu" role="menu" hidden>
+    <button type="button" role="menuitem" data-menu="remove" data-i18n="organizationPage.removeFromChart">Remove from chart</button>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

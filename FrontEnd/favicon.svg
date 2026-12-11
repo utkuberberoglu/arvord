@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- BPM's tab icon: a flow from its start (white) to its end (the brand's orange dot, as in "BPM."),
+       turning at a right angle like the designer's paths, on the menu's navy. Colours from tokens.css
+       (color-primary, color-on-primary, color-accent); an image cannot read CSS variables. No double hyphen in an XML
+       comment: the image would not draw. -->
+  <rect width="32" height="32" rx="7" fill="#0e1f3d"/>
+  <path d="M9 10.5 H16 V21.5 H22" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="9" cy="10.5" r="3.5" fill="#ffffff"/>
+  <circle cx="23" cy="21.5" r="4" fill="#f37023"/>
+</svg>

@@ -1,0 +1,593 @@
+/* Rich text - a ticket's description and comments (2026-11-06; the model and its DOM: ts/rich-text.ts) and the editor that
+   writes them (<bpm-rich-editor>, ts/components/rich-editor.ts). Our own look: a clear heading scale, a violet-tinted code
+   block with its language, toned panels each with its own round sign, bordered tables with a header row, real check boxes.
+   Every value is a token (tokens.css, --rich-*). Light theme only. */
+
+/* ---- The text (the view, and the editor's surface) ------------------------------------------------------------------ */
+
+.rich-text {
+  min-width: 0;
+  color: var(--color-text-body);
+  font-family: var(--font-body);
+  font-size: var(--text-body-md);
+  font-weight: 400;
+  line-height: var(--leading-body-md);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.rich-text :is(p, h1, h2, h3, ul, ol, blockquote, pre, figure, hr, .rich-panel, .rich-table-box, .rich-image) {
+  margin: 0;
+}
+
+.rich-text :is(p, h1, h2, h3, ul, ol, blockquote, pre, figure, hr, .rich-panel, .rich-table-box, .rich-image)
+  + :is(p, ul, ol, blockquote, pre, figure, hr, .rich-panel, .rich-table-box, .rich-image) {
+  margin-top: var(--rich-block-gap);
+}
+
+.rich-text * + :is(h1, h2, h3) {
+  margin-top: var(--rich-heading-gap);
+}
+
+.rich-text :is(h1, h2, h3) {
+  color: var(--rich-heading-ink);
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+.rich-text h1 { font-size: var(--rich-h1); line-height: var(--rich-h1-leading); }
+.rich-text h2 { font-size: var(--rich-h2); line-height: var(--rich-h2-leading); }
+.rich-text h3 { font-size: var(--rich-h3); line-height: var(--rich-h3-leading); }
+
+.rich-text a {
+  color: var(--rich-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.rich-text strong { font-weight: 700; }
+
+/* `code` in a line (a code block's own is reset below) */
+.rich-text code {
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius-sm);
+  background: var(--rich-inline-code-bg);
+  color: var(--rich-inline-code-ink);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+/* Lists */
+.rich-text :is(ul, ol) {
+  padding-left: var(--rich-list-indent);
+}
+
+.rich-text li + li {
+  margin-top: 2px;
+}
+
+.rich-text li > :is(ul, ol) {
+  margin-top: 2px;
+}
+
+/* A check list: a box in its item's room on the left - a real one in the view (read only), drawn in the editor */
+.rich-text ul[data-list="check"] {
+  padding-left: 0;
+  list-style: none;
+}
+
+.rich-text ul[data-list="check"] > li {
+  position: relative;
+  padding-left: var(--rich-check-indent);
+}
+
+.rich-text ul[data-list="check"] > li[data-checked="true"] {
+  color: var(--rich-check-done-ink);
+}
+
+.rich-text ul[data-list="check"] > li > input[type="checkbox"] {
+  position: absolute;
+  top: 3px;
+  left: 2px;
+  width: var(--rich-check-size);
+  height: var(--rich-check-size);
+  margin: 0;
+  accent-color: var(--rich-check);
+  opacity: 1;
+}
+
+/* Quote */
+.rich-quote {
+  padding: var(--space-sm) var(--space-md);
+  border-left: 4px solid var(--rich-quote-edge);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: var(--rich-quote-bg);
+  color: var(--rich-quote-ink);
+}
+
+/* Code block: monospace on a tinted box, its language above the code */
+.rich-code {
+  overflow-x: auto;
+  max-width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--rich-code-border);
+  border-radius: var(--radius-md);
+  background: var(--rich-code-bg);
+  color: var(--rich-code-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-body-sm);
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.rich-code code {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: inherit;
+}
+
+.rich-code[data-lang]::before {
+  content: attr(data-lang);
+  display: block;
+  margin-bottom: var(--space-xs);
+  color: var(--rich-code-label);
+  font-family: var(--font-heading);
+  font-size: var(--text-eyebrow);
+  font-weight: 700;
+  line-height: var(--leading-eyebrow);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+/* Panels: each tone its own background, border and round sign (white on the tone) */
+:is(.rich-panel, .rich-tone-mark)[data-tone="info"]    { --rich-tone: var(--rich-info);    --rich-tone-bg: var(--rich-info-bg);    --rich-tone-border: var(--rich-info-border); }
+:is(.rich-panel, .rich-tone-mark)[data-tone="note"]    { --rich-tone: var(--rich-note);    --rich-tone-bg: var(--rich-note-bg);    --rich-tone-border: var(--rich-note-border); }
+:is(.rich-panel, .rich-tone-mark)[data-tone="success"] { --rich-tone: var(--rich-success); --rich-tone-bg: var(--rich-success-bg); --rich-tone-border: var(--rich-success-border); }
+:is(.rich-panel, .rich-tone-mark)[data-tone="warning"] { --rich-tone: var(--rich-warning); --rich-tone-bg: var(--rich-warning-bg); --rich-tone-border: var(--rich-warning-border); }
+:is(.rich-panel, .rich-tone-mark)[data-tone="error"]   { --rich-tone: var(--rich-error);   --rich-tone-bg: var(--rich-error-bg);   --rich-tone-border: var(--rich-error-border); }
+
+.rich-panel {
+  position: relative;
+  padding: var(--space-sm) var(--space-md) var(--space-sm) var(--rich-panel-room);
+  border: 1px solid var(--rich-tone-border);
+  border-left: 4px solid var(--rich-tone);
+  border-radius: var(--radius-md);
+  background: var(--rich-tone-bg);
+}
+
+.rich-panel::before,
+.rich-tone-mark::before {
+  display: inline-grid;
+  place-items: center;
+  width: var(--rich-panel-mark);
+  height: var(--rich-panel-mark);
+  border-radius: var(--radius-full);
+  background: var(--rich-tone);
+  color: var(--color-text-inverse);
+  font-family: var(--font-heading);
+  font-size: var(--text-label-sm);
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+}
+
+.rich-panel::before {
+  position: absolute;
+  top: var(--space-sm);
+  left: calc((var(--rich-panel-room) - var(--rich-panel-mark)) / 2 - 2px);
+}
+
+/* The signs (our own): i, a pen, a tick, an exclamation mark, a cross */
+:is(.rich-panel, .rich-tone-mark)[data-tone="info"]::before    { content: "i"; }
+:is(.rich-panel, .rich-tone-mark)[data-tone="note"]::before    { content: "\270E"; }
+:is(.rich-panel, .rich-tone-mark)[data-tone="success"]::before { content: "\2713"; }
+:is(.rich-panel, .rich-tone-mark)[data-tone="warning"]::before { content: "!"; }
+:is(.rich-panel, .rich-tone-mark)[data-tone="error"]::before   { content: "\2715"; }
+
+/* Divider */
+.rich-rule {
+  height: var(--rich-rule-height);
+  border: 0;
+  background: var(--rich-rule);
+}
+
+/* Table: a wide one scrolls inside its own box, never the page */
+.rich-table-box {
+  overflow-x: auto;
+  max-width: 100%;
+  border: 1px solid var(--rich-table-border);
+  border-radius: var(--radius-md);
+}
+
+.rich-table-box:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+
+.rich-table {
+  min-width: 100%;
+  border-collapse: collapse;
+  border-style: hidden; /* the box draws the outer line */
+}
+
+.rich-table :is(th, td) {
+  min-width: var(--rich-cell-min-width);
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--rich-table-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.rich-table th {
+  background: var(--rich-table-head-bg);
+  color: var(--rich-table-head-ink);
+  font-weight: 600;
+}
+
+.rich-table tr:nth-child(even) > td {
+  background: var(--rich-table-stripe);
+}
+
+/* Pictures */
+.rich-image img {
+  display: block;
+  max-width: 100%;
+  max-height: var(--rich-image-max-height);
+  height: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.rich-image.is-missing {
+  padding: var(--space-sm) var(--space-md);
+  border: 1px dashed var(--color-border-hover);
+  border-radius: var(--radius-md);
+  background: var(--rich-missing-bg);
+  color: var(--rich-missing-ink);
+  font-size: var(--text-body-sm);
+  font-style: italic;
+}
+
+/* ---- The editor ------------------------------------------------------------------------------------------------------ */
+
+.rich-editor {
+  position: relative; /* the "@" list and the popover open over it */
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-body);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.rich-editor:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+}
+
+/* The toolbar wraps on a narrow screen (390 px: two or three rows, never a sideways scroll) */
+.rich-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--space-xs);
+  padding: var(--space-xs);
+  border-bottom: 1px solid var(--color-border);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--rich-toolbar-bg);
+}
+
+.rich-tool-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+
+.rich-tool-group + .rich-tool-group {
+  padding-left: var(--space-xs);
+  border-left: 1px solid var(--rich-toolbar-line);
+}
+
+.rich-tool-group.is-context {
+  padding: 2px var(--space-xs);
+  border-left: 0;
+  border-radius: var(--radius);
+  background: var(--rich-context-bg);
+}
+
+.rich-tool-group[hidden] {
+  display: none;
+}
+
+.rich-tool {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--rich-tool-size);
+  height: var(--rich-tool-size);
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--rich-tool-ink);
+  font-family: var(--font-heading);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.rich-tool:hover:not(:disabled) {
+  background: var(--rich-tool-hover-bg);
+}
+
+.rich-tool[aria-pressed="true"] {
+  background: var(--rich-tool-active-bg);
+  color: var(--rich-tool-active-ink);
+}
+
+.rich-tool:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.rich-tool:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 1px;
+}
+
+.rich-tool[hidden] {
+  display: none;
+}
+
+.rich-tool.is-text {
+  font-size: var(--text-label-sm);
+  white-space: nowrap;
+}
+
+.rich-tool[data-command="bold"] { font-weight: 800; }
+.rich-tool[data-command="italic"] { font-style: italic; font-family: var(--font-body); }
+.rich-tool[data-command="underline"] { text-decoration: underline; }
+.rich-tool[data-command="strike"] { text-decoration: line-through; }
+
+.rich-icon {
+  width: var(--rich-icon-size);
+  height: var(--rich-icon-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The selects and the language box (inside a form's .field they keep the toolbar's size) */
+.rich-editor .rich-toolbar :is(select, input) {
+  min-height: var(--rich-tool-size);
+  height: var(--rich-tool-size);
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--rich-tool-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body-sm);
+  font-weight: 400;
+}
+
+.rich-editor .rich-toolbar .rich-language {
+  width: 9em;
+}
+
+/* The surface */
+.rich-surface {
+  position: relative;
+  min-height: var(--rich-editor-min-height);
+  max-height: var(--rich-editor-max-height);
+  overflow-y: auto;
+  padding: var(--space-sm) var(--space-md);
+  outline: none;
+}
+
+.rich-surface.is-empty::before {
+  content: attr(data-placeholder);
+  position: absolute;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.rich-surface .mention {
+  cursor: default;
+}
+
+.rich-surface .rich-image {
+  cursor: default;
+}
+
+/* The editor's own check box: in the item's room, a click on it ticks it */
+.rich-surface ul[data-list="check"] > li::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 2px;
+  box-sizing: border-box;
+  width: var(--rich-check-size);
+  height: var(--rich-check-size);
+  border: 2px solid var(--rich-check-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.rich-surface ul[data-list="check"] > li[data-checked="true"]::before {
+  content: "\2713";
+  display: grid;
+  place-items: center;
+  border-color: var(--rich-check);
+  background: var(--rich-check);
+  color: var(--color-text-inverse);
+  font-size: var(--text-label-sm);
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* The "@" list: under the caret (placed by the editor) */
+.rich-editor > .mention-menu {
+  bottom: auto;
+  margin: 0;
+}
+
+/* The popover under the toolbar: a link's address, a panel's tone, a picture */
+.rich-popover {
+  position: absolute;
+  left: var(--space-xs);
+  z-index: 11;
+  width: var(--rich-popover-width);
+  max-width: calc(100% - 2 * var(--space-xs));
+  padding: var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-2);
+}
+
+.rich-popover[hidden] {
+  display: none;
+}
+
+.rich-link-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.rich-link-form input {
+  flex: 1 1 100%;
+  min-width: 0;
+  min-height: var(--button-height-compact);
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius);
+  color: var(--color-text-body);
+  font: inherit;
+}
+
+.rich-link-form :is(.btn-primary, .btn-secondary) {
+  height: var(--button-height-compact);
+  padding: 0 var(--button-pad-compact);
+}
+
+.rich-popover-error {
+  flex: 1 1 100%;
+  color: var(--color-on-error-bg);
+  font-size: var(--text-label-sm);
+}
+
+.rich-popover-note {
+  margin: 0 0 var(--space-sm);
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+}
+
+.rich-tones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.rich-tone {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-body-sm);
+  cursor: pointer;
+}
+
+.rich-tone:hover,
+.rich-tone:focus-visible {
+  border-color: var(--color-border-strong);
+  background: var(--color-tint-hover);
+}
+
+.rich-pictures-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.rich-pictures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--rich-picture-size), 1fr));
+  gap: var(--space-xs);
+  width: 100%;
+  max-height: calc(3 * var(--rich-picture-size) + 3 * var(--space-lg));
+  overflow-y: auto;
+}
+
+.rich-picture {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+  cursor: pointer;
+}
+
+.rich-picture:hover,
+.rich-picture:focus-visible {
+  border-color: var(--color-cobalt);
+}
+
+.rich-picture img {
+  width: 100%;
+  height: var(--rich-picture-size);
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.rich-picture span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rich-editor-status {
+  margin: 0;
+  padding: 0 var(--space-md) var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+}
+
+.rich-editor-status[hidden] {
+  display: none;
+}
+
+/* On the ticket page */
+.ticket-comment-form .rich-editor {
+  align-self: stretch;
+}
+
+/* The History: what a long text said before, in words (never its stored form) */
+.ticket-history-was {
+  color: var(--color-text-muted);
+}

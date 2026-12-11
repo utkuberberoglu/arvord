@@ -1,0 +1,31 @@
+<Project>
+
+  <!-- The build rules of process code (App.Processes), owned by the product: an update changes this file, never the
+       customer's App.Processes.csproj, which only imports it (release/product-paths.txt says who owns what). -->
+
+  <!-- The .NET version process code builds for is the product's: set here, after the customer's csproj, so an update
+       moves it with the core (the csproj's own TargetFramework line is overridden). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)App.Sdk\App.Sdk.csproj" />
+  </ItemGroup>
+
+  <!-- Page folders (page.html/css/js/config), components and the stylesheets a folder's pages share (<Folder>/Styles/*.css,
+       served at /processes/styles/<Folder>/<name>.css) travel with the build (the API reads them from its output outside
+       Development). -->
+  <ItemGroup>
+    <None Update="**\Pages\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="**\Components\*.js" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="**\Styles\*.css" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- A process's data migrations (<Process>/Migrations/*.sql) are part of its code: embedded in the assembly, run
+       once each at start (SDK 1.7). -->
+  <ItemGroup>
+    <EmbeddedResource Include="**\Migrations\*.sql" />
+  </ItemGroup>
+
+</Project>

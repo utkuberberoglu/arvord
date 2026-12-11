@@ -1,0 +1,16 @@
+﻿<section class="bpm-section" data-bpm-section="" data-columns="4">
+  <h2 class="bpm-section-title">Find</h2>
+  <div class="bpm-grid">
+    <bpm-field name="Customer"></bpm-field>
+    <bpm-field name="Item"></bpm-field>
+    <bpm-field name="Period"></bpm-field>
+    <bpm-field name="Show"></bpm-field>
+    <bpm-field name="From"></bpm-field>
+    <bpm-field name="To"></bpm-field>
+  </div>
+</section>
+<section class="bpm-section" data-bpm-section="" data-columns="1">
+  <div class="bpm-grid">
+    <bpm-tree command="rows" columns="No,Customer,TheirOrderNo,Started,Lines,Amount,Delivery,Where" labels="No.,Customer,Their order No.,Started,Lines,Amount,Delivered,Where it is" empty="No sales match. Change the customer, the item, the period or Show above." loading="Loading sales…"></bpm-tree>
+  </div>
+</section>

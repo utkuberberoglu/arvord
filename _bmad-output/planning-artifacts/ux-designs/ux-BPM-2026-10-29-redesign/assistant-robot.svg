@@ -1,0 +1,51 @@
+<!--
+  The assistant's picture (user request 2026-11-07: a friendly robot; it replaced Sally's flow line with a spark).
+  FrontEnd/assistant.png is made from this drawing: the browser draws it at 256 x 256, twice the pixels (512 x 512 PNG).
+  It is shown cut to a circle (an avatar), so everything that matters sits inside the circle. The colours are the
+  product's tokens copied by hand (an image reads no CSS): navy --color-primary, orange --color-accent, the background
+  --color-cobalt-soft; the eyes' light blue is the picture's own. Our own drawing: no other product's robot.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <rect width="256" height="256" fill="#e0eafa"/>
+  <!-- The robot a little larger, so that it reads at an avatar's small sizes too -->
+  <g transform="translate(128 140) scale(1.08) translate(-128 -140)">
+
+  <!-- Shoulders and a light on the chest -->
+  <path d="M54 256 C54 214 86 198 128 198 C170 198 202 214 202 256 Z" fill="#0d2e4e"/>
+  <rect x="96" y="214" width="64" height="26" rx="13" fill="#1d4673"/>
+  <circle cx="114" cy="227" r="6" fill="#ff4013"/>
+  <circle cx="134" cy="227" r="6" fill="#7fd0ff"/>
+  <circle cx="150" cy="227" r="4" fill="#ffffff" opacity=".8"/>
+
+  <!-- Neck -->
+  <rect x="110" y="180" width="36" height="24" rx="8" fill="#b8c9e2"/>
+
+  <!-- Antenna -->
+  <rect x="124" y="42" width="8" height="30" rx="4" fill="#0d2e4e"/>
+  <circle cx="128" cy="40" r="13" fill="#ff4013"/>
+  <circle cx="123" cy="35" r="4" fill="#ffffff" opacity=".75"/>
+
+  <!-- Ears -->
+  <rect x="38" y="106" width="24" height="46" rx="11" fill="#ff4013"/>
+  <rect x="194" y="106" width="24" height="46" rx="11" fill="#ff4013"/>
+
+  <!-- Head -->
+  <rect x="54" y="68" width="148" height="122" rx="46" fill="#ffffff" stroke="#0d2e4e" stroke-width="6"/>
+
+  <!-- The face's screen -->
+  <rect x="74" y="90" width="108" height="80" rx="32" fill="#0d2e4e"/>
+
+  <!-- Eyes, each with a shine -->
+  <ellipse cx="106" cy="124" rx="12" ry="15" fill="#7fd0ff"/>
+  <ellipse cx="150" cy="124" rx="12" ry="15" fill="#7fd0ff"/>
+  <circle cx="110" cy="118" r="4.5" fill="#ffffff"/>
+  <circle cx="154" cy="118" r="4.5" fill="#ffffff"/>
+
+  <!-- Smile -->
+  <path d="M113 148 Q128 160 143 148" fill="none" stroke="#7fd0ff" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Cheeks -->
+  <ellipse cx="88" cy="150" rx="8" ry="5" fill="#ff8a6b" opacity=".9"/>
+  <ellipse cx="168" cy="150" rx="8" ry="5" fill="#ff8a6b" opacity=".9"/>
+  </g>
+</svg>

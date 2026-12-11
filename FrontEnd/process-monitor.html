@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.process Monitor">BPM · Administration · Process monitor</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<!-- The administrators' Process monitor (Sally, 2026-10-04): the newest processes by status or by trouble,
+     as many as chosen; a row opens the process. The view and the count are in the address. -->
+<body class="shell" data-screen="process-monitor">
+  <bpm-sidebar class="sidebar" active="process-monitor"></bpm-sidebar>
+
+  <div class="content">
+    <main id="app" class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow" data-i18n="menu.administration">Administration</span>
+          <h1 data-i18n="menu.processMonitor">Process monitor</h1>
+        </div>
+      </div>
+
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <!-- Filters: one process and/or a person (who started it, or who it waits on). A plain GET form: the
+           filters live in the address with the view and the count. -->
+      <form class="card monitor-filters" id="filters" action="process-monitor.html" method="get">
+        <label class="field"><span data-i18n="common.process">Process</span>
+          <select name="process" id="filter-process">
+            <option value="" data-i18n="processMonitor.allProcesses">All processes</option>
+          </select>
+        </label>
+        <label class="field monitor-person"><span data-i18n="common.person">Person</span>
+          <input name="person" id="filter-person" type="search" placeholder="Started by, or waiting on…" data-i18n-attr="placeholder:pages.personPlaceholder" autocomplete="off">
+        </label>
+        <input type="hidden" name="view" id="filter-view">
+        <input type="hidden" name="take" id="filter-take">
+        <div class="monitor-filter-actions">
+          <button class="btn-primary" type="submit" data-i18n="pages.filter">Filter</button>
+          <!-- Always in place (the row never shifts); usable only while a filter is on -->
+          <button class="btn-secondary" type="button" id="filter-clear" title="Show every process and person again" data-i18n="pages.clear" data-i18n-attr="title:processMonitor.clearHint">× Clear</button>
+        </div>
+      </form>
+
+      <!-- The list (shared with a process's own page): views, how many, the table -->
+      <bpm-process-list id="list"></bpm-process-list>
+    </main>
+  </div>
+
+  <!-- One process's settings (Sally, 2026-10-04): who can act on each waiting step (give it to someone); apart,
+       in a danger zone, cancelling the process for good. × and Esc close the window, as Done does. -->
+  <dialog id="settings-dialog" class="dialog settings-dialog" aria-labelledby="settings-title">
+    <div class="form">
+      <header class="settings-head">
+        <span class="eyebrow" data-i18n="processMonitor.settings">Process settings</span>
+        <h3 id="settings-title"></h3>
+        <button type="button" class="dialog-close" data-close aria-label="Close" title="Close" data-i18n-attr="aria-label:common.close title:common.close">×</button>
+      </header>
+      <section class="settings-section">
+        <h4 class="design-panel-heading" data-i18n="processMonitor.waitingSteps">Waiting steps</h4>
+        <div id="settings-steps" class="settings-steps"></div>
+      </section>
+      <section class="danger-zone" aria-labelledby="danger-title">
+        <h4 id="danger-title" data-i18n="processMonitor.cancelProcess">Cancel process</h4>
+        <p id="danger-text"></p>
+        <button type="button" class="btn-danger-outline" id="settings-cancel-process"></button>
+      </section>
+      <div class="form-actions">
+        <button type="button" class="btn-primary" data-close data-i18n="common.done">Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="cancel-dialog" class="dialog" aria-labelledby="cancel-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="cancel-dialog-title" data-i18n="processMonitor.cancelAsk">Cancel this process?</h3>
+      <p class="form-text" data-text></p>
+      <p class="form-error" data-error role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="processMonitor.keepIt">Keep it</button>
+        <button type="submit" class="btn-danger" data-i18n="processMonitor.cancelProcess">Cancel process</button>
+      </div>
+    </form>
+  </dialog>
+
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

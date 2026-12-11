@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.reports">BPM · Reports</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/projects.css">
+</head>
+<!-- A project's reports (?project=ERP&report=<kind>): the sprint's (&sprint=<id>: a sprint's burndown and the last closed
+     sprints' velocity, in story points; the project needs Sprints and Estimation, without them the page says why), a
+     version's (&version=<id>), the components, the time logged, each person's work and the flow (&from=&to= days; the time
+     report also &group=&person=), each drawn and then as numbers (2026-12-10, README "To do" 6 C-F). -->
+<body class="shell" data-screen="reports">
+  <bpm-sidebar class="sidebar" active="projects"></bpm-sidebar>
+
+  <div class="content">
+    <main id="app" class="page">
+      <bpm-project-tabs id="project-tabs" active="reports"></bpm-project-tabs>
+
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <div class="board-toolbar reports-tools" id="reports-bar">
+        <label><span data-i18n="reportsPage.report">Report</span> <select id="reports-kind">
+          <option value="sprint" data-i18n="reportsPage.kindSprint">Sprint</option>
+          <option value="version" data-i18n="reportsPage.kindVersion">Version</option>
+          <option value="components" data-i18n="reportsPage.kindComponents">Components</option>
+          <option value="time" data-i18n="reportsPage.kindTime">Time</option>
+          <option value="performance" data-i18n="reportsPage.kindPerformance">Performance</option>
+          <option value="flow" data-i18n="reportsPage.kindFlow">Flow</option>
+        </select></label>
+        <label id="reports-sprint-pick" hidden><span data-i18n="ticketsPage.sprint">Sprint</span> <select id="reports-sprint"></select></label>
+        <label id="reports-version-pick" hidden><span data-i18n="reportsPage.version">Version</span> <select id="reports-version"></select></label>
+        <label id="reports-from-pick" hidden><span data-i18n="reportsPage.from">From</span> <input type="date" id="reports-from"></label>
+        <label id="reports-to-pick" hidden><span data-i18n="reportsPage.to">To</span> <input type="date" id="reports-to"></label>
+        <label id="reports-group-pick" hidden><span data-i18n="reportsPage.groupBy">Group by</span> <select id="reports-group">
+          <option value="person" data-i18n="reportsPage.byPerson">Person</option>
+          <option value="ticket" data-i18n="reportsPage.byTicket">Ticket</option>
+          <option value="component" data-i18n="reportsPage.byComponent">Component</option>
+          <option value="version" data-i18n="reportsPage.byVersion">Version</option>
+          <option value="day" data-i18n="reportsPage.byDay">Day</option>
+          <option value="week" data-i18n="reportsPage.byWeek">Week</option>
+        </select></label>
+        <label id="reports-person-pick" hidden><span data-i18n="reportsPage.person">Person</span> <select id="reports-person"></select></label>
+        <span id="reports-downloads" hidden></span>
+      </div>
+
+      <div class="reports" id="reports" hidden>
+        <section class="card" aria-labelledby="burndown-title">
+          <header>
+            <h2 id="burndown-title" data-i18n="reportsPage.burndown">Burndown</h2>
+            <p class="ticket-note" data-i18n="reportsPage.burndownText">Story points still open in the sprint at the end of each day, against a straight line to 0 on its end day.</p>
+          </header>
+          <div class="reports-body">
+            <p class="ticket-note" id="burndown-none" hidden data-i18n="reportsPage.noSprintStarted">No sprint has started yet: start one in the backlog.</p>
+            <div class="reports-shown" id="burndown-shown">
+              <p class="form-text" id="burndown-meta"></p>
+              <ul class="reports-legend">
+                <li><span class="reports-key is-remaining"></span><span data-i18n="reportsPage.pointsStillOpen">Points still open</span></li>
+                <li><span class="reports-key is-guide"></span><span data-i18n="reportsPage.guide">Guide to the end day</span></li>
+              </ul>
+              <div id="burndown-chart"></div>
+              <details class="reports-numbers">
+                <summary data-i18n="reportsPage.numbers">The numbers</summary>
+                <table class="table">
+                  <thead><tr><th scope="col" data-i18n="ticketPage.day">Day</th><th scope="col" class="num" data-i18n="reportsPage.pointsOpen">Points open</th></tr></thead>
+                  <tbody id="burndown-rows"></tbody>
+                </table>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="velocity-title">
+          <header>
+            <h2 id="velocity-title" data-i18n="reportsPage.velocity">Velocity</h2>
+            <p class="ticket-note" data-i18n="reportsPage.velocityText">The story points each of the last closed sprints took on when it started, and what it completed.</p>
+          </header>
+          <div class="reports-body">
+            <p class="ticket-note" id="velocity-none" hidden data-i18n="reportsPage.noSprintCompleted">No sprint is completed yet: its points show here then.</p>
+            <div class="reports-shown" id="velocity-shown">
+              <ul class="reports-legend">
+                <li><span class="reports-key is-committed"></span><span data-i18n="reportsPage.committed">Committed</span></li>
+                <li><span class="reports-key is-completed"></span><span data-i18n="reportsPage.completed">Completed</span></li>
+              </ul>
+              <div id="velocity-chart"></div>
+              <details class="reports-numbers">
+                <summary data-i18n="reportsPage.numbers">The numbers</summary>
+                <table class="table">
+                  <thead><tr><th scope="col" data-i18n="ticketsPage.sprint">Sprint</th><th scope="col" class="num" data-i18n="reportsPage.committed">Committed</th><th scope="col" class="num" data-i18n="reportsPage.completed">Completed</th></tr></thead>
+                  <tbody id="velocity-rows"></tbody>
+                </table>
+              </details>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- The other reports, drawn by reports.ts into cards here -->
+      <div class="reports" id="report-other" hidden></div>
+
+      <div class="empty" id="reports-empty" hidden>
+        <p id="reports-empty-text"></p>
+        <a class="btn-secondary" id="reports-back" hidden data-i18n="reportsPage.backToBoard">Back to the board</a>
+      </div>
+    </main>
+  </div>
+
+  <bpm-ticket-create id="ticket-create"></bpm-ticket-create>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

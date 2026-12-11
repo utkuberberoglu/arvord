@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.projects">BPM · Projects</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/projects.css">
+</head>
+<!-- The work tracker's projects: the ones the caller may see (the backend decides) - the active ones or the archived
+     ones (?archived=true) -, narrowed by category; creating one from a template, independent or on a company setup; the
+     trash. A row opens the project's board. -->
+<body class="shell" data-screen="projects">
+  <bpm-sidebar class="sidebar" active="projects"></bpm-sidebar>
+
+  <div class="content">
+    <main id="app" class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow" data-i18n="projectsPage.workTracking">Work tracking</span>
+          <h1 data-i18n="projectsPage.title">Projects</h1>
+        </div>
+        <button type="button" class="btn-primary" id="new-project" hidden data-i18n="projectsPage.newProject">New project</button>
+      </div>
+
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <div class="board-toolbar projects-toolbar">
+        <nav class="design-tabs" aria-label="Which projects" data-i18n-attr="aria-label:projectsPage.which">
+          <a href="projects.html" id="projects-active" data-i18n="projectsPage.active">Active</a>
+          <a href="projects.html?archived=true" id="projects-archived" data-i18n="projectsPage.archived">Archived</a>
+        </nav>
+        <label id="projects-category-field" hidden><span data-i18n="projectsPage.category">Category</span> <select id="projects-category"></select></label>
+        <button type="button" class="btn-secondary projects-trash" id="projects-trash" hidden data-i18n="projectsPage.trash">Trash</button>
+      </div>
+
+      <section class="card">
+        <table class="table" id="projects-table">
+          <thead>
+            <tr>
+              <th data-i18n="projectsPage.code">Code</th>
+              <th data-i18n="common.name">Name</th>
+              <th data-i18n="projectsPage.worksIn">Works in</th>
+              <th data-i18n="projectsPage.lead">Lead</th>
+              <th class="num" data-i18n="projectsPage.openTickets">Open tickets</th>
+              <th class="num" data-i18n="projectsPage.mine">Mine</th>
+            </tr>
+          </thead>
+          <tbody id="projects-body"></tbody>
+        </table>
+        <p class="empty" id="projects-empty" hidden></p>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="project-dialog" class="dialog is-project" aria-labelledby="project-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="project-dialog-title" data-i18n="projectsPage.newProject">New project</h3>
+      <div class="field" role="group" aria-labelledby="project-templates-label">
+        <span id="project-templates-label" data-i18n="projectsPage.startFrom">Start from</span>
+        <div class="project-templates" id="project-templates"></div>
+        <span class="field-hint" id="project-templates-none" hidden data-i18n="projectsPage.noTemplate">There is no project template yet: an administrator makes them in Administration → Work tracking.</span>
+      </div>
+      <div class="field" role="radiogroup" aria-labelledby="project-kind-label">
+        <span id="project-kind-label" data-i18n="projectsPage.howSetUp">How is it set up?</span>
+        <div class="project-kinds">
+          <label class="project-kind" data-kind="independent">
+            <input type="radio" name="kind" value="independent" checked>
+            <span class="project-template-head"><strong data-i18n="projectsPage.independent">Independent project</strong></span>
+            <span class="project-template-text" data-i18n="projectsPage.independentText">Its administrators set up its ticket types, workflows and fields. The template gives the first ones.</span>
+          </label>
+          <label class="project-kind" data-kind="shared">
+            <input type="radio" name="kind" value="shared">
+            <span class="project-template-head"><strong data-i18n="projectsPage.sharedSetup">Shared setup</strong></span>
+            <span class="project-template-text" data-i18n="projectsPage.sharedText">It uses a company setup: its types, workflows and fields come from Administration, the same for every project that shares it.</span>
+            <span class="project-kind-note" id="project-setups-none" hidden data-i18n="projectsPage.noSetup">There is no company setup yet: an administrator makes them in Administration → Work tracking.</span>
+          </label>
+        </div>
+      </div>
+      <label class="field" id="project-setup-field" hidden><span data-i18n="projectsPage.companySetup">Company setup</span><select name="setup"></select>
+        <span class="field-hint" data-i18n="projectsPage.featuresOnly">The template then gives only its features.</span>
+      </label>
+      <div class="form-row">
+        <label class="field"><span data-i18n="common.name">Name</span><input name="name" required maxlength="200" autocomplete="off"></label>
+        <label class="field"><span data-i18n="projectsPage.code">Code</span><input name="code" required maxlength="10" autocomplete="off" autocapitalize="characters">
+          <span class="field-hint" id="code-hint" data-i18n="projectsPage.codeHint">Its tickets are numbered with it.</span>
+        </label>
+      </div>
+      <div class="form-row">
+        <label class="field"><span data-i18n="projectsPage.lead">Lead</span><select name="lead" required></select></label>
+        <label class="field"><span data-i18n="projectsPage.category">Category</span><select name="category"></select></label>
+      </div>
+      <div class="field" role="group" aria-labelledby="project-tone-label">
+        <span id="project-tone-label" data-i18n="projectsPage.colour">Colour</span>
+        <bpm-tone-picker id="project-tone"></bpm-tone-picker>
+      </div>
+      <label class="field"><span data-i18n="projectsPage.description">Description</span><textarea name="description" rows="2" maxlength="2000" placeholder="What the project is for (optional)" data-i18n-attr="placeholder:projectsPage.descriptionHint"></textarea></label>
+      <div class="field"><span data-i18n="projectsPage.workers">Who works on it</span><bpm-assignee-picker id="project-workers"></bpm-assignee-picker>
+        <span class="field-hint" data-i18n="projectsPage.workersHint">They can open and move its tickets. Nobody named: the lead and administrators only, plus whoever the default access lets in.</span>
+      </div>
+      <p class="form-error" data-error role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-primary" data-i18n="common.create">Create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- The projects removed to the trash (for someone who may create projects), each with "Restore". -->
+  <dialog id="trash-dialog" class="dialog is-wide" aria-labelledby="trash-dialog-title">
+    <div class="form">
+      <h3 id="trash-dialog-title" data-i18n="projectsPage.trash">Trash</h3>
+      <p class="form-text" data-i18n="projectsPage.trashText">Projects removed from the list. One brought back returns with its tickets.</p>
+      <ul class="project-trash" id="trash-list"></ul>
+      <p class="empty" id="trash-empty" hidden data-i18n="projectsPage.trashEmpty">The trash is empty.</p>
+      <p class="form-error" data-error role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.close">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <template id="project-row">
+    <tr>
+      <td data-cell="code"></td>
+      <td data-cell="name"></td>
+      <td data-cell="method"></td>
+      <td data-cell="lead"></td>
+      <td class="num" data-cell="open"></td>
+      <td class="num" data-cell="mine"></td>
+    </tr>
+  </template>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

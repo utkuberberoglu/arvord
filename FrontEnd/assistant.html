@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.assistant">BPM · Administration · Assistant</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/assistant.css">
+</head>
+<!-- The administrators' Assistant page (user decision 2026-11-07): the computers the assistant's model runs on - each the
+     customer's own Windows PC with the Arvord AI app, connected out to this server. A card per computer (its state, its
+     switch, its model, how fast it answers) and the card that connects one (the app's download and a code to paste). -->
+<body class="shell" data-screen="assistant">
+  <bpm-sidebar class="sidebar" active="assistant"></bpm-sidebar>
+
+  <div class="content">
+    <main id="app" class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow" data-i18n="menu.administration">Administration</span>
+          <h1 data-i18n="menu.assistant">Assistant</h1>
+        </div>
+        <button type="button" class="btn-secondary" id="connect-another" data-i18n="assistantPage.connectAnother" hidden>Connect another computer</button>
+      </div>
+
+      <div class="assistant-page">
+        <p class="form-text assistant-intro" id="intro"></p>
+        <p id="error" class="error" role="alert" hidden></p>
+
+        <div class="assistant-page" id="machines"></div>
+
+        <section class="card assistant-card" id="connect" hidden>
+          <header><h2 data-i18n="assistantPage.connectComputer">Connect a computer</h2></header>
+          <div class="assistant-body">
+            <p data-i18n="assistantPage.connectAbout">A Windows 10 or 11 computer of yours runs the assistant's model. The more memory it has, the better the model it
+              can run; a graphics card makes it faster.</p>
+            <ol class="assistant-steps">
+              <li>
+                <p data-i18n="assistantPage.downloadStep">Download the app on that computer:</p>
+                <a class="btn-secondary" id="download" download data-i18n="assistantPage.downloadApp">Download ArvordAI.exe</a>
+                <p class="form-text" id="no-app" hidden><span data-i18n="assistantPage.noApp">This installation has no app to give yet: build it with</span>
+                  <code>release\build-assistant-app.ps1</code>.</p>
+              </li>
+              <li>
+                <p><span data-i18n="assistantPage.pasteStep">Run it and paste this code. It works once, until</span> <span id="code-until"></span>.</p>
+                <div class="assistant-code">
+                  <code id="code">…</code>
+                  <button type="button" class="btn-secondary" id="copy-code" data-i18n="common.copy">Copy</button>
+                  <button type="button" class="btn-link" id="new-code" data-i18n="assistantPage.newCode">New code</button>
+                </div>
+              </li>
+              <li>
+                <p data-i18n="assistantPage.connectsStep">The app gets its model program (about 1.6 GB) and connects. This page shows the computer by itself; then
+                  choose its model.</p>
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        <!-- What an administrator needs to know to set the assistant up and keep it running (user request 2026-11-07), told
+             with pictures (our own drawings; their colours are the tokens, css/assistant.css .fig-*). -->
+        <details class="card assistant-guide" id="guide">
+          <summary data-i18n="assistantPage.guideTitle">How to use the assistant</summary>
+          <div class="assistant-body">
+            <h3 data-i18n="assistantPage.howItWorks">How it works</h3>
+            <figure class="assistant-figure">
+              <div class="assistant-figure-wide">
+              <svg viewBox="0 18 720 200" role="img" aria-labelledby="fig-how">
+                <title id="fig-how" data-i18n="assistantPage.figHow">People ask in Chat; the Arvord server finds what that person may see and asks your AI computer,
+                  which connects out to the server.</title>
+                <defs>
+                  <marker id="fig-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M0,0 L10,5 L0,10 z" class="fig-arrow-head" />
+                  </marker>
+                  <clipPath id="fig-face-how"><circle cx="610" cy="96" r="17" /></clipPath>
+                  <clipPath id="fig-face-chat"><circle cx="40" cy="127" r="11" /></clipPath>
+                </defs>
+
+                <!-- People, in Chat -->
+                <rect x="10" y="30" width="190" height="140" rx="14" class="fig-box" />
+                <text x="105" y="56" text-anchor="middle" font-size="14" class="fig-title" data-i18n="assistantPage.figPeople">People, in Chat</text>
+                <rect x="58" y="72" width="128" height="26" rx="13" class="fig-soft" />
+                <text x="122" y="89" text-anchor="middle" font-size="11.5" class="fig-text" data-i18n="assistantPage.figWhere">Where is 1042?</text>
+                <image href="assistant.png" x="29" y="116" width="22" height="22" clip-path="url(#fig-face-chat)" />
+                <rect x="56" y="114" width="134" height="26" rx="13" class="fig-panel" />
+                <text x="123" y="131" text-anchor="middle" font-size="11.5" class="fig-text" data-i18n="assistantPage.figWaits">It waits for Can.</text>
+
+                <!-- The server -->
+                <rect x="265" y="30" width="190" height="140" rx="14" class="fig-box" />
+                <text x="360" y="56" text-anchor="middle" font-size="14" class="fig-title" data-i18n="assistantPage.figServer">Your Arvord server</text>
+                <path d="M360 72 l26 10 v18 c0 16 -11 27 -26 33 c-15 -6 -26 -17 -26 -33 v-18 z" class="fig-navy" />
+                <path d="M349 102 l8 8 l15 -16" class="fig-check" />
+                <text x="360" y="152" text-anchor="middle" font-size="11.5" class="fig-muted" data-i18n="assistantPage.figFinds1">finds what this person</text>
+                <text x="360" y="166" text-anchor="middle" font-size="11.5" class="fig-muted" data-i18n="assistantPage.figFinds2">may see, then asks</text>
+
+                <!-- The AI computer -->
+                <rect x="520" y="30" width="190" height="140" rx="14" class="fig-box" />
+                <text x="615" y="56" text-anchor="middle" font-size="14" class="fig-title" data-i18n="assistantPage.figComputer">Your AI computer</text>
+                <rect x="574" y="70" width="72" height="50" rx="6" class="fig-navy" />
+                <image href="assistant.png" x="593" y="79" width="34" height="34" clip-path="url(#fig-face-how)" />
+                <rect x="603" y="120" width="14" height="8" class="fig-navy" />
+                <rect x="590" y="128" width="40" height="4" rx="2" class="fig-navy" />
+                <text x="615" y="152" text-anchor="middle" font-size="11.5" class="fig-muted" data-i18n="assistantPage.figApp1">the Arvord AI app</text>
+                <text x="615" y="166" text-anchor="middle" font-size="11.5" class="fig-muted" data-i18n="assistantPage.figApp2">and its model</text>
+
+                <!-- The ways between them -->
+                <line x1="204" y1="100" x2="261" y2="100" class="fig-line" marker-start="url(#fig-arrow)" marker-end="url(#fig-arrow)" />
+                <text x="232" y="90" text-anchor="middle" font-size="10.5" class="fig-muted" data-i18n="assistantPage.figAsk">ask</text>
+                <text x="232" y="118" text-anchor="middle" font-size="10.5" class="fig-muted" data-i18n="assistantPage.figAnswer">answer</text>
+                <line x1="516" y1="100" x2="459" y2="100" class="fig-line fig-line-out" marker-end="url(#fig-arrow)" />
+                <text x="488" y="78" text-anchor="middle" font-size="10.5" class="fig-cobalt-text" data-i18n="assistantPage.figConnects">connects</text>
+                <text x="488" y="91" text-anchor="middle" font-size="10.5" class="fig-cobalt-text" data-i18n="assistantPage.figOut">out</text>
+                <text x="488" y="118" text-anchor="middle" font-size="10.5" class="fig-muted">https</text>
+                <text x="615" y="198" text-anchor="middle" font-size="11" class="fig-muted" data-i18n="assistantPage.figNothing1">Nothing reaches it from outside:</text>
+                <text x="615" y="212" text-anchor="middle" font-size="11" class="fig-muted" data-i18n="assistantPage.figNothing2">no port is opened on it.</text>
+              </svg>
+              </div>
+              <figcaption data-i18n="assistantPage.figHowCaption">People ask in Chat ("Where is 1042?", "What is waiting for me?"). The server finds what that person may see
+                and hands it, with the question, to your AI computer; its answer comes back to Chat as it is written. The assistant
+                changes nothing in Arvord.</figcaption>
+            </figure>
+
+            <h3 data-i18n="assistantPage.whatYouNeed">What you need</h3>
+            <ul>
+              <li data-i18n="assistantPage.needComputer">A Windows 10 or 11 computer that stays on while people work. 16 GB of memory runs a balanced model; a graphics
+                card (NVIDIA or AMD) makes it much faster.</li>
+              <li data-i18n="assistantPage.needInternet">Internet on that computer the first time: it downloads its model program (about 1.6 GB) and a model (3 to
+                17 GB, by the model).</li>
+              <li data-i18n="assistantPage.needReach">That computer only has to reach this server's address (https). It can sit behind your office's router.</li>
+            </ul>
+
+            <h3 data-i18n="assistantPage.setItUp">Set it up</h3>
+            <ol class="assistant-guide-steps">
+              <li class="assistant-guide-step">
+                <svg viewBox="0 0 240 120" role="img" aria-label="The Assistant page's Download ArvordAI.exe button, and the file it gives" data-i18n-attr="aria-label:assistantPage.fig1Label">
+                  <rect x="8" y="8" width="224" height="104" rx="10" class="fig-box" />
+                  <text x="22" y="32" font-size="11" class="fig-muted" data-i18n="assistantPage.connectComputer">Connect a computer</text>
+                  <rect x="20" y="44" width="138" height="28" rx="14" class="fig-accent" />
+                  <text x="89" y="62" text-anchor="middle" font-size="9.5" class="fig-on-accent" data-i18n="assistantPage.downloadApp">Download ArvordAI.exe</text>
+                  <line x1="160" y1="58" x2="168" y2="58" class="fig-line" marker-end="url(#fig-arrow)" />
+                  <path d="M172 38 h30 l12 12 v42 h-42 z" class="fig-box" />
+                  <path d="M202 38 v12 h12" class="fig-line-thin" />
+                  <text x="193" y="78" text-anchor="middle" font-size="10" class="fig-title">.exe</text>
+                  <text x="22" y="98" font-size="10" class="fig-muted" data-i18n="assistantPage.fig1OnComputer">on the AI computer</text>
+                </svg>
+                <strong data-i18n="assistantPage.step1">1 · Download the app</strong>
+                <p><span data-i18n="assistantPage.step1a">On the computer that will run the assistant, open this page and choose</span> <em data-i18n="assistantPage.downloadApp">Download ArvordAI.exe</em> <span data-i18n="assistantPage.step1b">under</span>
+                  <strong data-i18n="assistantPage.connectComputer">Connect a computer</strong>. <span data-i18n="assistantPage.step1c">Run it; if Windows says the publisher is unknown, choose</span> <em data-i18n="assistantPage.moreInfo">More info</em><span data-i18n="assistantPage.step1d">,
+                  then</span> <em data-i18n="assistantPage.runAnyway">Run anyway</em>.</p>
+              </li>
+              <li class="assistant-guide-step">
+                <svg viewBox="0 0 240 120" role="img" aria-label="The Arvord AI app's window: the code pasted, and its Connect button" data-i18n-attr="aria-label:assistantPage.fig2Label">
+                  <rect x="8" y="8" width="224" height="104" rx="8" class="fig-box" />
+                  <path d="M8 16 a8 8 0 0 1 8 -8 h208 a8 8 0 0 1 8 8 v12 h-224 z" class="fig-navy" />
+                  <text x="20" y="23" font-size="10" class="fig-on-dark">Arvord AI</text>
+                  <text x="20" y="46" font-size="10" class="fig-muted">Paste the code from the Assistant page</text>
+                  <rect x="20" y="54" width="200" height="20" rx="4" class="fig-box" />
+                  <text x="27" y="68" font-size="10" class="fig-mono">ARV1.aHR0cHM6Ly90ZXN0…</text>
+                  <rect x="20" y="84" width="62" height="20" rx="4" class="fig-box" />
+                  <text x="51" y="98" text-anchor="middle" font-size="10" class="fig-text">Connect</text>
+                  <path d="M100 86 l8 3 v5 c0 5 -3 8 -8 10 c-5 -2 -8 -5 -8 -10 v-5 z" class="fig-cobalt" />
+                  <text x="114" y="98" font-size="9.5" class="fig-muted" data-i18n="assistantPage.fig2WindowsAsks">Windows asks once</text>
+                </svg>
+                <strong data-i18n="assistantPage.step2">2 · Paste the code</strong>
+                <p><span data-i18n="assistantPage.step2a">Copy the code from this page, paste it into the app and choose</span> <em>Connect</em>. <span data-i18n="assistantPage.step2b">Windows asks once for an
+                  administrator's permission: the app installs itself and starts with the computer from then on. A code works once,
+                  for 15 minutes;</span> <em data-i18n="assistantPage.newCode">New code</em> <span data-i18n="assistantPage.step2c">gives another.</span></p>
+              </li>
+              <li class="assistant-guide-step">
+                <svg viewBox="0 0 240 120" role="img" aria-label="Choosing a model on this page: the suggested models, and a download's bar" data-i18n-attr="aria-label:assistantPage.fig3Label">
+                  <rect x="8" y="8" width="224" height="104" rx="10" class="fig-box" />
+                  <text x="20" y="30" font-size="11" class="fig-title">qwen3.5:4b</text>
+                  <text x="92" y="30" font-size="9.5" class="fig-muted" data-i18n="assistantPage.fig3Faster">faster</text>
+                  <rect x="182" y="17" width="38" height="18" rx="9" class="fig-box" />
+                  <text x="201" y="30" text-anchor="middle" font-size="9.5" class="fig-text" data-i18n="assistantPage.use">Use</text>
+                  <rect x="12" y="41" width="216" height="26" rx="6" class="fig-soft" />
+                  <text x="20" y="58" font-size="11" class="fig-title">qwen3.5:9b</text>
+                  <text x="92" y="58" font-size="9.5" class="fig-muted" data-i18n="assistantPage.fig3Balanced">balanced</text>
+                  <rect x="182" y="45" width="38" height="18" rx="9" class="fig-cobalt" />
+                  <text x="201" y="58" text-anchor="middle" font-size="9.5" class="fig-on-accent" data-i18n="assistantPage.use">Use</text>
+                  <text x="20" y="86" font-size="10" class="fig-text" data-i18n="assistantPage.fig3Downloading">Downloading qwen3.5:9b: 38 %</text>
+                  <rect x="20" y="93" width="200" height="8" rx="4" class="fig-track" />
+                  <rect x="20" y="93" width="76" height="8" rx="4" class="fig-cobalt" />
+                </svg>
+                <strong data-i18n="assistantPage.step3">3 · Choose a model</strong>
+                <p data-i18n="assistantPage.step3Text">The computer appears on this page. Choose a suggested model it can run (greyed ones need more memory than it
+                  has). It downloads the model; the bar shows how far it is. Choosing another later replaces it.</p>
+              </li>
+              <li class="assistant-guide-step">
+                <svg viewBox="0 0 240 120" role="img" aria-label="Ready on this page, and the assistant answering in Chat" data-i18n-attr="aria-label:assistantPage.fig4Label">
+                  <defs><clipPath id="fig-face-ready"><circle cx="28" cy="94" r="12" /></clipPath></defs>
+                  <rect x="8" y="8" width="224" height="104" rx="10" class="fig-box" />
+                  <circle cx="26" cy="27" r="6" class="fig-ready" />
+                  <text x="38" y="31" font-size="11" class="fig-title" data-i18n="assistantPage.ready">Ready</text>
+                  <rect x="176" y="17" width="44" height="20" rx="10" class="fig-box" />
+                  <text x="198" y="31" text-anchor="middle" font-size="9.5" class="fig-text" data-i18n="assistantPage.test">Test</text>
+                  <rect x="82" y="47" width="138" height="24" rx="12" class="fig-soft" />
+                  <text x="151" y="63" text-anchor="middle" font-size="10" class="fig-text" data-i18n="assistantPage.fig4Question">What is waiting for me?</text>
+                  <image href="assistant.png" x="16" y="82" width="24" height="24" clip-path="url(#fig-face-ready)" />
+                  <rect x="46" y="82" width="174" height="24" rx="12" class="fig-panel" />
+                  <text x="133" y="98" text-anchor="middle" font-size="10" class="fig-text" data-i18n="assistantPage.fig4Answer">Two tasks: 1042 and 1057.</text>
+                </svg>
+                <strong data-i18n="assistantPage.step4">4 · Test, then ask in Chat</strong>
+                <p><span data-i18n="assistantPage.step4a">When it says</span> <strong data-i18n="assistantPage.ready">Ready</strong><span data-i18n="assistantPage.step4b">, choose</span> <em data-i18n="assistantPage.test">Test</em> <span data-i18n="assistantPage.step4c">to see how fast it answers. Then open Chat: the assistant
+                  is listed above the conversations. Ask it something.</span></p>
+              </li>
+            </ol>
+
+            <h3 data-i18n="assistantPage.colours">What the colours mean</h3>
+            <ul class="assistant-legend">
+              <li><span class="assistant-dot" data-state="Ready"></span><span><strong data-i18n="assistantPage.ready">Ready</strong> <span data-i18n="assistantPage.legendReady">- the assistant answers.</span></span></li>
+              <li><span class="assistant-dot" data-state="Downloading"></span><span><strong data-i18n="assistantPage.workingOnIt">Working on it</strong> <span data-i18n="assistantPage.legendWorking">- downloading, or
+                getting the model ready. Wait; the page follows it.</span></span></li>
+              <li><span class="assistant-dot" data-state="Offline"></span><span><strong data-i18n="assistantPage.offOrNotConnected">Off or not connected</strong> <span data-i18n="assistantPage.legendOff">- switched off
+                here, or the computer is off, asleep or without its network.</span></span></li>
+              <li><span class="assistant-dot" data-state="Failed"></span><span><strong data-i18n="assistantPage.somethingWrong">Something is wrong</strong> <span data-i18n="assistantPage.legendFailed">- the sentence
+                beside it says what.</span></span></li>
+            </ul>
+
+            <h3 data-i18n="assistantPage.dayToDay">Day to day</h3>
+            <ul>
+              <li data-i18n="assistantPage.daySwitch">The switch turns the assistant on or off for everyone; the computer stays connected.</li>
+              <li><span data-i18n="assistantPage.dayModelA">To change the model, choose another. Once it is ready, the computer deletes the old one: it keeps only the
+                model in use. Under</span> <em data-i18n="assistantPage.modelsOnThisComputer">Models on this computer</em> <span data-i18n="assistantPage.dayModelB">you can remove the one in use too; the assistant then waits
+                for another.</span></li>
+              <li><span data-i18n="assistantPage.dayAppA">You can do the same on the AI computer: open</span> <strong>Arvord AI</strong> <span data-i18n="assistantPage.dayAppB">from its Start menu - switch the
+                assistant, install or remove a model there (Windows asks for an administrator's permission). This page and the
+                app always show the same.</span></li>
+              <li data-i18n="assistantPage.daySleep">Keep the computer from sleeping (Windows Settings → System → Power): asleep, it cannot answer.</li>
+              <li data-i18n="assistantPage.dayUpdates">The app updates itself when this server is updated.</li>
+            </ul>
+
+            <h3 data-i18n="assistantPage.whenWrong">When something is wrong</h3>
+            <div class="assistant-trouble">
+              <figure class="assistant-figure">
+                <svg viewBox="0 0 300 160" role="img" aria-labelledby="fig-app">
+                  <title id="fig-app" data-i18n="assistantPage.figAppTitle">The Arvord AI app's window on the computer: a line each for the server, the model program and
+                    the model.</title>
+                  <rect x="6" y="6" width="288" height="148" rx="8" class="fig-box" />
+                  <path d="M6 14 a8 8 0 0 1 8 -8 h272 a8 8 0 0 1 8 8 v12 h-288 z" class="fig-navy" />
+                  <text x="18" y="21" font-size="10" class="fig-on-dark">Arvord AI</text>
+                  <text x="18" y="48" font-size="11" class="fig-good">✓</text>
+                  <text x="34" y="48" font-size="11" class="fig-text">Connected to your server</text>
+                  <text x="18" y="70" font-size="11" class="fig-good">✓</text>
+                  <text x="34" y="70" font-size="11" class="fig-text">Model program running</text>
+                  <text x="18" y="92" font-size="11" class="fig-busy">…</text>
+                  <text x="34" y="92" font-size="11" class="fig-busy">Downloading qwen3.5:9b: 38 %</text>
+                  <text x="18" y="114" font-size="10" class="fig-muted">It is working on it. This window updates by itself.</text>
+                  <rect x="18" y="124" width="66" height="20" rx="4" class="fig-box" />
+                  <text x="51" y="138" text-anchor="middle" font-size="9.5" class="fig-text">Open logs</text>
+                  <rect x="92" y="124" width="70" height="20" rx="4" class="fig-box" />
+                  <text x="127" y="138" text-anchor="middle" font-size="9.5" class="fig-text">Disconnect</text>
+                </svg>
+                <figcaption><span data-i18n="assistantPage.figAppCaptionA">On the computer, open</span> <strong>Arvord AI</strong> <span data-i18n="assistantPage.figAppCaptionB">from the Start menu: ✓ is done, … is on its way, ✗ says
+                  what to fix.</span></figcaption>
+              </figure>
+              <dl>
+                <dt data-i18n="assistantPage.notConnected">Not connected</dt>
+                <dd data-i18n="assistantPage.notConnectedText">The computer is off or asleep, or it lost its network. Open Arvord AI on it: its window says what it is
+                  waiting for.</dd>
+                <dt data-i18n="assistantPage.somethingWrong">Something is wrong</dt>
+                <dd><span data-i18n="assistantPage.wrongTextA">The sentence says why, for example too little disk space. Fix it on the computer; it tries again by itself.</span>
+                  <em>Open logs</em> <span data-i18n="assistantPage.wrongTextB">in the app shows the details.</span></dd>
+                <dt data-i18n="assistantPage.codeFails">The code does not work</dt>
+                <dd><span data-i18n="assistantPage.codeFailsA">A code works once and only for a while. Choose</span> <em data-i18n="assistantPage.newCode">New code</em> <span data-i18n="assistantPage.codeFailsB">and paste the new one.</span></dd>
+                <dt data-i18n="assistantPage.slow">Slow answers</dt>
+                <dd data-i18n="assistantPage.slowText">Choose a smaller model, or use a computer with more memory or a graphics card.</dd>
+              </dl>
+            </div>
+
+            <h3 data-i18n="assistantPage.goodToKnow">Good to know</h3>
+            <ul>
+              <li data-i18n="assistantPage.goodFacts">The computer gets each question with the facts for the person who asked, over an encrypted connection. It
+                cannot read anything else from Arvord.</li>
+              <li data-i18n="assistantPage.goodControl">Use a computer your company controls, kept in a safe place, without personal accounts on it.</li>
+              <li><em data-i18n="assistantPage.removeComputer">Remove computer</em> <span data-i18n="assistantPage.goodRemove">disconnects it at once and makes its key useless.</span></li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

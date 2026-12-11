@@ -1,0 +1,224 @@
+ARVORD LICENSE
+Version 1.0, 10 December 2026
+
+Copyright (c) 2026 arvord.com. All rights reserved except as granted below.
+
+The source code is public so that You can read, check and change it. Reading it is free; using it is under the terms
+below.
+
+
+1. PARTIES
+
+"Licensor" means the owner of the arvord.com domain name ("arvord.com"), who owns the Software. The person or company
+that is the Licensor is also named in each Order Form.
+
+"You" means the legal entity that installs or uses the Software, together with its Affiliates. An "Affiliate" is any
+entity that controls You, is controlled by You, or is under common control with You. Control means owning more than 50%
+of the shares or voting rights.
+
+
+2. DEFINITIONS
+
+"Software" means Arvord as the Licensor delivers or publishes it, including in its public source code repository: its
+source code, compiled code, database scripts, web pages, mobile app, documentation, and every update of these.
+
+"Your Code" means what You write on top of the Software: process code, pages, data models, process migrations and
+settings. These are the paths that release/product-paths.txt names as the customer's (every path it does not list as
+the product's).
+
+"Modifications" means changes You make to the Software itself.
+
+"Production Use" means using the Software for Your real business work with real data. Development, testing, evaluation,
+demonstration and training are not Production Use.
+
+"Production Installation" means one running copy of the Software, with its own database, used for Production Use.
+
+"Employees" means the people who work for You and Your Affiliates, as employees or as full-time contractors, counted as
+the average over the last 12 months.
+
+"Annual Revenue" means the total revenue of You and Your Affiliates in the last completed fiscal year.
+
+"Order Form" means a written order, quote or contract that You and the Licensor have both accepted and that refers to
+this License.
+
+"Subscription" means a paid right to Production Use for a fixed term (normally one year), granted in an Order Form.
+
+"Price List" means the Licensor's published price list in effect on the date of the order.
+
+
+3. WHAT YOU MAY DO
+
+The Licensor grants You a worldwide, non-exclusive, non-transferable licence to do the following, on the terms of this
+License. You may not sublicense it.
+
+(a) Install, run and copy the Software for Your own internal business purposes.
+
+(b) Read, change and extend the source code, and build and run Your changed version, for the same purposes.
+
+(c) Publish the mobile app under Your own name, in Your own app store accounts, only for the people who have an account
+    in Your installation.
+
+(d) Have contractors and service providers do the above on Your behalf. They must use the Software only for You and
+    follow this License. You are responsible for them.
+
+
+4. FREE USE
+
+You pay no fee for:
+
+(a) Any use that is not Production Use, on any number of installations.
+
+(b) Production Use, if You have fewer than 50 Employees and an Annual Revenue below USD 5,000,000. If You keep Your
+    accounts in another currency, convert this amount at the official exchange rate of the last business day of that
+    fiscal year.
+
+Free use comes without support, without service levels and without warranty (sections 10 and 11).
+
+
+5. PAID USE
+
+(a) Production Use beyond section 4 needs a Subscription for each Production Installation, unless the Order Form says
+    otherwise. The fee is the same whatever Your number of Employees and is set by the Price List and the Order Form.
+
+(b) There is no fee per user. You may give accounts to any number of people.
+
+(c) The first four months of Production Use beyond section 4 are free, and only once. They start on the day Your
+    Production Use first goes beyond section 4, also when You grow beyond the limits of section 4(b). From the end of
+    those four months You need a Subscription.
+
+(d) A Subscription runs for the term set in the Order Form. It renews only with a new order or a new payment. If it
+    ends and is not renewed, Your right to Production Use ends 30 days later, unless section 4(b) then applies to You.
+    The Software does not lock itself when a Subscription ends; keeping Your use licensed is Your responsibility.
+
+(e) If the Order Form grants a perpetual licence, Your right to Production Use of the versions released while You pay
+    for maintenance does not end. You receive updates and support only while You pay the yearly maintenance fee set in
+    the Order Form.
+
+(f) The Order Form states the fees as a single amount in a single currency, together with the payment terms and any
+    yearly price update. Taxes are added to the fees.
+
+
+6. WHAT YOU MAY NOT DO
+
+(a) You may not sell, resell, rent, lease, lend, sublicense, distribute or otherwise pass on to anyone else the
+    Software, a changed version of it, or any part of it, including the mobile app.
+
+(b) You may not offer the Software, or a changed version of it, to third parties as a hosted or managed service (for
+    example as an online service for other companies) without a separate written agreement with the Licensor.
+
+(c) You may not use the Software's source code, in whole or in part, in any other product or service.
+
+(d) You may not remove or change the Licensor's copyright notices or this License.
+
+(e) You may not misstate Your number of Employees or Your Annual Revenue to avoid fees.
+
+(f) That anyone can read the source code gives You no right beyond this License.
+
+(g) You may not block, change or remove the installation report in section 8(e). A server with no access to the internet
+    at all does not have to be given access for it.
+
+
+7. OWNERSHIP
+
+(a) The Software and all intellectual property rights in it belong to the Licensor. You receive a licence, not
+    ownership.
+
+(b) Your Code and Your data belong to You. The Licensor claims no rights in them.
+
+(c) You may keep Your Modifications private. You do not have to share them with the Licensor or anyone else. You may use
+    them only together with the Software and under this License.
+
+(d) If You send the Licensor suggestions, code or other contributions (for example through the public repository), You
+    grant the Licensor a perpetual, worldwide, royalty-free licence to use, change, distribute and license them as part
+    of the Software. The Licensor owes You nothing for them. You confirm that You have the right to grant this licence.
+
+
+8. YOUR DATA
+
+(a) The Software runs on Your servers. It does not send Your data to the Licensor, except the installation report in
+    (e).
+
+(b) Push notifications are off unless You turn them on. When they are on, the Software sends notices that carry no
+    content through Apple and Google, using Your own keys.
+
+(c) Under data protection laws (such as KVKK and GDPR), You are the data controller.
+
+(d) The Licensor sees Your data only if You give it access, for example for support. A separate data processing
+    agreement then applies.
+
+(e) Once a month the Software tries once to send the Licensor an installation report: an id derived from the
+    installation, its server address, the company name set in its settings, the Software's version, the database
+    product, the number of people with an account and how many of them have set a password. It carries no names, e-mail
+    addresses, processes, records, messages or files. Each report is written to the Software's log. The Licensor's
+    answer may name the newest version, which the Software shows to Your administrators. If the report cannot reach the
+    Licensor, the Software works as before.
+
+
+9. CHECKING
+
+(a) Once a year, at the Licensor's written request, You will confirm in writing Your number of Employees, Your Annual
+    Revenue and Your number of Production Installations.
+
+(b) If You used the Software beyond what You paid for, You will pay the difference for the period of that use, at the
+    Price List.
+
+
+10. UPDATES, SUPPORT AND SERVICES
+
+(a) Free use includes no support and no service levels.
+
+(b) A Subscription includes updates and security fixes. Support is included only if the Order Form says so, at the
+    level it names.
+
+(c) Installation, training, process development and other services are not part of this License. They are sold
+    separately.
+
+
+11. NO WARRANTY
+
+The Software is provided "as is", to the extent the law allows. The Licensor gives no warranty of any kind, whether
+express or implied, including fitness for a particular purpose and freedom from errors.
+
+
+12. LIMITATION OF LIABILITY
+
+(a) The Licensor is not liable for indirect or consequential damages, lost profit, lost revenue or lost data.
+
+(b) The Licensor's total liability is limited to the fees You paid for the Software in the 12 months before the claim.
+    For free use this amount is zero.
+
+(c) This section does not limit any liability that the law does not allow to be limited, such as liability for intent
+    or gross negligence.
+
+
+13. TERMINATION
+
+(a) If You break this License and do not correct the breach within 30 days of a written notice, this License ends.
+
+(b) When this License ends, You must stop Production Use.
+
+(c) Sections 6 to 9, 11, 12 and 14 to 17 remain in force after it ends.
+
+
+14. THIRD-PARTY COMPONENTS
+
+The Software includes components by other authors (for example LiveKit and fonts) that have their own licences. Their
+notices are delivered with the Software. Those licences apply to those components, and this License does not limit the
+rights they give You.
+
+
+15. CHANGES TO THIS LICENSE
+
+The Licensor may publish a new version of this License for new versions of the Software. A version of the Software You
+have already received stays under the License that came with it. A renewed Subscription may refer to the newer version.
+
+
+16. ORDER FORM FIRST
+
+If an Order Form says something different from this License, the Order Form applies to that order.
+
+
+17. LAW AND COURTS
+
+This License is governed by the laws of the Republic of Türkiye. The Istanbul (Çağlayan) Courts and Enforcement Offices
+have jurisdiction, unless the Order Form says otherwise.

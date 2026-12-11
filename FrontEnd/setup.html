@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.setup">BPM · Set up</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-page" data-screen="setup">
+  <main class="auth-card">
+    <div class="brand auth-brand">BPM<span>.</span></div>
+
+    <!-- A new installation: the first administrator, with the code the server wrote out (setup.ts) -->
+    <form id="setup-form" class="auth-form" novalidate hidden>
+      <h1 data-i18n="setup.title">Make the first administrator</h1>
+      <p class="form-text" data-i18n="setup.intro">Nobody can sign in yet. The setup code is in the server's App_Data/setup-code.txt file and in its log.</p>
+      <label class="field"><span data-i18n="setup.code">Setup code</span>
+        <input id="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+      </label>
+      <label class="field"><span data-i18n="organizationPage.firstName">First name</span>
+        <input id="first-name" type="text" autocomplete="given-name" maxlength="100" required>
+      </label>
+      <label class="field"><span data-i18n="organizationPage.lastName">Last name</span>
+        <input id="last-name" type="text" autocomplete="family-name" maxlength="100" required>
+      </label>
+      <label class="field"><span data-i18n="signIn.email">E-mail</span>
+        <input id="email" type="email" autocomplete="username" maxlength="256" required>
+      </label>
+      <label class="field"><span data-i18n="profilePage.password">Password</span>
+        <input id="password" type="password" autocomplete="new-password" required>
+      </label>
+      <label class="field"><span data-i18n="accountDialog.newPasswordAgain">New password again</span>
+        <input id="again" type="password" autocomplete="new-password" required>
+      </label>
+      <p id="rule" class="auth-help"></p>
+      <p id="error" class="error" role="alert" hidden></p>
+      <button type="submit" class="btn-primary auth-submit" data-i18n="setup.make">Make administrator and sign in</button>
+    </form>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.project Settings">BPM · Project settings</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/projects.css">
+</head>
+<!-- A project's settings (?project=ERP), for someone who administers it: one page, a card per part, each with its own
+     Save. Who may see, work in and administer it is shown here and changed on the Permissions page; what each one may do
+     in it (create, move, delete tickets...) is its Permissions card. An archived project's
+     settings are read only, with "Bring it back" at the top. A project on a company setup shows its ticket types, fields
+     and workflows read only (they are changed in Administration → Work tracking). -->
+<body class="shell" data-screen="project-settings">
+  <bpm-sidebar class="sidebar" active="projects"></bpm-sidebar>
+
+  <div class="content">
+    <main id="app" class="page">
+      <bpm-project-tabs id="project-tabs" active="settings"></bpm-project-tabs>
+
+      <p id="error" class="error" role="alert" hidden></p>
+      <span class="save-status settings-saving" id="settings-saving" role="status"></span>
+
+      <div class="project-archived" id="archived-strip" hidden>
+        <p><strong data-i18n="projectSettings.archivedTitle">Archived.</strong> <span data-i18n="projectSettings.archivedText">The project and its tickets are read only and out of the projects list; their keys and links still open.</span></p>
+        <button type="button" class="btn-primary" id="unarchive" hidden data-i18n="projectSettings.bringBack">Bring it back</button>
+      </div>
+
+      <div class="settings" id="settings" hidden>
+        <fieldset class="settings-lock" id="settings-lock">
+        <div class="settings-pair">
+          <section class="card settings-card" data-tone="blue" aria-labelledby="general-title">
+            <header>
+              <h2 id="general-title" data-i18n="projectSettings.general">General</h2>
+              <p data-i18n="projectSettings.generalText">Its name, the code its tickets' keys start with, who leads it, what it is about and its colour.</p>
+            </header>
+            <div class="settings-body">
+              <div class="settings-fields">
+                <label class="field settings-wide"><span data-i18n="common.name">Name</span> <input id="general-name" maxlength="200"></label>
+                <label class="field"><span data-i18n="projectsPage.code">Code</span> <input id="general-code" maxlength="10" class="settings-code"></label>
+                <label class="field"><span data-i18n="projectsPage.lead">Lead</span> <select id="general-lead"></select></label>
+                <label class="field"><span data-i18n="projectsPage.category">Category</span> <select id="general-category"></select></label>
+                <label class="field settings-wide"><span data-i18n="projectsPage.description">Description</span> <textarea id="general-description" rows="3" maxlength="2000" placeholder="What the project is for" data-i18n-attr="placeholder:projectSettings.descriptionHint"></textarea></label>
+                <div class="field settings-wide" role="group" aria-labelledby="general-tone-label">
+                  <span id="general-tone-label" data-i18n="projectsPage.colour">Colour</span>
+                  <bpm-tone-picker id="general-tone"></bpm-tone-picker>
+                </div>
+              </div>
+              <p class="form-text" id="general-code-note"></p>
+              <div class="card-actions">
+                <button type="button" class="btn-link" id="delete-project" data-i18n="projectSettings.trashAsk">Move to trash…</button>
+                <button type="button" class="btn-primary" id="general-save" data-i18n="common.save">Save</button>
+              </div>
+              <div class="confirm-bar" id="delete-confirm" hidden>
+                <p id="delete-question"></p>
+                <div class="confirm-actions">
+                  <button type="button" class="btn-secondary" id="delete-no" data-i18n="backlogPage.keepIt">Keep it</button>
+                  <button type="button" class="btn-danger" id="delete-yes" data-i18n="projectSettings.trash">Move to trash</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card settings-card" data-tone="indigo" aria-labelledby="access-title">
+            <header>
+              <h2 id="access-title" data-i18n="projectSettings.access">Access</h2>
+              <p data-i18n="projectSettings.accessText">Who sees it, works in it and administers it.</p>
+            </header>
+            <div class="settings-body">
+              <div class="settings-access" id="access"></div>
+              <p class="form-text" data-i18n="projectSettings.leadAlways">The lead and administrators can always do everything here.</p>
+              <div class="card-actions">
+                <a class="btn-secondary" id="access-edit" data-i18n="projectSettings.changeOnPermissions">Change on the Permissions page →</a>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- What each person may do here (bpm-detailed-permissions, the same card as the company's defaults). -->
+        <section class="card settings-card" data-tone="sky" aria-labelledby="permissions-title">
+          <header>
+            <h2 id="permissions-title" data-i18n="projectSettings.permissions">Permissions</h2>
+            <p data-i18n="projectSettings.permissionsText">What each person may do in the project: until this project sets its own, a permission follows the company default. The project's lead and administrators always have every permission; an archived project allows none.</p>
+          </header>
+          <div class="settings-body">
+            <bpm-detailed-permissions id="permissions"></bpm-detailed-permissions>
+          </div>
+        </section>
+
+        <section class="card settings-card" data-tone="amber" aria-labelledby="features-title">
+          <header>
+            <h2 id="features-title" data-i18n="projectSettings.features">Features</h2>
+            <p data-i18n="projectSettings.featuresText">What the project uses; its pages and ticket fields follow them.</p>
+          </header>
+          <div class="settings-body">
+            <div class="feature-toggles" id="features"></div>
+            <p class="feature-mode" id="features-mode"></p>
+            <p class="form-error" id="features-error" role="alert" hidden></p>
+            <div class="card-actions">
+              <button type="button" class="btn-primary" id="features-save" data-i18n="common.save">Save</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- What a project on a company setup cannot change here: its types, fields and workflows (a strip says where). -->
+        <fieldset class="settings-lock" id="setup-lock">
+        <div class="project-setup" id="setup-strip" hidden>
+          <p id="setup-text"></p>
+        </div>
+
+        <section class="card settings-card" data-tone="violet" aria-labelledby="types-title">
+          <header>
+            <h2 id="types-title" data-i18n="projectSettings.types">Ticket types</h2>
+            <p data-i18n="projectSettings.typesText">The kinds of ticket this project uses. A type that has tickets here stays.</p>
+          </header>
+          <div class="settings-body">
+            <div class="settings-types" id="types"></div>
+            <div class="card-actions">
+              <button type="button" class="btn-primary" id="types-save" data-i18n="common.save">Save</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card settings-card" data-tone="magenta" aria-labelledby="fields-title">
+          <header>
+            <h2 id="fields-title" data-i18n="projectSettings.customFields">Custom fields</h2>
+            <p data-i18n="projectSettings.customFieldsText">Which of the company's custom fields each ticket type has here, and which a new ticket must fill. A field taken off keeps its values, unseen. Each change saves at once.</p>
+          </header>
+          <div class="settings-body">
+            <div class="settings-type-fields" id="type-fields"></div>
+            <p class="ticket-note" id="type-fields-none" hidden data-i18n="projectSettings.noCustomFields">The company has no custom fields yet: an administrator makes them in Administration → Work tracking.</p>
+          </div>
+        </section>
+
+        <div id="workflows" class="settings-stack"></div>
+        </fieldset>
+
+        <section class="card settings-card" data-tone="green" aria-labelledby="board-title">
+          <header>
+            <h2 id="board-title" data-i18n="projectTabs.board">Board</h2>
+            <p data-i18n="projectSettings.boardText">Its columns, left to right, and the statuses each one shows. A status in no column is hidden: its tickets are not on the board. A column's limit is how many cards it should hold: over it the board warns.</p>
+          </header>
+          <div class="settings-body">
+            <div class="settings-lanes" id="columns"></div>
+            <h3 data-i18n="projectSettings.whichColumn">Which column each status shows in</h3>
+            <div class="settings-placing" id="placing"></div>
+            <p class="board-warning" id="hidden-warning" hidden></p>
+            <div class="card-actions">
+              <button type="button" class="btn-link" id="column-add" data-i18n="projectSettings.addColumn">+ Add column</button>
+              <button type="button" class="btn-primary" id="board-save" data-i18n="common.save">Save</button>
+            </div>
+          </div>
+        </section>
+        </fieldset>
+
+        <section class="card settings-card" data-tone="sky" id="archive-card" aria-labelledby="archive-title" hidden>
+          <header>
+            <h2 id="archive-title" data-i18n="projectSettings.archive">Archive</h2>
+            <p data-i18n="projectSettings.archiveText">An archived project leaves the projects list and becomes read only; its tickets' keys and links still open. It can be brought back here.</p>
+          </header>
+          <div class="settings-body">
+            <div class="card-actions">
+              <button type="button" class="btn-secondary" id="archive-project" data-i18n="projectSettings.archiveAsk">Archive project…</button>
+            </div>
+            <div class="confirm-bar" id="archive-confirm" hidden>
+              <p id="archive-question"></p>
+              <div class="confirm-actions">
+                <button type="button" class="btn-secondary" id="archive-no" data-i18n="projectSettings.keepOpen">Keep it open</button>
+                <button type="button" class="btn-primary" id="archive-yes" data-i18n="projectSettings.archiveProject">Archive project</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <bpm-ticket-create id="ticket-create"></bpm-ticket-create>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,2313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arvord - approvals, tickets and teamwork on your own servers</title>
+<meta name="description" content="Approvals, work tracking, chat and meetings on your company's own servers, with an AI assistant that sees only what you may see. Free for small companies.">
+<link rel="canonical" href="https://arvord.com/">
+<!-- What a shared link shows (img/share.jpg: 1200 x 630, from work-team.webp) -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://arvord.com/">
+<meta property="og:site_name" content="Arvord">
+<meta property="og:title" content="Arvord - approvals, tickets and teamwork on your own servers">
+<meta property="og:description" content="Approvals, work tracking, chat and meetings on your company's own servers, with an AI assistant that sees only what you may see. Free for small companies.">
+<meta property="og:image" content="https://arvord.com/img/share.jpg?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Arvord: your approvals, tickets and teamwork, on servers you own.">
+<meta name="twitter:image" content="https://arvord.com/img/share.jpg?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Arvord - approvals, tickets and teamwork on your own servers">
+<meta name="twitter:description" content="Approvals, work tracking, chat and meetings on your company's own servers, with an AI assistant that sees only what you may see. Free for small companies.">
+<meta name="theme-color" content="#ffffff">
+<!-- The tab icon and the fonts are the product's own (FrontEnd/): one drawing and one type for the product and the site.
+     The paths work when the file is opened from the repo; publish.ps1 copies them next to the page. -->
+<link rel="icon" href="../FrontEnd/favicon.ico?v=2" sizes="any">
+<link rel="icon" href="../FrontEnd/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<!-- What the page is, for search engines and AI answers. The prices are the pricing section's (sales plan,
+     section 15); change both together. -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://arvord.com/#org",
+   "name": "Arvord",
+   "url": "https://arvord.com/",
+   "logo": "https://arvord.com/favicon.svg",
+   "email": "utkuberberoglu91@gmail.com",
+   "sameAs": [
+    "https://github.com/utkuberberoglu/arvord"
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://arvord.com/#website",
+   "url": "https://arvord.com/",
+   "name": "Arvord",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://arvord.com/#org"
+   }
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://arvord.com/#software",
+   "name": "Arvord",
+   "applicationCategory": "BusinessApplication",
+   "applicationSubCategory": "Business process management",
+   "url": "https://arvord.com/",
+   "downloadUrl": "https://github.com/utkuberberoglu/arvord/releases/latest/download/Arvord-setup.zip",
+   "publisher": {
+    "@id": "https://arvord.com/#org"
+   },
+   "description": "A self-hosted business process platform: approvals, work tracking, chat and meetings on the company's own servers, with an AI assistant that reads with each person's permissions. The company's developers change it in C#; updates never overwrite their work.",
+   "featureList": [
+    "Approvals and workflows, with rules written in C#",
+    "Projects and tickets",
+    "Dashboards and reports",
+    "Stock and orders",
+    "Customers and suppliers",
+    "Team chat and video meetings",
+    "An AI assistant on the company's own server that sees only what the person asking may see",
+    "The company's own iPhone and Android app",
+    "An audit log written once, two-step sign-in"
+   ],
+   "offers": [
+    {
+     "@type": "Offer",
+     "name": "Free",
+     "price": "0",
+     "priceCurrency": "USD",
+     "description": "For companies under 50 people and under $5M a year in revenue. Trying it is free at any size."
+    },
+    {
+     "@type": "Offer",
+     "name": "License",
+     "price": "2400",
+     "priceCurrency": "USD",
+     "description": "One yearly price for the whole company, whatever its size: $2,400 a year, the first 4 months free; never per user. The price is for the software: the servers, their running costs and the backups are the company's."
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- Motion is opt-in: without JavaScript, or with reduced motion asked for, every scene shows finished. -->
+<script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("js");</script>
+<link rel="preload" as="font" type="font/woff2" href="../FrontEnd/fonts/Montserrat-latin.woff2" crossorigin>
+<style>
+/* Arvord home page. Governed by the design records (DESIGN.md: tokens, components, motion; EXPERIENCE.md: sections,
+   behaviour) in _bmad-output/planning-artifacts/ux-designs/ux-BPM-2026-11-02-website/.
+   The values are the product's own tokens (FrontEnd/css/tokens.css): one brand for the site and the product.
+   Light theme only. Sizes follow the window (every section fits one screen from 1280 x 720 up). */
+@font-face { font-family: "Montserrat"; font-weight: 400 800; font-display: swap; src: url("../FrontEnd/fonts/Montserrat-latin.woff2") format("woff2"); }
+@font-face { font-family: "Montserrat"; font-weight: 400 800; font-display: swap; src: url("../FrontEnd/fonts/Montserrat-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F; }
+@font-face { font-family: "Open Sans"; font-weight: 400 700; font-display: swap; src: url("../FrontEnd/fonts/OpenSans-latin.woff2") format("woff2"); }
+@font-face { font-family: "Open Sans"; font-weight: 400 700; font-display: swap; src: url("../FrontEnd/fonts/OpenSans-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F; }
+
+:root {
+  color-scheme: light;
+  --orange: #ff4013;
+  --orange-hover: #e5340a;
+  --orange-ink: #c42a05;
+  --orange-soft: #ffe8e3;
+  --navy: #0d2e4e;
+  --blue: #004fd6;
+  --blue-soft: #e0eafa;
+  --violet: #5b2fd6;
+  --green: #087000;
+  --green-soft: #e4f5e1;
+  --amber: #9a4f00;
+  --amber-soft: #fff1dc;
+  --page: #ffffff;
+  --panel: #f3f6fb;
+  --text: #181818;
+  --muted: #5c6470;
+  --line: #e2e6ea;
+  --line-strong: #c4cfdf;
+  --font-head: "Montserrat", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Open Sans", "Segoe UI", system-ui, sans-serif;
+  --radius-md: 12px;
+  --radius-lg: 24px;
+  --shadow-card: 0 1px 2px rgba(13, 46, 78, .06), 0 10px 28px -14px rgba(13, 46, 78, .22);
+  --shadow-float: 0 18px 40px -16px rgba(13, 46, 78, .30);
+  --header: 72px;
+  --gutter: 40px;
+  --max: 1320px;
+  --screen: calc(100svh - var(--header));
+  /* Type that follows the window: the smaller of its width and its height decides */
+  --t-display: clamp(40px, min(4.6vw, 7.6svh), 76px);
+  --t-statement: clamp(34px, min(4vw, 6.6svh), 64px);
+  --t-section: clamp(30px, min(3.2vw, 5.4svh), 52px);
+  --t-lead: clamp(16px, min(1.3vw, 2.3svh), 20px);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+body { margin: 0; background: var(--page); color: var(--text); font: 400 16px/1.6 var(--font-body); -webkit-font-smoothing: antialiased; }
+img, svg { display: block; max-width: 100%; }
+a { color: var(--blue); }
+h1, h2, h3 { font-family: var(--font-head); color: var(--navy); margin: 0; }
+p, ol, ul { margin: 0; }
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; border-radius: 6px; }
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--navy); color: #fff; padding: 8px 14px; border-radius: 999px; z-index: 30; }
+.skip:focus { left: 8px; }
+.eyebrow { font: 700 12px/16px var(--font-head); letter-spacing: .1em; text-transform: uppercase; color: var(--orange-ink); }
+.lead { font-size: var(--t-lead); line-height: 1.6; color: var(--muted); }
+section { scroll-margin-top: var(--header); }
+
+/* ---- Buttons: pills ---- */
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 50px; padding: 0 28px; border-radius: 999px; font: 600 16px/1 var(--font-head); text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: background .15s, border-color .15s; }
+.btn-primary { background: var(--orange); color: #fff; }
+.btn-primary:hover { background: var(--orange-hover); }
+.btn-secondary { background: #fff; color: var(--navy); border-color: var(--line-strong); }
+.btn-secondary:hover { border-color: var(--navy); }
+.btn-dark { background: var(--navy); color: #fff; height: 42px; padding: 0 22px; font-size: 14px; }
+.btn-dark:hover { background: #0a2540; }
+.btn .arrow { transition: transform .15s; }
+.btn:hover .arrow { transform: translateX(3px); }
+
+/* ---- Header ---- */
+.top { position: sticky; top: 0; z-index: 20; background: rgba(255, 255, 255, .92); backdrop-filter: blur(10px); border-bottom: 1px solid transparent; transition: border-color .3s, box-shadow .3s; }
+.top.is-scrolled { border-bottom-color: var(--line); box-shadow: 0 6px 24px -18px rgba(13, 46, 78, .4); }
+.top .wrap { display: flex; align-items: center; gap: 36px; height: var(--header); }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--navy); font: 800 23px/1 var(--font-head); letter-spacing: -.01em; }
+.brand svg { width: 34px; height: 34px; }
+.nav { display: flex; gap: 30px; margin-right: auto; }
+.nav a { color: var(--navy); text-decoration: none; font: 500 15px/1 var(--font-head); }
+.nav a:hover { color: var(--orange-ink); }
+.top-actions { display: flex; align-items: center; gap: 22px; }
+.top-actions .quiet { color: var(--navy); text-decoration: none; font: 500 15px/1 var(--font-head); }
+
+/* ---- Hero: one screen (option D of four the user compared, chosen 2026-11-02) ----
+   The name across the top: six giant letters, each holding its module's photo under a navy copy of the same glyph;
+   one letter at a time steps aside to show its photo. Below it, on the left, the headline whose orange word turns
+   with the letter; on the right, the three photos of people at work with that module's live card on them. Letter,
+   word and card turn together (the script after the page); a letter is also a link to its module's panel. */
+.hero { --h-size: min(18.5vw, 32svh); min-height: var(--screen); display: flex; align-items: center; padding: clamp(18px, 3.4svh, 36px) 0; overflow: hidden; }
+.hero .wrap { width: 100%; }
+.h-word { display: flex; justify-content: space-between; align-items: flex-end; margin: clamp(6px, 1.2svh, 12px) 0 clamp(14px, 2.8svh, 30px); }
+.h-l { display: grid; justify-items: center; gap: clamp(8px, 1.4svh, 12px); text-decoration: none; border-radius: 12px; }
+.h-l b { position: relative; font: 800 var(--h-size)/.8 var(--font-head); letter-spacing: -.045em; background: var(--img) var(--pos, 50% 50%) / cover no-repeat; -webkit-background-clip: text; background-clip: text; color: transparent; transition: translate .7s var(--ease); }
+.h-l b::after { content: attr(data-l); position: absolute; inset: 0; color: var(--navy); opacity: .9; transition: opacity .7s; }
+.h-l.is-on b { translate: 0 -8px; }
+.h-l.is-on b::after { opacity: 0; }
+.h-l small { position: relative; display: flex; align-items: center; gap: 8px; padding-bottom: 9px; font: 700 13px/1 var(--font-head); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); transition: color .4s; }
+.h-l small::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.h-l.is-on small, .h-l:hover small { color: var(--orange-ink); }
+.h-l:focus-visible { outline: 3px solid var(--orange); outline-offset: 6px; }
+.h-fill { position: absolute; left: 0; bottom: 0; width: 0; height: 3px; border-radius: 3px; background: var(--orange); }
+.js .h-l.is-on .h-fill { animation: h-fill var(--h-ms, 3600ms) linear both; }
+.hero.is-held .h-fill { animation-play-state: paused; }   /* the bar waits while the pointer rests on the hero */
+@keyframes h-fill { to { width: 100%; } }
+.hero-row { display: grid; grid-template-columns: 1.02fr 1fr; gap: clamp(32px, 4vw, 64px); align-items: center; }
+.hero h1 { font-size: clamp(36px, min(4.3vw, 6.6svh), 62px); line-height: 1.08; letter-spacing: -.03em; font-weight: 700; margin: 0 0 clamp(12px, 2svh, 20px); }
+.hero h1 .nw { white-space: nowrap; }
+.hero .lead { max-width: 580px; margin-bottom: clamp(18px, 3svh, 28px); }
+/* the word that turns: the others wait below the line, the one leaving goes up */
+.h-rot { display: inline-grid; vertical-align: bottom; height: 1.1em; overflow: hidden; }
+.h-rot span { grid-area: 1 / 1; color: var(--orange); white-space: nowrap; }
+.h-rot span:not(.is-on) { opacity: 0; }
+.js .h-rot span { translate: 0 105%; transition: translate .6s var(--ease), opacity .35s; }
+.js .h-rot span.is-on { translate: 0 0; }
+.js .h-rot span.is-out { translate: 0 -105%; }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: clamp(16px, 2.6svh, 26px); padding: 0; list-style: none; color: var(--muted); font-size: 14px; }
+.facts li { display: flex; align-items: center; gap: 8px; }
+.facts svg { width: 18px; height: 18px; flex: none; }
+.hero-art { position: relative; height: clamp(300px, calc(var(--screen) - var(--h-size) * .8 - 170px), 520px); }
+.hero-art .blob { position: absolute; inset: 6% 2% 0 8%; border-radius: 48% 52% 44% 56% / 52% 46% 54% 48%; background: var(--orange-soft); }
+/* Photos of real people at work (img/CREDITS.md) as stacked portrait cards: one in front, two behind it, tilted.
+   Sized by the box's height, so they fit however short the screen; placed with translate/rotate so the entrance
+   animation (transform) does not move them. */
+.shot { position: absolute; margin: 0; border-radius: 24px; overflow: hidden; background: #fff; border: 6px solid #fff; box-shadow: var(--shadow-float); }
+.shot img { width: 100%; height: 100%; object-fit: cover; }
+.shot .tag { position: absolute; left: 12px; top: 12px; display: flex; align-items: center; gap: 7px; padding: 7px 11px; border-radius: 999px; background: rgba(255, 255, 255, .94); color: var(--navy); font: 600 12px/1 var(--font-head); }
+.shot .tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
+.shot.front { left: 50%; top: 50%; height: 94%; aspect-ratio: 4 / 5; translate: -50% -50%; z-index: 2; }
+.shot.back { top: 50%; height: 74%; aspect-ratio: 3 / 4; z-index: 1; }
+.shot.left { left: 4%; translate: 0 -60%; rotate: -5deg; }
+.shot.right { right: 4%; translate: 0 -40%; rotate: 5deg; }
+.shot.right .tag { left: auto; right: 12px; }
+@keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@keyframes grow { from { opacity: 0; transform: scale(.82); } to { opacity: 1; transform: none; } }
+.js [data-rise] { animation: rise .9s var(--ease) both; animation-delay: calc(var(--d, 0) * 110ms); }
+.js .hero-art .blob { animation: grow 1.1s var(--ease) both; }
+.js .hero-art .shot { animation: rise 1s var(--ease) both; animation-delay: calc(var(--d) * 160ms + 150ms); }
+/* The module's live card: one of six, each acting out a moment of its module (a stamp, a status, bars, steps, a
+   new quote, a reply). It does not drift: text on a moving card looks soft on Windows. */
+.h-card { position: absolute; left: -14px; bottom: 3%; z-index: 4; width: min(350px, 66%); padding: 16px; border-radius: 18px; background: #fff; border: 1px solid var(--line); box-shadow: 0 24px 50px -22px rgba(13, 46, 78, .55); opacity: 0; transform: translateY(18px); transition: opacity .45s, transform .55s var(--ease); }
+.h-card.is-on { opacity: 1; transform: none; transition-delay: .2s; }
+.h-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font: 700 11px/1 var(--font-head); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.h-top svg { width: 20px; height: 20px; }
+.h-top .pill { margin-left: auto; letter-spacing: 0; text-transform: none; }
+.h-title { display: block; font: 700 15.5px/1.3 var(--font-head); color: var(--navy); }
+.h-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+.h-row b { color: var(--navy); font-family: var(--font-head); white-space: nowrap; }
+.h-act { display: flex; gap: 8px; margin-top: 12px; }
+.h-btn { height: 32px; padding: 0 16px; display: grid; place-items: center; border-radius: 999px; border: 1px solid var(--line-strong); font: 700 12.5px/1 var(--font-head); color: var(--navy); }
+.h-btn.go { background: var(--orange); border-color: var(--orange); color: #fff; }
+.h-stamp { position: absolute; right: 16px; bottom: 16px; padding: 7px 12px; border-radius: 10px; border: 2px solid var(--green); color: var(--green); background: #fff; font: 800 13px/1 var(--font-head); letter-spacing: .04em; text-transform: uppercase; rotate: -8deg; }
+.js .h-stamp { opacity: 0; }
+.h-card.is-on .h-stamp { animation: h-stamp .45s 1.5s var(--ease) both; }
+@keyframes h-stamp { from { opacity: 0; scale: 1.7; } to { opacity: 1; scale: 1; } }
+.h-swap { display: inline-grid; } .h-swap > * { grid-area: 1 / 1; }
+.h-swap > :first-child { opacity: 0; }
+.js .h-swap > :first-child { opacity: 1; } .js .h-swap > :last-child { opacity: 0; }
+.h-card.is-on .h-swap > :first-child { animation: h-out .3s 1.4s both; }
+.h-card.is-on .h-swap > :last-child { animation: h-in .3s 1.5s both; }
+@keyframes h-out { to { opacity: 0; } } @keyframes h-in { to { opacity: 1; } }
+.h-bar { height: 8px; margin-top: 10px; border-radius: 8px; background: var(--panel); overflow: hidden; }
+.h-bar i { display: block; height: 100%; width: 80%; border-radius: 8px; background: var(--orange); }
+.h-card.is-on .h-bar i { animation: h-grow .8s 1.5s var(--ease) both; }
+@keyframes h-grow { from { width: 70%; } to { width: 80%; } }
+.h-bars { display: flex; align-items: flex-end; gap: 7px; height: 70px; margin-top: 12px; border-bottom: 2px solid var(--line); }
+.h-bars i { flex: 1; height: var(--h); border-radius: 4px 4px 0 0; background: var(--navy); transform-origin: 50% 100%; }
+.h-bars i.hi { background: var(--orange); }
+.h-card.is-on .h-bars i { animation: h-rise .7s var(--ease) both; animation-delay: calc(.5s + var(--n) * .08s); }
+@keyframes h-rise { from { transform: scaleY(.15); } to { transform: none; } }
+.h-kpi { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; } .h-kpi b { font: 800 34px/1 var(--font-head); color: var(--navy); } .h-kpi span { color: var(--muted); font-size: 13px; }
+.h-steps { display: flex; align-items: center; margin-top: 12px; }
+.h-steps span { flex: none; display: grid; justify-items: center; gap: 5px; font: 600 11px/1 var(--font-head); color: var(--muted); }
+.h-steps span i { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--navy); border: 2px solid var(--navy); color: #fff; font-style: normal; font-size: 12px; }
+.h-steps span:last-child i { background: var(--orange); border-color: var(--orange); }
+.h-steps em { flex: 1; height: 2px; margin: 0 6px 16px; background: var(--navy); }
+.js .h-steps span i { background: #fff; border-color: var(--line-strong); }
+.js .h-steps em { background: var(--line-strong); }
+.h-card.is-on .h-steps span i { animation: h-lit .3s both; animation-delay: calc(.6s + var(--n) * .55s); }
+.h-card.is-on .h-steps span:last-child i { animation-name: h-lit-last; }
+.h-card.is-on .h-steps em { animation: h-lit-line .3s both; animation-delay: calc(.9s + var(--n) * .55s); }
+@keyframes h-lit { to { background: var(--navy); border-color: var(--navy); } }
+@keyframes h-lit-last { to { background: var(--orange); border-color: var(--orange); } }
+@keyframes h-lit-line { to { background: var(--navy); } }
+.h-co { display: flex; align-items: center; gap: 12px; }
+.h-co .logo { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: var(--navy); color: #fff; font: 800 15px/1 var(--font-head); }
+.h-co .h-row { margin: 2px 0 0; }
+.h-new { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding: 9px 11px; border-radius: 10px; background: var(--orange-soft); font: 600 12.5px/1.2 var(--font-head); color: var(--orange-ink); }
+.h-faces { display: flex; margin-top: 10px; } .h-faces img { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; margin-right: -6px; object-fit: cover; }
+.h-msg { display: flex; gap: 8px; margin-top: 8px; font-size: 13px; }
+.h-msg img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex: none; }
+.h-msg p { padding: 8px 11px; border-radius: 4px 14px 14px 14px; background: var(--panel); }
+.h-msg mark { background: var(--orange-soft); color: var(--orange-ink); font-weight: 700; border-radius: 4px; padding: 0 3px; }
+.h-card.is-on :is(.h-new, .h-msg.reply) { animation: h-slide .45s 1.4s var(--ease) both; }
+@keyframes h-slide { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.h-live { position: absolute; right: 16px; top: 14px; padding: 4px 9px; border-radius: 999px; background: var(--orange); color: #fff; font: 800 10.5px/1 var(--font-head); }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 10px; border-radius: 999px; font: 600 12px/22px var(--font-body); white-space: nowrap; }
+.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pill.wait { background: var(--amber-soft); color: var(--amber); }
+.pill.run { background: var(--blue-soft); color: var(--blue); }
+.pill.done { background: var(--green-soft); color: var(--green); }
+.pill.stuck { background: #fde4e4; color: #c41010; }
+
+/* ---- Product tour: an animated film made of the product's own screens ----
+   One story, five scenes: a purchase request is approved in the flow, its ticket moves on the board, the team talks
+   about it in a channel and a meeting, and the last approval comes from a phone. The app is drawn at 1200 x 700 and
+   scaled to the frame (--k), like a video; the script plays the beats (classes and the cursor) and loops. */
+.tour-band { padding: clamp(24px, 5svh, 56px) 0 clamp(32px, 6svh, 64px); }
+.tour-band .section-head { margin-bottom: clamp(14px, 2.4svh, 24px); }
+.tour-band .section-head h2 { margin: 8px 0 10px; }
+/* It plays as you scroll (user, 2026-11-02: "bigger, and playing while I scroll"): after the heading the film sticks to
+   the window, as big as the window allows, with its five steps under it. Every screen of scrolling opens the next scene,
+   which plays its beats from the start; the step's bar fills with the scroll; pressing a step scrolls to it. Without the
+   script (or with reduced motion) the film shows its first scene and the steps are a plain caption row. */
+.js .tour-track { height: 500vh; }
+.tour-pin { padding: 8px 0 16px; }
+.js .tour-pin { position: sticky; top: var(--header); height: var(--screen); display: flex; align-items: center; padding: 0; }
+/* Bigger (user, 2026-11-02: "make it stand out, wider, take more room"): the film is 12 : 7, so its width follows the
+   height it can have. The stage leaves the page column and fills the window's width (16 px from each side) and nearly
+   its height; the steps are one slim row. --film-w is the widest film whose height, with the bar, the steps and the
+   stage's padding, still fits the window: about 1200 px on a 1440 x 900 screen, about 1500 px on 1920 x 1080. */
+.tour-pin > .tour-wide { width: 100%; padding: 0 16px; --film-w: calc((var(--screen) - 132px) * 12 / 7); }
+/* The film's stage (Sally, 2026-11-02: the film sat bare on the white page and read as a screenshot): a large rounded
+   panel lit by the brand's two colours - light orange from the top left, light navy from the bottom right - over a faint
+   dot grid; the film floats in it and the five steps sit in a white bar at its foot. */
+.tour-stage { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; padding: 12px; border-radius: 28px; background: radial-gradient(55% 75% at 6% 0%, rgba(255, 64, 19, .16), rgba(255, 64, 19, 0) 70%), radial-gradient(55% 75% at 100% 100%, rgba(13, 46, 78, .14), rgba(13, 46, 78, 0) 70%), #f5f7fb; }
+.tour-stage::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background-image: radial-gradient(circle, rgba(13, 46, 78, .14) 1.1px, transparent 1.2px); background-size: 22px 22px; -webkit-mask: linear-gradient(to bottom, #000, transparent 85%); mask: linear-gradient(to bottom, #000, transparent 85%); }
+.tour-steps { display: flex; width: min(100%, var(--film-w)); margin-top: 10px; border-radius: 16px; background: #fff; box-shadow: 0 16px 34px -22px rgba(13, 46, 78, .45); overflow: hidden; }
+.tour-tab { position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; border: 0; background: none; text-align: left; white-space: nowrap; overflow: hidden; cursor: pointer; color: #8a95a3; font: inherit; transition: flex-grow .5s var(--ease); }
+.tour-tab.is-on { flex-grow: 3.2; }
+.tour-tab + .tour-tab { border-left: 1px solid var(--line); }
+.tour-tab b { font: 800 11.5px/1 var(--font-head); color: #c4cfdf; letter-spacing: .04em; }
+.tour-tab span { flex: none; font: 700 15px/1 var(--font-head); }
+.tour-tab small { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; color: var(--muted); opacity: 0; transition: opacity .3s; }
+.tour-tab small::before { content: "·"; margin-right: 8px; color: #c4cfdf; }
+.tour-tab:hover span, .tour-tab.is-on span { color: var(--navy); }
+.tour-tab.is-on b { color: var(--orange-ink); }
+.tour-tab.is-on small { opacity: 1; transition-delay: .2s; }
+.tour-tab .fill { position: absolute; left: 0; top: 0; height: 3px; width: calc(var(--tp, 0) * 100%); background: var(--orange); }
+.tour-tab.is-on { background: linear-gradient(to bottom, rgba(255, 64, 19, .05), rgba(255, 64, 19, 0)); }
+/* The film fits the window: its width is capped so that its height (700 / 1200 of it, plus the bar), the stage's padding
+   and the steps under it stay on screen */
+.tour-frame { width: min(100%, var(--film-w)); border-radius: 22px; border: 1px solid var(--line); background: #fff; overflow: hidden; box-shadow: 0 50px 90px -50px rgba(13, 46, 78, .45); }
+.tour-bar { height: 40px; display: flex; align-items: center; gap: 7px; padding: 0 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.tour-bar i { width: 11px; height: 11px; border-radius: 50%; background: #dfe5ee; }
+.tour-bar .url { display: inline-flex; align-items: center; gap: 6px; margin: 0 auto; padding: 5px 16px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+.tour-bar .url svg { width: 12px; height: 12px; color: var(--green); }
+.tour-view { position: relative; height: calc(700px * var(--k, .9)); overflow: hidden; }
+.app { position: absolute; left: 0; top: 0; width: 1200px; height: 700px; transform-origin: 0 0; transform: scale(var(--k, .9)); background: var(--panel); font-family: var(--font-body); color: var(--text); }
+.app .scr-t { font: 700 20px/1.25 var(--font-head); color: var(--navy); margin: 2px 0 0; }
+.app .crumb { font-size: 12.5px; color: var(--muted); }
+.app-nav { position: absolute; left: 0; top: 0; bottom: 0; width: 64px; background: #fff; border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 16px; }
+.app-nav .logo { width: 30px; height: 30px; margin-bottom: 10px; }
+.app-nav span { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; transition: background .4s; }
+.app-nav span svg { width: 19px; height: 19px; }
+.app-nav span.is-on { background: color-mix(in srgb, var(--orange) 12%, #fff); box-shadow: inset 3px 0 0 var(--orange); }
+.scr { position: absolute; left: 64px; right: 0; top: 0; bottom: 0; padding: 26px 30px; opacity: 0; transform: translateY(18px) scale(.985); transition: opacity .55s var(--ease), transform .7s var(--ease), filter .6s; }
+html:not(.js) .scr.s-flow, .tour[data-play="flow"] .s-flow, .tour[data-play="board"] .s-board, .tour[data-play="chat"] .s-chat, .tour[data-play="meet"] .s-meet { opacity: 1; transform: none; }
+.tour[data-play="mobile"] .s-meet { opacity: .85; transform: scale(.98); filter: blur(1.5px); }
+.scr-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; }
+.card-ui { background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 1px 2px rgba(13, 46, 78, .05); }
+.ava { width: 26px; height: 26px; border-radius: 50%; display: inline-grid; place-items: center; color: #fff; font: 700 10.5px/1 var(--font-head); flex: none; }
+.ava.a1 { background: #0d2e4e; } .ava.a2 { background: #ff4013; } .ava.a3 { background: #c42a05; } .ava.a4 { background: #5c6470; } .ava.a5 { background: #0d2e4e; }
+/* Approvals: the process flow and the task panel */
+.flow-grid { display: grid; grid-template-columns: 1fr 300px; gap: 22px; height: 560px; }
+.flow-canvas { position: relative; background-image: radial-gradient(circle, #d3dce9 1.1px, transparent 1.2px); background-size: 20px 20px; border-radius: 14px; border: 1px solid var(--line); background-color: #fff; }
+.flow-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.flow-lines .why { font: 600 12px var(--font-head); fill: var(--muted); }
+.flow-lines path { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.flow-lines .done { stroke: #22ac14; }
+.flow-lines .todo { stroke: var(--line-strong); }
+.flow-lines .go { stroke: var(--orange); stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1s var(--ease); }
+.tour .is-drawn { stroke-dashoffset: 0; }
+.node { position: absolute; width: 150px; padding: 11px 12px 11px 16px; overflow: hidden; transition: border-color .4s, box-shadow .4s, transform .4s; }
+.node::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--line-strong); transition: background .4s; }
+.node b { display: block; font: 700 13px/1.3 var(--font-head); color: var(--navy); }
+.node small { display: flex; align-items: center; gap: 6px; margin-top: 7px; font-size: 11.5px; color: var(--muted); }
+.node.done::before { background: #22ac14; }
+.node.now { border-color: var(--orange); box-shadow: 0 0 0 4px var(--orange-soft); }
+.node.now::before { background: var(--orange); }
+.node .tick { margin-left: auto; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: #22ac14; color: #fff; font-size: 11px; opacity: 0; transform: scale(.4); transition: opacity .3s, transform .4s var(--ease); }
+.node.done .tick { opacity: 1; transform: none; }
+.task-ui { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.task-ui .lbl { font: 700 11px/1 var(--font-head); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.task-ui .row { display: flex; justify-content: space-between; font-size: 13.5px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.task-ui .row span { color: var(--muted); }
+.task-ui .row b { color: var(--navy); font-weight: 600; }
+.task-ui .note { min-height: 64px; border: 1px solid var(--line-strong); border-radius: 8px; padding: 10px; font-size: 13px; color: var(--muted); }
+.task-ui .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+.ui-btn { height: 40px; border-radius: 999px; display: grid; place-items: center; font: 600 14px/1 var(--font-head); transition: transform .15s, background .3s; }
+.ui-btn.go { background: var(--orange); color: #fff; }
+.ui-btn.no { border: 1px solid var(--line-strong); color: var(--navy); }
+.ui-btn.is-pressed { transform: scale(.94); }
+.ui-btn.is-ok { background: #22ac14; }
+/* Board: the sprint's columns */
+.sprint { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); }
+.sprint .bar { width: 200px; height: 8px; border-radius: 8px; background: var(--line); overflow: hidden; }
+.sprint .bar i { display: block; height: 100%; width: calc(var(--v) * 100%); background: #22ac14; transition: width .8s var(--ease); }
+.cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; height: 560px; }
+.col { background: #e9eef5; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.col-h { display: flex; justify-content: space-between; align-items: center; font: 700 12.5px/1 var(--font-head); color: var(--navy); padding: 4px 4px 6px; border-top: 3px solid var(--line-strong); padding-top: 10px; border-radius: 2px; }
+.col-h em { font-style: normal; color: var(--muted); font-weight: 600; }
+.col.c-run .col-h { border-color: var(--navy); } .col.c-rev .col-h { border-color: var(--orange); } .col.c-done .col-h { border-color: var(--orange-ink); }
+.tk { padding: 12px; display: flex; flex-direction: column; gap: 9px; transition: opacity .3s, box-shadow .3s; }
+.tk .k { font: 700 11.5px/1 var(--font-head); color: var(--blue); }
+.tk p { font: 600 13.5px/1.35 var(--font-head); color: var(--navy); }
+.tk .meta { display: flex; justify-content: space-between; align-items: center; }
+.prio { font: 700 10.5px/1 var(--font-head); padding: 5px 8px; border-radius: 6px; background: var(--amber-soft); color: var(--amber); }
+.prio.hi { background: #fde4e4; color: #c41010; }
+.tk.hot { border-color: var(--orange); }
+.tk.slot { display: none; }
+.tk.slot.is-shown { display: flex; animation: land .45s var(--ease); }
+.tk.is-gone { opacity: 0; }
+.mover { position: absolute; z-index: 15; pointer-events: none; transition: transform 1.1s var(--ease), box-shadow .3s, rotate .3s; }
+.mover.is-lifted { box-shadow: 0 24px 40px -14px rgba(13, 46, 78, .45); rotate: 3deg; }
+@keyframes land { from { transform: scale(.94); opacity: .4; } to { transform: none; opacity: 1; } }
+/* Chat: a channel */
+.chat-grid { display: grid; grid-template-columns: 230px 1fr; gap: 0; height: 620px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #fff; margin-top: -4px; }
+.chans { background: #f7f9fc; border-right: 1px solid var(--line); padding: 16px 12px; display: flex; flex-direction: column; gap: 3px; font-size: 13.5px; }
+.chans .g { font: 700 11px/1 var(--font-head); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 12px 8px 6px; }
+.chans span { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 8px; color: var(--navy); }
+.chans span.is-on { background: color-mix(in srgb, var(--orange) 12%, #fff); font-weight: 600; }
+.chans span .dot { margin-left: auto; min-width: 18px; height: 18px; border-radius: 9px; background: var(--orange); color: #fff; font: 700 10px/18px var(--font-head); text-align: center; }
+.thread { display: flex; flex-direction: column; }
+.thread-h { padding: 16px 22px; border-bottom: 1px solid var(--line); font: 700 15px/1 var(--font-head); color: var(--navy); }
+.msgs { flex: 1; padding: 18px 22px; display: flex; flex-direction: column; gap: 16px; justify-content: flex-end; }
+.msg { display: grid; grid-template-columns: 34px 1fr; gap: 12px; opacity: 0; transform: translateY(14px); transition: opacity .45s var(--ease), transform .5s var(--ease); }
+.msg.is-in { opacity: 1; transform: none; }
+.msg .ava { width: 34px; height: 34px; font-size: 12px; }
+.msg .who-n { font: 700 13.5px/1 var(--font-head); color: var(--navy); }
+.msg .who-n small { font: 400 12px/1 var(--font-body); color: var(--muted); margin-left: 8px; }
+.msg p { font-size: 14px; margin-top: 5px; }
+.mention { background: color-mix(in srgb, var(--blue) 12%, #fff); color: var(--blue); border-radius: 4px; padding: 0 3px; font-weight: 600; }
+.link-card { display: inline-flex; align-items: center; gap: 10px; margin-top: 8px; padding: 9px 12px; border: 1px solid var(--line); border-left: 4px solid var(--orange); border-radius: 10px; font: 600 13px/1 var(--font-head); color: var(--navy); }
+.react { display: inline-flex; align-items: center; gap: 5px; margin-top: 7px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); font-size: 12.5px; opacity: 0; transform: scale(.6); transition: opacity .3s, transform .4s var(--ease); }
+.react.is-in { opacity: 1; transform: none; }
+.typing { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; opacity: 0; transition: opacity .3s; height: 0; }
+.typing.is-in { opacity: 1; height: auto; }
+.typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: blink 1s infinite; }
+.typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes blink { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+.composer { margin: 0 22px 18px; height: 46px; border: 1px solid var(--line-strong); border-radius: 12px; display: flex; align-items: center; padding: 0 14px; color: var(--muted); font-size: 13.5px; }
+/* Meeting: four people, the speaker framed */
+.meet-head { display: flex; align-items: center; gap: 12px; }
+.live { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: #fde4e4; color: #c41010; font: 700 11.5px/1 var(--font-head); }
+.live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #e0251b; animation: blink 1.2s infinite; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; height: 520px; }
+.tile { position: relative; border-radius: 16px; overflow: hidden; background: #0d2e4e; outline: 3px solid transparent; outline-offset: -3px; transition: outline-color .3s; }
+.tile img { width: 100%; height: 100%; object-fit: cover; }
+.tile .nm { position: absolute; left: 12px; bottom: 12px; display: flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); font: 600 12.5px/1 var(--font-head); color: var(--navy); }
+.tile .mic { width: 14px; height: 14px; }
+.tile.is-talking { outline-color: var(--orange); }
+.tile .hand { position: absolute; right: 12px; top: 12px; padding: 6px 10px; border-radius: 999px; background: #fff; font: 600 12px/1 var(--font-head); color: var(--navy); opacity: 0; transform: translateY(-8px); transition: opacity .3s, transform .4s var(--ease); }
+.tile .hand.is-in { opacity: 1; transform: none; }
+.ctrl { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
+.ctrl span { width: 44px; height: 44px; border-radius: 50%; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; }
+.ctrl span svg { width: 18px; height: 18px; }
+.ctrl span.end { background: #e0251b; border-color: #e0251b; width: 64px; border-radius: 999px; }
+/* Mobile: a phone slides in over the meeting, already showing My work (user, 2026-11-02: "the mobile part comes late and
+   looks like an empty screen"); the notification drops at once, the task replaces the list, Approve, done */
+.t-phone { position: absolute; right: 120px; top: 40px; width: 290px; height: 600px; border-radius: 44px; background: #fff; border: 10px solid #1d2b3a; box-shadow: 0 40px 80px -30px rgba(13, 46, 78, .6); padding: 16px 14px; transform: translateX(520px) rotate(6deg); transition: transform .6s var(--ease); z-index: 12; overflow: hidden; }
+.tour[data-play="mobile"] .t-phone { transform: none; }
+.t-phone .bar { display: flex; justify-content: space-between; font: 700 12px/1 var(--font-head); color: var(--navy); padding: 4px 10px 14px; }
+.t-phone .notch { position: absolute; left: 50%; top: 8px; width: 90px; height: 22px; border-radius: 999px; background: #1d2b3a; translate: -50% 0; }
+.push { position: absolute; left: 12px; right: 12px; top: 52px; z-index: 2; box-shadow: var(--shadow-float); padding: 12px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); display: grid; grid-template-columns: 30px 1fr; gap: 10px; transform: translateY(-140%); opacity: 0; transition: transform .6s var(--ease), opacity .4s; }
+.push.is-in { transform: none; opacity: 1; }
+.push svg { width: 30px; height: 30px; }
+.push b { display: block; font: 700 12.5px/1.3 var(--font-head); color: var(--navy); }
+.push span { font-size: 12px; color: var(--muted); }
+.m-home { position: absolute; left: 14px; right: 14px; top: 46px; display: grid; gap: 8px; transition: opacity .3s, transform .4s var(--ease); }
+.m-home.is-out { opacity: 0; transform: translateX(-24px); }
+.m-home .m-h { display: flex; align-items: center; justify-content: space-between; margin: 4px 2px 2px; font: 700 18px/1 var(--font-head); color: var(--navy); }
+.m-home .m-h span { min-width: 24px; height: 24px; padding: 0 8px; display: grid; place-items: center; border-radius: 999px; background: var(--orange); color: #fff; font: 800 12px/1 var(--font-head); }
+.m-row { display: grid; gap: 6px; padding: 11px 12px; border-radius: 14px; border: 1px solid var(--line); background: #fff; }
+.m-row b { font: 700 13px/1.25 var(--font-head); color: var(--navy); }
+.m-row div { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; color: var(--muted); }
+.m-row.hot { border-color: var(--orange); box-shadow: 0 0 0 3px var(--orange-soft); }
+.m-tabs { position: absolute; left: 14px; right: 14px; bottom: 12px; display: grid; grid-template-columns: repeat(4, 1fr); padding-top: 10px; border-top: 1px solid var(--line); text-align: center; font: 600 11px/1 var(--font-head); color: var(--muted); }
+.m-tabs span:first-child { color: var(--orange-ink); }
+.m-task { position: absolute; left: 14px; right: 14px; top: 46px; display: flex; flex-direction: column; gap: 10px; opacity: 0; transform: translateY(20px); transition: opacity .5s, transform .6s var(--ease); }
+.m-task.is-in { opacity: 1; transform: none; }
+.m-task .m-t { margin: 0; font: 700 17px/1.3 var(--font-head); color: var(--navy); }
+.m-task .row { display: flex; justify-content: space-between; font-size: 13px; border-bottom: 1px solid var(--line); padding: 8px 0; }
+.m-task .row span { color: var(--muted); }
+.m-task .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.m-done { position: absolute; left: 14px; right: 14px; top: 330px; text-align: center; font: 700 15px/1.3 var(--font-head); color: #087000; opacity: 0; transform: scale(.8); transition: opacity .4s, transform .5s var(--ease); }
+.m-done.is-in { opacity: 1; transform: none; }
+.m-done i { display: grid; place-items: center; width: 54px; height: 54px; margin: 0 auto 10px; border-radius: 50%; background: #e4f5e1; font-style: normal; font-size: 26px; }
+/* The cursor and the notes */
+.t-cursor { position: absolute; left: 0; top: 0; z-index: 30; transform: translate(var(--cx, 900px), var(--cy, 620px)); transition: transform .9s var(--ease); pointer-events: none; }
+.t-cursor svg { width: 22px; height: 22px; filter: drop-shadow(0 2px 3px rgba(13, 46, 78, .35)); }
+.t-cursor span { position: absolute; left: 18px; top: 18px; padding: 4px 9px; border-radius: 999px; background: var(--orange); color: #fff; font: 700 11.5px/1 var(--font-head); white-space: nowrap; }
+.t-cursor.is-click::after { content: ""; position: absolute; left: -8px; top: -8px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--orange); animation: ping .5s ease-out; }
+@keyframes ping { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
+.t-toast { position: absolute; left: 50%; bottom: 22px; z-index: 25; display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 999px; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow-float); font: 600 13.5px/1 var(--font-head); color: var(--navy); translate: -50% 20px; opacity: 0; transition: opacity .4s, translate .5s var(--ease); white-space: nowrap; }
+.t-toast.is-in { opacity: 1; translate: -50% 0; }
+
+/* ---- Shared section parts ---- */
+.band { padding: clamp(64px, 11svh, 112px) 0; }
+.band.tint { background: var(--panel); }
+.section-head { max-width: 1000px; margin: 0 auto clamp(32px, 6svh, 56px); text-align: center; }
+.section-head h2 { font-size: var(--t-section); line-height: 1.1; letter-spacing: -.025em; margin: 12px 0 16px; }
+/* A heading on the left and its paragraph on the right, bottoms aligned (the platform and the license) */
+.split-head { display: grid; grid-template-columns: 1.15fr 1fr; gap: 56px; align-items: end; }
+.split-head h2 { margin-top: 12px; }
+.split-head h2 em { font-style: normal; color: var(--orange); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.js [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: calc(var(--d, 0) * 90ms); }
+.js [data-reveal].is-in { opacity: 1; transform: none; }
+
+/* ---- Platform: the six letters side by side, one open at a time ----
+   A row of tall panels: bright photos of real work (img/CREDITS.md) with the words set in orange and
+   white boxes, so no dark shade goes over the photos; Arvord's own panel sits in the middle in the brand orange.
+   Pointing at a panel (or pressing it) widens it and the others narrow to a strip with their letter, so the row reads
+   A R V · O R D. The script adds .acc-on; without it every panel shows open in a grid. */
+.platform { padding: clamp(48px, 8svh, 88px) 0; }
+.platform .split-head { margin-bottom: clamp(24px, 4.5svh, 44px); }
+.platform h2 { font-size: var(--t-section); line-height: 1.1; letter-spacing: -.025em; }
+.acc { container-type: inline-size; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.acc-on.acc { display: flex; height: clamp(420px, calc(var(--screen) - 270px), 620px); }
+.pane { position: relative; isolation: isolate; overflow: hidden; min-width: 0; min-height: 460px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 24px; border-radius: var(--radius-lg); background: var(--orange-soft); scroll-margin-top: calc(var(--header) + 24px); }
+.acc-on .pane { flex: 1 1 0; min-height: 0; transition: flex-grow .7s var(--ease), opacity .8s var(--ease) calc(var(--i, 0) * 70ms), translate .8s var(--ease) calc(var(--i, 0) * 70ms); }
+.acc-on .pane.is-open { flex-grow: 7; }
+.js .acc-on .pane { opacity: 0; translate: 0 36px; }
+.js .acc-on.is-in .pane { opacity: 1; translate: 0 0; }
+.js .acc[data-reveal] { opacity: 1; transform: none; }   /* the panels rise one by one instead */
+.pane-bg { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); transition: transform 1.2s var(--ease); }
+.acc-on .pane:not(.is-open) .pane-bg { transform: scale(1.08); }
+/* The whole panel is one button; its strip face (letter, name, +) shows while the panel is narrow */
+.pane-head { position: absolute; inset: 0; z-index: 1; margin: 0; }
+.pane-head button { width: 100%; height: 100%; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.pane-head button:focus-visible { outline: none; }
+.pane:has(.pane-head button:focus-visible) { outline: 3px solid var(--orange); outline-offset: 3px; }
+.acc-on .pane.is-open .pane-head button { cursor: default; pointer-events: none; }
+.pane-mini { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 16px 0 18px; opacity: 0; transition: opacity .2s; }
+.acc-on .pane:not(.is-open) .pane-mini { opacity: 1; transition: opacity .35s .3s; }
+.pane-letter { display: grid; place-items: center; width: 52px; height: 52px; flex: none; border-radius: 14px; background: var(--orange); color: #fff; font: 800 26px/1 var(--font-head); box-shadow: 0 10px 22px -10px rgba(13, 46, 78, .55); }
+.pane-letter svg { width: 100%; height: 100%; }
+.pane-name { margin: auto 0 14px; padding: 14px 8px; writing-mode: vertical-rl; rotate: 180deg; white-space: nowrap; border-radius: 999px; background: #fff; color: var(--navy); font: 700 14.5px/1 var(--font-head); box-shadow: 0 8px 20px -10px rgba(13, 46, 78, .5); }
+.pane-plus { position: relative; width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--orange); box-shadow: 0 8px 18px -8px rgba(196, 42, 5, .8); transition: rotate .3s var(--ease); }
+.pane-plus::before, .pane-plus::after { content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 3px; border-radius: 2px; background: #fff; translate: -50% -50%; }
+.pane-plus::after { rotate: 90deg; }
+.pane:hover .pane-plus { rotate: 90deg; }
+/* The open face: the name and subtitle in boxes at the top, a white card at the bottom. Their width is the open panel's
+   inner width, worked out from the row's: of the row (100cqi) less six 12 px gaps and seven panels' 2 x 24 px padding
+   (408 px), the open panel takes 7 parts of 13 (flex-grow 7 against six 1s). So the words do not reflow while the
+   panel widens or narrows. */
+.pane-title, .pane-body { position: relative; z-index: 2; width: 100%; max-width: 460px; flex: none; }
+.acc-on :is(.pane-title, .pane-body) { width: calc((100cqi - 408px) * 7 / 13); max-width: none; }
+.acc-on .pane:not(.is-open) :is(.pane-title, .pane-body) { opacity: 0; visibility: hidden; translate: 0 10px; transition: opacity .2s, translate .2s, visibility 0s .2s; }
+.acc-on .pane.is-open :is(.pane-title, .pane-body) { transition: opacity .45s .3s, translate .5s .3s var(--ease), visibility 0s .3s; }
+.pane-title { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.pane-title b { padding: 6px 14px 8px; background: var(--orange); color: #fff; font: 800 clamp(32px, min(3vw, 5svh), 46px)/1.05 var(--font-head); letter-spacing: -.02em; }
+.pane-title i { padding: 7px 12px; background: #fff; color: var(--navy); font: normal 700 clamp(15px, 1.3vw, 19px)/1.2 var(--font-head); }
+.pane-body { padding: 20px 22px; border-radius: 18px; background: rgba(255, 255, 255, .95); box-shadow: var(--shadow-float); }
+.pane-body p { font-size: 15px; line-height: 1.55; }
+.pane-body ul { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin-top: 14px; padding: 0; list-style: none; }
+.pane-body li { display: flex; align-items: center; gap: 8px; color: var(--navy); font: 600 13.5px/1.25 var(--font-head); }
+.pane-body li svg { width: 18px; height: 18px; flex: none; color: var(--orange-ink); }
+/* Arvord's own panel: the brand orange, the mark in white with a navy point, the four things every module shares */
+.pane.arvord { background: linear-gradient(170deg, var(--orange) 0%, var(--orange-hover) 50%, var(--orange-ink) 100%); }
+.pane.arvord .pane-letter { background: none; }
+.pane.arvord .pane-plus { background: #fff; box-shadow: 0 8px 18px -8px rgba(90, 20, 0, .6); }
+.pane.arvord .pane-plus::before, .pane.arvord .pane-plus::after { background: var(--orange); }
+.pane.arvord .pane-title { gap: 14px; color: #fff; }
+.pane.arvord .pane-title span { font: 700 12px/16px var(--font-head); letter-spacing: .14em; text-transform: uppercase; }
+.pane.arvord .pane-title svg { width: clamp(84px, 13svh, 124px); height: auto; aspect-ratio: 1; }
+.pane.arvord .pane-title b { padding: 0; background: none; font-size: clamp(40px, min(3.8vw, 6.4svh), 60px); letter-spacing: -.03em; }
+.pane.arvord .pane-body { padding: 0; background: none; box-shadow: none; color: #fff; }
+.pane.arvord .pane-body li { color: #fff; }
+.pane.arvord .pane-body li svg { color: #fff; }
+
+/* ---- The assistant: a heading, then a pinned scene that covers the whole window ----
+   The heading scrolls by; then the page holds still while the scene plays: the track is tall and its pin sticks to the
+   window, edge to edge. The script turns the scroll into --p (0..1) and four phases. --draw: the robot is drawn in lines
+   and the windows appear, grey. --color: the robot takes its colour from the bottom up, and so do the windows. --flow:
+   the windows flow into the robot's ear and fade. --answer: the answer appears. Without the script every phase is
+   finished. */
+.scene { --draw: 1; --color: 1; --flow: 0; --answer: 1; --p: 1; position: relative; background: #fff; }
+.js .track { --draw: 0; --color: 0; --flow: 0; --answer: 0; --p: 0; height: 420vh; }
+.pin { position: relative; height: clamp(600px, var(--screen), 1100px); }
+.js .pin { position: sticky; top: var(--header); height: var(--screen); }
+/* The step being played, in a small card at the stage's top left (inside the page column) */
+.caption { position: absolute; z-index: 6; left: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter))); top: clamp(20px, 4svh, 40px); width: min(420px, 34%); padding: 18px 20px 16px; border-radius: 18px; background: rgba(255, 255, 255, .92); backdrop-filter: blur(8px); border: 1px solid var(--line); box-shadow: var(--shadow-card); }
+.steps { list-style: none; padding: 0; display: grid; gap: 14px; }
+.js .steps { gap: 0; }
+.step { display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start; }
+.js .step { grid-area: 1 / 1; opacity: 0; transform: translateY(12px); transition: opacity .45s var(--ease), transform .45s var(--ease); }
+.js .step.is-active { opacity: 1; transform: none; }
+.step .num { width: 34px; height: 34px; border-radius: 50%; background: var(--orange); color: #fff; display: grid; place-items: center; font: 800 13px/1 var(--font-head); }
+.step h3 { font-size: clamp(17px, 2.4svh, 20px); line-height: 1.3; }
+.step p { color: var(--muted); font-size: clamp(14px, 2svh, 16px); margin-top: 4px; }
+.meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 16px 0 0 54px; }
+.meter i { height: 3px; border-radius: 3px; background: var(--line); position: relative; overflow: hidden; }
+.meter i::after { content: ""; position: absolute; inset: 0; background: var(--orange); transform-origin: 0 50%; transform: scaleX(var(--m, 1)); }
+
+.stage { position: absolute; inset: 0; background: var(--panel); overflow: hidden; }
+.stage .dots { position: absolute; inset: 0; background-image: radial-gradient(circle, #d3dce9 1.2px, transparent 1.3px); background-size: 24px 24px; opacity: calc(.3 + var(--color) * .5); }
+/* Where the windows flow to: the robot's ear (its headset) */
+.stage { --rx: 46%; --cx: 47.5%; --cy: 34%; }
+.stage .glow { position: absolute; left: var(--cx); top: var(--cy); width: 70%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 64, 19, .30), rgba(255, 64, 19, .10) 38%, rgba(255, 64, 19, 0) 64%); opacity: calc(var(--color) * .35 + var(--flow) * .65); scale: calc(.55 + var(--flow) * .5); }
+.robot { position: absolute; left: var(--rx); bottom: 0; height: 88%; aspect-ratio: 1100 / 1052; translate: -50% 0; }
+/* The photo cuts the shoulder at its left edge: that edge fades out (the second mask layer) */
+.robot img { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask-composite: source-in; mask-composite: intersect; }
+/* The line drawing draws itself from the top; the colour fills in from the bottom and the lines give way */
+.robot .lines { -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--draw) * 125% - 25%), transparent calc(var(--draw) * 125%)), linear-gradient(to right, transparent 0, #000 16%); mask-image: linear-gradient(to bottom, #000 calc(var(--draw) * 125% - 25%), transparent calc(var(--draw) * 125%)), linear-gradient(to right, transparent 0, #000 16%); opacity: calc(1 - var(--color) * .92); }
+.robot .color { -webkit-mask-image: linear-gradient(to top, #000 calc(var(--color) * 130% - 30%), transparent calc(var(--color) * 130%)), linear-gradient(to right, transparent 0, #000 16%); mask-image: linear-gradient(to top, #000 calc(var(--color) * 130% - 30%), transparent calc(var(--color) * 130%)), linear-gradient(to right, transparent 0, #000 16%); }
+.pulse { position: absolute; left: var(--cx); top: var(--cy); width: 110px; height: 110px; translate: -50% -50%; border-radius: 50%; border: 2px solid var(--orange); opacity: calc(var(--flow) * (1 - var(--answer)) * .9); scale: calc(.6 + var(--flow) * .8); box-shadow: 0 0 0 10px rgba(255, 64, 19, .12); }
+/* The answer: a window of its own, in the orange band, beside the robot's face */
+.answer { --wc: var(--orange); position: absolute; left: 74%; top: 22%; width: min(360px, 24%); overflow: hidden; border-radius: 18px 18px 18px 4px; background: #fff; box-shadow: 0 0 0 3px var(--orange), 0 0 0 10px rgba(255, 64, 19, .16), var(--shadow-float); translate: 0 calc((1 - var(--answer)) * 18px); opacity: var(--answer); z-index: 4; }
+.answer p { padding: 14px 16px 16px; font-size: 14.5px; line-height: 1.55; }
+.answer strong { color: var(--navy); }
+.wh { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; background: var(--wc); color: #fff; font: 700 11px/1 var(--font-head); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.wh svg { width: 16px; height: 16px; flex: none; }
+.wh b { margin-left: auto; padding: 4px 8px; border-radius: 999px; background: #fff; color: var(--wc); font: 800 11px/1 var(--font-head); letter-spacing: 0; text-transform: none; }
+/* The context cards (two earlier versions - orbit tiles, then mini windows - were rejected). A card is a light glass frame with a short title at its top left,
+   holding one white, real-looking piece of the product. The colour lives in the content - charts in orange and navy,
+   the product's own status colours, people's photos - never in the frame. The cards lie loosely round the robot, at
+   different sizes, some overlapping or running off the edge. A card waits at (--x, --y) (its centre; kept --wmin from
+   the side and --ymin from the top on small screens, --yp is its own height on a phone), is --w wide, appears with
+   --draw (one after another by --i), takes its colour with --color and flows into the ear with --flow. Inner names start
+   with x- so no other part of the page reaches them. */
+.ctx { --f: clamp(0, calc((var(--flow) - var(--i) * .07) / .55), 1); --xx: clamp(var(--wmin, 0px), var(--x), calc(100% - var(--wmin, 0px))); --yy: max(var(--ymin, 0%), var(--y)); position: absolute; left: calc(var(--xx) + (var(--cx) - var(--xx)) * var(--f)); top: calc(var(--yy) + (var(--cy) - var(--yy)) * var(--f)); width: calc(var(--w, 280px) * var(--ws, 1)); padding: calc(12px * var(--ws, 1)); border-radius: calc(18px * var(--ws, 1)); background: #fafbfd; border: 1px solid #fff; box-shadow: 0 14px 34px -24px rgba(13, 46, 78, .5); translate: -50% -50%; scale: calc(1 - .88 * var(--f)); opacity: calc(min(1, max(0, var(--draw) * 8 - var(--i))) * (1 - var(--f))); z-index: 3; }
+/* Sharp text (user, 2026-11-02: "the words look faded"): a card is made smaller on short screens by laying it out
+   smaller (zoom on its content), not by shrinking its picture; its frame is opaque; it does not drift; and the grey
+   filter, which makes Windows draw the text without its sharpening, is only on while the colour comes in. */
+.ctx > * { zoom: var(--ws, 1); }
+.js .track:not(.is-colored) .ctx { filter: grayscale(calc(1 - var(--color))); }
+.x-t { margin: 2px 4px 10px; font: 600 15px/1.2 var(--font-head); color: var(--navy); }
+.x-ui { padding: 12px 14px; border-radius: 12px; background: #fff; box-shadow: 0 10px 24px -16px rgba(13, 46, 78, .4); font-size: 12px; line-height: 1.35; color: var(--text); }
+.x-face { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; flex: none; }
+.x-sk { display: block; height: 7px; border-radius: 4px; background: #e8edf4; }
+/* Process monitor: a number, a ring chart, bars and the people it waits for */
+.x-dash { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; background: #f6f8fc; }
+.x-dash > div { padding: 10px; border-radius: 9px; background: #fff; }
+.x-kpi b { display: block; font: 800 26px/1 var(--font-head); color: var(--navy); }
+.x-kpi span { color: var(--muted); font-size: 11.5px; }
+.x-ring { display: flex; align-items: center; gap: 10px; }
+.x-ring i { width: 46px; height: 46px; flex: none; border-radius: 50%; background: conic-gradient(var(--orange) 0 calc(var(--color) * 42%), var(--navy) 0 calc(var(--color) * 70%), var(--orange-soft) 0 calc(var(--color) * 86%), var(--line-strong) 0); -webkit-mask: radial-gradient(circle, transparent 42%, #000 43%); mask: radial-gradient(circle, transparent 42%, #000 43%); }
+.x-ring ul { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; flex: 1; }
+.x-ring li { display: flex; align-items: center; gap: 5px; }
+.x-ring li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); flex: none; }
+.x-ring li .x-sk { flex: 1; }
+.x-bars { display: flex; align-items: flex-end; gap: 5px; height: 58px; }
+.x-bars i { flex: 1; height: calc(var(--h) * (.25 + .75 * var(--color))); border-radius: 3px 3px 0 0; background: var(--navy); }
+.x-bars i.hi { background: var(--orange); }
+.x-ppl { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.x-ppl li { display: flex; align-items: center; gap: 7px; }
+.x-ppl .x-face { width: 18px; height: 18px; }
+.x-ppl .x-sk { flex: 1; }
+/* Processes: a table with its group bar, owners' photos and the product's status colours */
+.x-table { padding: 12px 12px 12px 0; }
+.x-table > * { margin-left: 14px; }
+.x-tt { margin-bottom: 8px; font: 700 13px/1.2 var(--font-head); color: var(--orange-ink); }
+.x-grp { border-left: 4px solid var(--orange); border-radius: 0 0 0 3px; margin-left: 10px; }
+.x-row { display: grid; grid-template-columns: 1fr 34px 76px; align-items: center; height: 32px; border-top: 1px solid var(--line); }
+.x-row .pill { justify-self: center; height: 20px; padding: 0 8px; font-size: 10.5px; }
+.x-row > .x-sk:last-child { width: 56px; justify-self: center; }
+.x-row:last-child { border-bottom: 1px solid var(--line); }
+.x-row > span:first-child { padding: 0 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--navy); font-weight: 600; }
+.x-row .x-face { justify-self: center; width: 20px; height: 20px; }
+.x-row .x-dot { justify-self: center; width: 20px; height: 20px; border-radius: 50%; background: #e8edf4; }
+.x-row.x-head { height: 22px; border-top: 0; font-size: 10.5px; color: var(--muted); }
+.x-row.x-head span { text-align: center; }
+.x-row.is-hot { background: var(--orange-soft); box-shadow: inset 0 0 0 calc(var(--color) * 2px) var(--orange); }
+/* Tickets: a ticket like a document - its title, a mention, a checklist */
+.x-dh { display: flex; align-items: center; gap: 8px; font: 700 13.5px/1.25 var(--font-head); color: var(--navy); }
+.x-men { margin: 8px 0 10px 32px; }
+.x-men mark { padding: 1px 5px; border-radius: 5px; background: var(--orange-soft); color: var(--orange-ink); font-weight: 700; }
+.x-checks { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.x-checks li { display: flex; align-items: center; gap: 8px; }
+.x-checks .x-face { width: 20px; height: 20px; }
+.x-cb { width: 16px; height: 16px; flex: none; border-radius: 4px; border: 1.5px solid var(--line-strong); display: grid; place-items: center; }
+.x-cb.on { border-color: var(--navy); background: var(--navy); }
+.x-cb.on::after { content: ""; width: 8px; height: 4px; border: solid #fff; border-width: 0 0 2px 2px; rotate: -45deg; translate: 0 -1px; }
+.x-checks li.done span { color: var(--muted); text-decoration: line-through; }
+/* Chat: a channel, a message, the link card it carries */
+.x-ch { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font: 700 13px/1 var(--font-head); color: var(--navy); }
+.x-ch i { padding: 3px 8px; border-radius: 999px; background: var(--orange); color: #fff; font: 800 10.5px/1.2 var(--font-head); font-style: normal; }
+.x-msg { display: flex; gap: 9px; }
+.x-msg .ava { width: 28px; height: 28px; font-size: 10.5px; }
+.x-msg b { font: 700 12.5px/1.2 var(--font-head); color: var(--navy); }
+.x-msg b small { margin-left: 6px; font: 400 10.5px var(--font-body); color: var(--muted); }
+.x-msg p { margin: 3px 0 7px; }
+.x-lc { display: flex; align-items: center; gap: 7px; padding: 7px 9px; border-radius: 9px; border: 1px solid var(--line); background: #fafbfd; font: 600 11.5px/1.2 var(--font-head); color: var(--navy); }
+.x-lc svg { width: 16px; height: 16px; flex: none; }
+.x-lc .pill { margin-left: auto; height: 20px; font-size: 11px; }
+/* Meetings: four people on a call */
+.x-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.x-tiles img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 7px; }
+.x-tiles img:first-child { box-shadow: 0 0 0 2px var(--orange); }
+.x-live { display: flex; align-items: center; gap: 8px; margin-top: 9px; font: 600 12px/1 var(--font-head); color: var(--navy); }
+.x-live i { padding: 4px 8px; border-radius: 999px; background: var(--orange); color: #fff; font: 800 10.5px/1 var(--font-head); font-style: normal; }
+/* Files: each file a white row on the frame, its type in a coloured square */
+.x-files { display: grid; gap: 7px; padding: 0; background: none; box-shadow: none; }
+.x-files p { display: flex; align-items: center; gap: 9px; padding: 9px 11px; border-radius: 10px; background: #fff; box-shadow: 0 6px 16px -12px rgba(13, 46, 78, .45); font-weight: 600; color: var(--navy); }
+.x-fi { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 6px; background: var(--fc); color: #fff; font: 800 8.5px/1 var(--font-head); font-style: normal; }
+/* One platform: the modules as hexagons, overlapping */
+.x-hexes { display: flex; padding: 6px 0 4px 6px; background: none; box-shadow: none; }
+.x-hx { width: 62px; aspect-ratio: 1 / 1.1; margin-right: -9px; display: grid; place-items: center; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: #fff; }
+.x-hx i { width: calc(100% - 6px); aspect-ratio: 1 / 1.1; display: grid; place-items: center; clip-path: inherit; background: var(--hc); color: #fff; font: 800 22px/1 var(--font-head); font-style: normal; }
+.x-hx.w { background: var(--line-strong); }
+.x-hx.w i { color: var(--navy); font-size: 17px; }
+
+/* ---- Why Arvord: four pages that slide over each other, each a short line over three tiles ----
+   Chosen 2026-11-03 (option A of mockups/why-options.html, after a study of well-known product sites): every page has
+   its number and name, one two-tone line - the claim in navy, the reason in grey - and three tiles, one large. A tile
+   holds one sentence at its top and a large piece of the product that runs off its bottom, on a soft orange or navy
+   wash and a fading dot grid. The pieces are drawn in HTML from the product's own screens. Classes start with y- (or
+   the piece's own short prefix) so nothing leaks in from the tour or the scene, which have .tile, .app and .live. */
+.why { --card-h: clamp(520px, calc(var(--screen) - 96px), 700px); --navy-soft: #e6ecf4; --grey: #8a95a3; padding: clamp(48px, 8svh, 88px) 0 0; background: #fff; }
+.why-body { display: grid; gap: 24px; }
+.chap { position: relative; height: var(--card-h); border-radius: 28px; background: var(--panel); overflow: hidden; scroll-margin-top: calc(var(--header) + 24px); }
+.chap-n { font: 700 12px/16px var(--font-head); letter-spacing: .1em; text-transform: uppercase; color: var(--orange-ink); }
+.chap-n i { font-style: normal; color: #c4cfdf; margin-right: 6px; }
+/* Page by page: each card sticks under the header and the next one slides over it; the covered one shrinks a little and
+   fades (--cover, from the script). After a card is fully in view it waits a fifth of a screen of scrolling before the
+   next comes (user: "the next page covers the bottom of the one above"). Without the script, or with reduced motion,
+   the cards simply follow each other. */
+.js .why-body { gap: 0; }
+.js .chap { position: sticky; top: calc(var(--header) + 24px); margin-bottom: 22vh; box-shadow: 0 -22px 40px -30px rgba(13, 46, 78, .45); transform-origin: 50% 0; transform: scale(calc(1 - .04 * var(--cover, 0))); }
+.js .chap:first-child { box-shadow: none; }
+.js .chap:last-child { margin-bottom: 0; }
+.js .chap > * { opacity: calc(1 - .6 * var(--cover, 0)); }
+.js .start-band { min-height: var(--screen); display: flex; align-items: center; padding-top: 0; }
+.js .start-band > .wrap { width: 100%; }
+
+.y-chap { display: grid; grid-template-rows: auto 1fr; gap: 20px; padding: clamp(22px, 3.4svh, 30px) clamp(20px, 2.4vw, 32px) clamp(22px, 3.4svh, 32px); }
+.y-head { display: grid; gap: 8px; }
+.y-say { font: 600 clamp(22px, min(1.9vw, 3.4svh), 32px)/1.2 var(--font-head); letter-spacing: -.015em; color: var(--grey); }
+.y-say b { font-weight: 700; color: var(--navy); }
+.y-bento { display: grid; grid-template-columns: 1.45fr 1fr; grid-template-rows: 1fr 1fr; gap: 16px; min-height: 0; }
+.y-bento .y-big { grid-column: 1; grid-row: 1 / span 2; }
+.y-bento .y-one { grid-column: 2; grid-row: 1; }
+.y-bento .y-two { grid-column: 2; grid-row: 2; }
+.y-bento.flip { grid-template-columns: 1fr 1.45fr; }
+.y-bento.flip .y-big { grid-column: 2; }
+.y-bento.flip :is(.y-one, .y-two) { grid-column: 1; }
+.y-tile { position: relative; overflow: hidden; isolation: isolate; min-height: 0; border-radius: 22px; background: #fff; border: 1px solid #e3e9f1; padding: 22px 24px; }
+.y-tile::before { content: ""; position: absolute; z-index: -2; right: -18%; bottom: -38%; width: 90%; height: 95%; background: radial-gradient(closest-side, rgba(255, 64, 19, .17), rgba(255, 64, 19, 0)); }
+.y-tile.y-navy::before { background: radial-gradient(closest-side, rgba(13, 46, 78, .15), rgba(13, 46, 78, 0)); }
+.y-tile::after { content: ""; position: absolute; z-index: -1; inset: 0; background: radial-gradient(rgba(13, 46, 78, .13) 1px, transparent 1.3px) 0 0 / 14px 14px; -webkit-mask-image: linear-gradient(to bottom, transparent 35%, #000 100%); mask-image: linear-gradient(to bottom, transparent 35%, #000 100%); }
+.y-cap { position: relative; z-index: 2; max-width: 40ch; font: 600 16px/1.38 var(--font-head); color: var(--grey); }
+.y-cap b { font-weight: 700; color: var(--navy); }
+/* In a tile the piece fills the tile's width and runs off its bottom */
+.y-art { position: relative; flex: none; }
+.y-tile > .y-art { position: absolute; left: 24px; right: 24px; }
+.y-win { position: relative; background: #fff; border-radius: 14px; box-shadow: 0 0 0 1px rgba(13, 46, 78, .07), 0 26px 60px -30px rgba(13, 46, 78, .55); overflow: hidden; }
+.y-bar { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-bottom: 1px solid var(--line); font: 600 11.5px/1 var(--font-head); color: var(--muted); white-space: nowrap; }
+.y-bar i { width: 9px; height: 9px; border-radius: 50%; background: #dfe5ec; }
+.y-bar span { margin-left: 8px; }
+.y-bar svg { width: 15px; height: 15px; }
+
+/* 01 · One app for the whole day: the product's own shell, a chat message over it, $0 per user on top */
+.y-big > .y-shell { top: 108px; }
+.shell { min-height: 470px; }
+.shell-in { display: grid; grid-template-columns: 170px 1fr; min-height: 438px; }
+.s-nav { display: grid; align-content: start; gap: 2px; padding: 14px 10px; border-right: 1px solid var(--line); background: #fafbfd; }
+.s-nav svg { width: 28px; height: 28px; margin: 0 0 12px 6px; }
+.s-nav span { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 9px; font: 600 13px/1 var(--font-head); color: var(--navy); }
+.s-nav span::before { content: ""; width: 8px; height: 8px; border-radius: 3px; background: var(--line-strong); }
+.s-nav span.on { background: var(--orange-soft); color: var(--orange-ink); }
+.s-nav span.on::before { background: var(--orange); }
+.s-nav b { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--navy); color: #fff; font: 700 10.5px/20px var(--font-head); text-align: center; }
+.s-main { padding: 18px 22px; }
+.s-h { margin-bottom: 12px; font: 700 18px/1.2 var(--font-head); color: var(--navy); }
+.s-tasks { list-style: none; margin: 0; padding: 0; }
+.s-tasks li { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 11px; font-size: 13.5px; }
+.s-tasks li + li { border-top: 1px solid var(--line); border-radius: 0; }
+.s-tasks li.hot { box-shadow: inset 0 0 0 2px var(--orange); border-radius: 11px; }
+.s-tasks b { color: var(--navy); margin-right: 4px; }
+.s-call { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: var(--navy-soft); font-size: 13px; color: var(--navy); }
+.s-live { padding: 3px 8px; border-radius: 6px; background: var(--orange); color: #fff; font: 800 10px/1.2 var(--font-head); letter-spacing: .06em; text-transform: uppercase; }
+.s-faces { display: flex; margin-left: auto; }
+.s-faces .ava { width: 24px; height: 24px; box-shadow: 0 0 0 2px var(--navy-soft); margin-left: -6px; }
+.s-join { padding: 6px 12px; border-radius: 999px; background: var(--navy); color: #fff; font: 700 11.5px/1 var(--font-head); }
+.pop-chat { position: absolute; right: -14px; bottom: 34px; width: 300px; padding: 12px 14px; }
+.pop-chat .pop-h { margin-bottom: 8px; font: 700 12px/1 var(--font-head); color: var(--muted); }
+.pop-msg { display: flex; gap: 10px; font-size: 13px; line-height: 1.45; }
+.pop-msg b { display: block; color: var(--navy); font: 700 12.5px/1.4 var(--font-head); }
+.s-zero { position: absolute; right: 26px; top: -22px; display: flex; align-items: baseline; gap: 8px; padding: 12px 18px; border-radius: 16px; background: var(--orange); color: #fff; box-shadow: 0 18px 36px -16px rgba(196, 42, 5, .8); }
+.s-zero b { font: 800 44px/1 var(--font-head); letter-spacing: -.03em; }
+.s-zero span { font: 700 14px/1.1 var(--font-head); }
+
+/* 01 · Your company's own app: a phone with the company's notification at the top */
+.y-tile > .y-phone { left: auto; right: 34px; width: 250px; top: 84px; }
+.phone { height: 500px; padding: 10px; border-radius: 40px; background: var(--navy); box-shadow: 0 30px 60px -30px rgba(13, 46, 78, .7); }
+.ph-screen { height: 100%; border-radius: 31px; padding: 12px 10px; background: linear-gradient(170deg, #fff4f1 0%, #eef2f8 60%); }
+.ph-status { display: flex; justify-content: space-between; padding: 0 10px 10px; font: 700 11px/1 var(--font-head); color: var(--navy); }
+.ph-note { padding: 11px 12px; border-radius: 18px; background: rgba(255, 255, 255, .96); box-shadow: 0 12px 24px -14px rgba(13, 46, 78, .5); font-size: 12.5px; line-height: 1.4; }
+.ph-app { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; font: 700 10.5px/1 var(--font-head); color: var(--muted); letter-spacing: .04em; }
+.ph-ico { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; background: var(--navy); color: #fff; font: 800 11px/1 var(--font-head); }
+.ph-app small { margin-left: auto; font: 600 10.5px/1 var(--font-body); letter-spacing: 0; }
+.ph-note b { color: var(--navy); }
+.ph-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 9px; }
+.ph-acts span { padding: 7px 0; border-radius: 10px; background: var(--panel); text-align: center; font: 700 11.5px/1 var(--font-head); color: var(--navy); }
+.ph-acts .go { background: var(--orange); color: #fff; }
+.ph-list { display: grid; gap: 6px; margin-top: 12px; }
+.ph-list span { height: 34px; border-radius: 11px; background: rgba(255, 255, 255, .8); }
+
+/* 01 · Your records never leave your servers: what the push service carries (nothing) and what your server sends (the words) */
+.y-tile > .y-lanes { top: 92px; display: grid; gap: 12px; }
+.lane { display: flex; align-items: center; gap: 10px; }
+.lane-from { flex: none; width: 118px; padding: 9px 12px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--line-strong); font: 700 12.5px/1.2 var(--font-head); color: var(--navy); }
+.lane .wire { flex: 1; height: 0; border-top: 2px dashed var(--line-strong); min-width: 24px; }
+.lane-load { flex: none; max-width: 250px; padding: 9px 12px; border-radius: 12px; font: 600 12.5px/1.3 var(--font-head); }
+.lane-load.empty { background: var(--panel); color: var(--grey); border: 1px dashed var(--line-strong); }
+.lane.hot .lane-from { background: var(--navy); color: #fff; box-shadow: none; }
+.lane.hot .wire { border-top-color: var(--orange); }
+.lane.hot .lane-load { background: var(--orange); color: #fff; box-shadow: 0 12px 24px -14px rgba(196, 42, 5, .8); }
+
+/* 02 · Rules in C#: the rule and the screen it stops, the same sentence lit in both */
+.y-big > .y-rule { top: 96px; height: 420px; }
+.codewin { position: absolute; left: 0; top: 0; width: 88%; }
+.y-code { margin: 0; padding: 14px 0; font: 11.5px/1.95 "Cascadia Code", Consolas, "SFMono-Regular", monospace; color: var(--text); white-space: pre; overflow: hidden; }
+.y-code .l { display: block; padding: 0 16px; }
+.y-code .l::before { content: attr(data-n); display: inline-block; width: 22px; margin-right: 12px; color: #c4cfdf; text-align: right; }
+.y-code .hit { background: var(--orange-soft); box-shadow: inset 3px 0 0 var(--orange); }
+.y-code .c { color: var(--grey); } .y-code .a, .y-code .t, .y-code .s { color: var(--orange-ink); } .y-code .k { color: var(--navy); font-weight: 700; }
+/* below the rule's lit line, so the sentence shows in both */
+.formwin { position: absolute; right: 0; top: 196px; width: 340px; padding: 16px; }
+.f-head { display: flex; align-items: center; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+.f-head b { font: 700 15px/1 var(--font-head); color: var(--navy); }
+.f-head .pill { margin-left: auto; }
+.f-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.f-row b { color: var(--navy); font: 700 13.5px/1 var(--font-head); }
+.f-row b.f-pick { display: inline-flex; align-items: center; gap: 4px; padding: 7px 10px; border-radius: 9px; box-shadow: inset 0 0 0 2px var(--orange); color: var(--orange-ink); }
+.f-pick svg { width: 14px; height: 14px; }
+.f-msg { display: flex; align-items: center; gap: 8px; margin: 12px 0; padding: 10px 12px; border-radius: 10px; background: var(--orange-soft); color: var(--orange-ink); font: 700 13px/1.3 var(--font-head); }
+.f-msg svg { width: 18px; height: 18px; color: var(--orange); }
+.f-acts { display: flex; gap: 8px; }
+.f-btn { padding: 9px 14px; border-radius: 999px; background: var(--panel); font: 700 12.5px/1 var(--font-head); color: var(--navy); }
+.f-btn.go { background: var(--orange); color: #fff; box-shadow: 0 0 0 4px rgba(255, 64, 19, .22); }
+
+/* 02 · Every screen has an API · Updates keep your work */
+.y-tile > :is(.y-api, .y-upd) { top: 86px; }
+.y-api ul { list-style: none; margin: 0; padding: 0; }
+.y-api li { display: grid; grid-template-columns: 50px 1fr auto; align-items: center; gap: 12px; padding: 11px 16px; border-top: 1px solid var(--line); font: 12.5px/1.3 "Cascadia Code", Consolas, monospace; color: var(--navy); }
+.y-api li:first-child { border-top: 0; }
+.y-api li.hot { background: #fff8f6; }
+.y-api li span:last-child { font: 600 12px/1 var(--font-body); color: var(--muted); }
+.y-m { text-align: center; font: 700 10.5px/22px var(--font-head); border-radius: 6px; color: #fff; }
+.y-m.get { background: var(--navy); } .y-m.post { background: var(--orange); }
+.upd { padding: 6px 16px; }
+.u-row { display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 12px; padding: 12px 0; }
+.u-row + .u-row { border-top: 1px solid var(--line); }
+.u-row b { display: block; font: 700 14px/1.3 var(--font-head); color: var(--navy); }
+.u-row small { font-size: 12.5px; color: var(--muted); }
+.u-ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; }
+.u-ico svg { width: 22px; height: 22px; }
+.u-ico.box { background: var(--navy); color: #fff; }
+.u-ico.folder { background: var(--orange-soft); color: var(--orange-ink); }
+.u-lock { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--navy); color: #fff; font: 700 11.5px/1 var(--font-head); }
+.u-lock svg { width: 13px; height: 13px; }
+
+/* 03 · Ask in Chat: an answer, and a refusal that names the reason */
+.y-big > .y-ask { top: 92px; }
+.c-body { display: grid; gap: 12px; padding: 18px; }
+.c-q { justify-self: end; max-width: 78%; padding: 10px 14px; border-radius: 16px 16px 4px 16px; background: var(--navy); color: #fff; font-size: 14px; }
+.c-a { display: flex; gap: 10px; max-width: 90%; }
+.c-a > i { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--orange-soft); color: var(--orange-ink); }
+.c-a > i svg { width: 16px; height: 16px; }
+.c-a p { padding: 10px 14px; border-radius: 4px 16px 16px 16px; background: var(--panel); font-size: 14px; }
+.c-a b { color: var(--navy); }
+.c-no p { background: #fff; box-shadow: inset 0 0 0 2px var(--orange); }
+.c-why { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; padding: 4px 9px; border-radius: 999px; background: var(--orange-soft); color: var(--orange-ink); font: 700 11px/1 var(--font-head); }
+.c-why svg { width: 12px; height: 12px; }
+.c-n { padding: 0 5px; border-radius: 5px; background: var(--orange-soft); color: var(--orange-ink); font-weight: 700; }
+
+/* 03 · Runs on your own server: the machine is the company's, the questions cost nothing extra */
+.y-tile > .y-srv { left: 28px; right: auto; width: 440px; top: 84px; display: flex; align-items: center; gap: 22px; }
+.rack { width: 130px; height: 120px; flex: none; }
+.srv b { display: block; font: 800 46px/1 var(--font-head); letter-spacing: -.03em; color: var(--orange); }
+.srv span { display: block; margin: 6px 0 10px; font: 700 15px/1.2 var(--font-head); color: var(--navy); }
+.srv em { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: 999px; background: var(--navy-soft); color: var(--navy); font: 700 12px/1 var(--font-head); font-style: normal; }
+
+/* 03 · Numbers from Arvord, words from the model */
+.y-tile > .y-words { top: 84px; }
+.w-say { font: 600 21px/1.55 var(--font-head); color: var(--navy); }
+.w-say u { text-decoration: none; border-bottom: 2px dotted var(--line-strong); }
+.w-say mark { padding: 1px 7px; border-radius: 7px; background: var(--orange); color: #fff; }
+.w-key { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; font: 600 12.5px/1 var(--font-head); color: var(--muted); }
+.w-key span { display: inline-flex; align-items: center; gap: 7px; }
+.w-key i { width: 18px; height: 10px; border-radius: 3px; background: var(--orange); }
+.w-key span + span i { height: 0; border-bottom: 2px dotted var(--grey); background: none; border-radius: 0; }
+
+/* 04 · Written once: the trail, and a seal under it */
+.y-big > .y-trail { top: 112px; }
+.tl { list-style: none; margin: 0; padding: 8px 20px; }
+.tl li { display: grid; grid-template-columns: 26px 1fr auto 64px; align-items: center; gap: 14px; padding: 13px 0; font-size: 13.5px; }
+.tl li + li { border-top: 1px solid var(--line); }
+.tl li p b { color: var(--navy); font-weight: 600; }
+.tl em { padding: 4px 9px; border-radius: 999px; background: var(--panel); color: var(--navy); font: 700 10.5px/1 var(--font-head); font-style: normal; }
+.tl em.o { background: var(--orange-soft); color: var(--orange-ink); }
+.tl time { text-align: right; color: var(--muted); font: 600 12px/1 var(--font-head); }
+.seal { position: absolute; width: 150px; height: 150px; right: 40px; bottom: -158px; filter: drop-shadow(0 16px 26px rgba(196, 42, 5, .35)); }
+
+/* 04 · Two-step sign-in · Your retention rules */
+.y-tile > :is(.y-otp, .y-keep) { top: 84px; }
+.otp { padding: 16px 18px; }
+.o-h { font: 700 13.5px/1.35 var(--font-head); color: var(--navy); }
+.o-cells { display: flex; gap: 8px; margin: 12px 0; }
+.o-cells span { width: 42px; height: 50px; border-radius: 10px; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--line-strong); font: 700 22px/1 var(--font-head); color: var(--navy); }
+.o-cells span.cur { box-shadow: inset 0 0 0 2px var(--orange); }
+.o-cells span.cur::after { content: ""; width: 2px; height: 24px; background: var(--orange); }
+.o-alt { font: 600 12.5px/1 var(--font-head); color: var(--orange-ink); }
+.keep { padding: 4px 18px; }
+.k-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; font: 600 13px/1.3 var(--font-head); color: var(--muted); }
+.k-row + .k-row { border-top: 1px solid var(--line); }
+.k-sel { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; box-shadow: inset 0 0 0 2px var(--navy); color: var(--navy); font: 700 14px/1 var(--font-head); }
+.k-sel svg { width: 15px; height: 15px; }
+.k-tag { padding: 5px 10px; border-radius: 999px; background: var(--navy-soft); color: var(--navy); font: 700 12px/1 var(--font-head); }
+
+/* ---- Start in an afternoon: three steps, each a tile with a piece of the product (user, 2026-11-03: option A of
+   mockups/license-options.html; it replaced the License band - the resale rule stays in the license text) ---- */
+.start-band { --grey: #8a95a3; padding: clamp(64px, 11svh, 112px) 0 0; background: #fff; }
+.start-band .split-head { margin-bottom: clamp(24px, 4.5svh, 44px); }
+.start-band h2 { font-size: var(--t-section); line-height: 1.1; letter-spacing: -.025em; }
+.st-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.st-steps .y-tile { height: clamp(330px, 44svh, 390px); }
+.st-num { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-bottom: 12px; border-radius: 9px; background: var(--navy); color: #fff; font: 800 13px/1 var(--font-head); }
+.y-tile > .st-card { top: 118px; padding: 12px 16px 40px; border-radius: 16px; border: 1px solid var(--line); background: #fff; box-shadow: 0 1px 2px rgba(13, 46, 78, .06), 0 18px 40px -18px rgba(13, 46, 78, .30); font-size: 13.5px; }
+.st-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+.st-row:first-child { border-top: 0; }
+.st-row > div { flex: 1; min-width: 0; }
+.st-row small { display: block; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.st-row b, .st-title { font: 700 14px/1.3 var(--font-head); color: var(--navy); }
+.st-row .ok { color: var(--green); font-weight: 800; }
+.st-file { font: 12.5px/1.4 "Cascadia Code", Consolas, monospace; color: var(--navy); }
+.st-ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--panel); color: var(--navy); }
+.st-ico svg { width: 18px; height: 18px; }
+.st-seg { display: flex; gap: 4px; margin: 8px 0 6px; padding: 4px; border-radius: 999px; background: var(--panel); }
+.st-seg span { flex: 1; padding: 6px 0; border-radius: 999px; text-align: center; font: 700 13px/1.4 var(--font-head); color: var(--muted); }
+.st-seg .on { background: var(--navy); color: #fff; }
+.st-flow { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.st-flow i { flex: 1 1 10px; max-width: 16px; height: 2px; background: var(--line-strong); }
+.st-node { display: grid; gap: 2px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); font: 700 12.5px/1.3 var(--font-head); color: var(--navy); }
+.st-node small { font: 400 11.5px/1.3 var(--font-body); color: var(--muted); }
+.st-node.now { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(255, 64, 19, .14); }
+.fine { color: var(--muted); font-size: 14px; margin-top: 18px; }
+
+/* ---- Pricing (2026-11-03): one screen of tiles ----
+   Chosen 2026-11-03 (option P of mockups/why-options.html): the chosen size's price in an orange tile, what per-user
+   tools would cost beside it, what comes included under that, and every add-on and service in one column. The prices
+   are for the software: the servers, their running costs and the backups are the customer's, and the page says so
+   (user, 2026-11-03: "they must not think we give those too"). Classes start with pr- so nothing leaks in from the
+   other sections. Without the script the license tile lists every band itself and the picker is hidden. */
+.price-band { --navy-soft: #e6ecf4; --grey: #8a95a3; padding: clamp(64px, 11svh, 112px) 0 0; background: #fff; }
+.js .price-band { min-height: var(--screen); display: flex; align-items: center; padding: clamp(18px, 3svh, 32px) 0; }
+.js .price-band > .wrap { width: 100%; }
+.pr-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; margin-bottom: clamp(14px, 2.4svh, 22px); }
+.pr-head h2 em { font-style: normal; color: var(--orange); }
+.pr-head h2 { max-width: 21ch; margin-top: 10px; font-size: clamp(28px, min(2.9vw, 4.8svh), 46px); line-height: 1.1; letter-spacing: -.025em; }
+.pr-size { display: none; flex-direction: column; align-items: flex-start; gap: 8px; }
+.pr-on .pr-size { display: flex; }
+.pr-size > span { font: 700 14px/1.3 var(--font-head); color: var(--navy); }
+.pr-seg { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); }
+.pr-seg button { height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; font: 600 14px/1 var(--font-head); color: var(--navy); cursor: pointer; white-space: nowrap; transition: background .2s, color .2s; }
+.pr-seg button:hover { background: #fff; }
+.pr-seg button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.pr-bento { display: grid; grid-template-columns: 1.05fr 1fr 1fr; grid-template-rows: auto 1fr; gap: 16px; }
+.pr-bento .y-tile { padding: 22px 24px; }
+/* The price: brand orange, white type */
+.pr-price { grid-column: 1; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: 10px; color: #fff; border: 0; background: linear-gradient(150deg, var(--orange) 0%, var(--orange-ink) 100%); }
+.pr-bento .pr-price { padding: 28px; }
+.pr-price::before { right: -30%; bottom: -30%; background: radial-gradient(closest-side, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0)); }
+.pr-price::after { background: radial-gradient(rgba(255, 255, 255, .22) 1px, transparent 1.3px) 0 0 / 14px 14px; }
+.pr-tag { align-self: flex-start; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .2); font: 800 12px/1 var(--font-head); letter-spacing: .08em; text-transform: uppercase; }
+.pr-price h3 { color: #fff; font-size: 22px; }
+.pr-num { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 4px 0 0; }
+.pr-num b { font: 800 clamp(52px, min(5vw, 8.4svh), 80px)/.95 var(--font-head); letter-spacing: -.045em; }
+.pr-num small { font: 700 16px/1 var(--font-head); opacity: .85; white-space: nowrap; }
+.pr-per { font-size: 15px; line-height: 1.5; opacity: .95; }
+.pr-ticks { list-style: none; display: grid; gap: 8px; margin: 6px 0 4px; padding: 0; }
+.pr-ticks li[hidden] { display: none; }   /* the license's own line, off for the free plan */
+.pr-ticks li { display: flex; align-items: center; gap: 10px; font: 600 14px/1.3 var(--font-head); }
+.pr-ticks svg { width: 20px; height: 20px; color: #fff; flex: none; }
+.pr-price .btn { align-self: flex-start; background: #fff; color: var(--orange-ink); border-color: transparent; }
+.pr-price .btn:hover { background: var(--orange-soft); }
+.pr-next { padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .3); font-size: 13.5px; opacity: .92; }
+.pr-bands { list-style: none; margin: 0; padding: 0; display: grid; font-size: 13.5px; }
+.pr-bands b { margin-left: 6px; }
+.pr-on .pr-bands { display: none; }
+/* What per-user tools would cost, beside it */
+.pr-vs { grid-column: 2; grid-row: 1; display: grid; gap: 10px; align-content: start; }
+.pr-bar { display: grid; grid-template-columns: 1fr auto; gap: 5px 12px; font-size: 13px; color: var(--muted); }
+.pr-bar b { font: 800 16px/1.2 var(--font-head); color: var(--navy); white-space: nowrap; }
+.pr-bar i { grid-column: 1 / -1; height: 14px; border-radius: 999px; }
+.pr-them i { background: repeating-linear-gradient(135deg, #c4cfdf 0 8px, #d9e1ec 8px 16px); opacity: .6; }   /* the rented bills' dashed look */
+/* Their bill is crossed out like an old price on a tag - grey, an orange line through it - so nobody reads it as Arvord's
+   price; Arvord's line is the one in navy and orange (user + Sally, 2026-11-19). */
+.pr-them b { color: var(--muted); font-weight: 700; }
+.pr-them s { text-decoration: line-through 2.5px var(--orange); }
+.pr-us span { font: 700 15px/1.3 var(--font-head); color: var(--navy); }
+.pr-us i { width: var(--w, 2%); min-width: 14px; background: var(--orange); transition: width .5s var(--ease); }
+.pr-us b { color: var(--orange-ink); }
+.pr-keep { font: 700 15px/1.3 var(--font-head); color: var(--navy); }
+.pr-keep b { font-size: 30px; color: var(--orange); letter-spacing: -.02em; }
+.pr-src { font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+/* What comes included */
+.pr-incl { grid-column: 2; grid-row: 2; display: grid; gap: 10px; align-content: start; }
+.pr-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+.pr-chips li { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: var(--panel); font: 600 12px/1 var(--font-head); color: var(--navy); }
+.pr-chips li::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: var(--navy); }
+.pr-chips li:nth-child(odd)::before { background: var(--orange); }
+.pr-chips li.pr-app { width: 100%; padding: 10px 12px; border-radius: 12px; background: var(--orange-soft); color: var(--orange-ink); font-size: 13.5px; line-height: 1.3; }
+.pr-chips li.pr-app::before { width: 10px; height: 10px; background: var(--orange); }
+.pr-own { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .16); font-size: 12.5px; line-height: 1.45; }
+.pr-own svg { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+.pr-own b { font-family: var(--font-head); }
+.pr-price .pr-next { margin-top: auto; }
+/* Help, only if wanted: the add-ons, then every service */
+.pr-help { grid-column: 3; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: 12px; }
+.pr-add { padding: 12px 14px; border-radius: 14px; background: var(--panel); transition: opacity .3s; }
+.pr-add p { display: flex; justify-content: space-between; gap: 10px; font: 700 14px/1.3 var(--font-head); color: var(--navy); }
+.pr-add p span { color: var(--orange-ink); white-space: nowrap; }
+.pr-add small { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.is-free .pr-add { opacity: .4; }   /* under 50 the free plan stands out, the add-ons fade (user, 2026-11-03) */
+.is-free .pr-add:is(:hover, :focus-within) { opacity: 1; }
+.pr-svc { list-style: none; margin: 0; padding: 0; }
+.pr-svc li { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.pr-svc li b { margin-left: auto; font: 700 13px/1 var(--font-head); color: var(--navy); white-space: nowrap; }
+.pr-svc li.pr-start { color: var(--navy); font-weight: 600; }
+.pr-svc li.pr-start b { color: var(--orange-ink); }
+.pr-link { margin-top: auto; font: 700 14px/1 var(--font-head); color: var(--orange-ink); text-decoration: none; }
+.pr-link:hover { text-decoration: underline; }
+.pr-fine { margin-top: 14px; font-size: 12.5px; color: var(--muted); }
+
+.closing-band { padding: clamp(64px, 11svh, 112px) 0 0; background: #fff; position: relative; z-index: 1; }
+.closing { position: relative; border-radius: 40px; background: var(--orange-soft); padding: clamp(40px, 7svh, 72px) clamp(28px, 5vw, 72px); display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(28px, 4vw, 56px); align-items: center; overflow: hidden; }
+.closing h2 { font-size: var(--t-statement); line-height: 1.02; letter-spacing: -.03em; margin: 12px 0 18px; }
+.closing .copy { align-self: center; }
+.closing .copy p { font-size: var(--t-lead); color: #5a3a2e; margin-bottom: 30px; }
+/* A team at work (photo, img/CREDITS.md) in a card; the chip closes the story the hero opened: PR-1042 is approved */
+.closing-shot { position: relative; margin: 0; aspect-ratio: 3 / 2; border-radius: 26px; overflow: hidden; border: 6px solid #fff; box-shadow: 0 24px 50px -24px rgba(90, 40, 20, .35); rotate: 2deg; }
+.closing-shot img { width: 100%; height: 100%; object-fit: cover; }
+.closing-shot .done-chip { position: absolute; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 999px; background: #fff; box-shadow: var(--shadow-card); font: 600 13px/1 var(--font-head); color: var(--navy); }
+
+footer { background: var(--panel); margin-top: clamp(64px, 11svh, 112px); padding: 64px 0 40px; font-size: 14.5px; position: relative; z-index: 1; }
+.foot { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 32px; }
+.foot p { color: var(--muted); margin-top: 14px; max-width: 320px; }
+.foot h3 { font-size: 15px; margin-bottom: 14px; }
+.foot ul { list-style: none; padding: 0; display: grid; gap: 9px; }
+.foot a { color: var(--text); text-decoration: none; }
+.foot a:hover { color: var(--orange-ink); }
+.foot-bottom { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--muted); }
+
+/* ---- Narrower screens ---- */
+@media (max-width: 1180px) {
+  :root { --gutter: 28px; }
+  .nav { gap: 22px; }
+  .pr-seg button { padding: 0 10px; font-size: 13px; }
+  .pane-letter { width: 46px; height: 46px; font-size: 23px; }
+  .stage { --ws: .86; }
+  .answer { left: 73%; width: 25%; }
+  .caption { width: min(400px, 40%); }
+}
+@media (max-width: 860px) {
+  :root { --gutter: 16px; --header: 64px; }
+  .nav, .top-actions .quiet { display: none; }
+  .hero { min-height: 0; padding: 28px 0 24px; --h-size: 14.5vw; }
+  .h-l small { display: none; }   /* the turning word in the headline names the module */
+  .hero-row, .closing, .split-head { grid-template-columns: 1fr; }
+  .hero-row { gap: 24px; }
+  .hero h1 .nw { white-space: normal; }
+  .hero-art { height: 440px; }
+  .shot.front { height: 86%; }
+  .h-card { left: 0; bottom: 0; width: min(310px, 88%); }
+  .st-steps { grid-template-columns: 1fr; }
+  .st-steps .y-tile { height: auto; }
+  /* Pricing: the picker wraps into rows, the tiles stack */
+  .js .price-band { min-height: 0; padding: 48px 0 0; }
+  .pr-head { flex-direction: column; align-items: stretch; gap: 16px; }
+  .pr-size { align-items: stretch; }
+  .pr-seg { flex-wrap: wrap; border-radius: 18px; }
+  .pr-seg button { flex: 1 1 30%; padding: 0 8px; }
+  .pr-bento { grid-template-columns: 1fr; grid-template-rows: none; }
+  .pr-bento > .y-tile { grid-column: auto; grid-row: auto; }
+  .split-head { gap: 12px; }
+  /* Why Arvord: the tiles one under another, each piece of the product following its sentence and cropped by its tile;
+     the cards still slide over each other, as tall as they need */
+  .chap, .js .chap { height: auto; border-radius: 22px; }
+  .y-chap { padding: 22px 16px 16px; }
+  .y-bento, .y-bento.flip { grid-template-columns: 1fr; grid-template-rows: none; }
+  .y-bento .y-tile, .y-bento.flip .y-tile { grid-column: auto; grid-row: auto; height: 330px; }   /* .flip names columns too */
+  .y-bento .y-big, .y-bento.flip .y-big { height: 420px; }
+  .y-tile > .y-art { position: relative; left: auto; right: auto; top: auto; width: auto; margin-top: 16px; zoom: .72; }
+  .y-tile > .y-phone { width: 250px; margin: 16px auto 0; }
+  .y-tile > .y-srv { width: auto; }
+  /* The platform row stands up: narrow panels become bars, the open one grows downwards */
+  .acc-on.acc { flex-direction: column; height: auto; }
+  .acc-on .pane { flex: none; height: 72px; padding: 16px; transition: height .6s var(--ease), opacity .8s var(--ease) calc(var(--i, 0) * 70ms), translate .8s var(--ease) calc(var(--i, 0) * 70ms); }
+  .acc-on .pane.is-open { height: 480px; }
+  .acc-on :is(.pane-title, .pane-body) { width: calc(100cqi - 32px); max-width: none; }
+  .pane-mini { flex-direction: row; gap: 12px; padding: 0 14px; }
+  .pane-letter { width: 44px; height: 44px; font-size: 22px; border-radius: 12px; }
+  .pane-name { margin: 0; padding: 9px 14px; writing-mode: horizontal-tb; rotate: none; }
+  .pane-plus { margin-left: auto; }
+  .pane-body { padding: 16px 18px; }
+  .caption { left: 12px; right: 12px; width: auto; top: 12px; padding: 14px 14px 12px; }
+  .step p { font-size: 13px; }
+  .stage { --rx: 50%; --cx: 52%; --cy: 52%; }
+  .robot { height: 60%; max-width: 100%; }
+  /* On a phone the cards are half size and four of them are left out */
+  .ctx { --wmin: 70px; --ymin: 30%; --ws: .5; --yy: var(--yp, max(var(--ymin), var(--y))); }
+  .ctx.x-desk { display: none; }
+  .wh { height: 28px; font-size: 10px; }
+  .answer { left: 50%; top: auto; bottom: 14px; translate: -50% calc((1 - var(--answer)) * 18px); width: 88%; } .answer p { font-size: 13px; }
+  .tour-pin > .tour-wide { padding: 0 8px; }
+  .tour-bar { height: 26px; gap: 5px; padding: 0 10px; } .tour-bar i { width: 7px; height: 7px; } .tour-bar .url { padding: 2px 10px; font-size: 10px; }
+  .tour-frame, .tour-steps { width: 100%; }
+  .tour-stage { padding: 8px; border-radius: 20px; }
+  .tour-tab { height: 40px; padding: 0 6px; justify-content: center; } .tour-tab.is-on { flex-grow: 1; } .tour-tab span { font-size: 11.5px; } .tour-tab :is(b, small) { display: none; }
+  .closing-shot { rotate: 0deg; }
+  .foot { grid-template-columns: 1fr 1fr; }
+}
+/* Short laptop screens: the scene's cards and the Why tiles' pieces a little smaller; the price tiles a little tighter */
+@media (max-height: 800px) and (min-width: 861px) {
+  .stage { --ws: .88; }
+  .y-tile > .y-art { zoom: .84; }
+  .y-tile > .st-card { zoom: 1; top: 112px; }   /* its two-line sentence and number need the room */
+  .y-cap { font-size: 15px; }
+  .pr-size > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* still the picker's name for screen readers */
+  .pr-svc li { padding: 4px 0; }
+  .pr-add { padding: 9px 12px; }
+  .pr-per { font-size: 13.5px; }
+  .pr-ticks { gap: 5px; }
+  .pr-fine { margin-top: 8px; }
+  .pr-bento { gap: 12px; }
+  .pr-bento .y-tile { padding: 16px 18px; }
+  .pr-bento .pr-price { padding: 20px 22px; gap: 8px; }
+  .pr-ticks li { font-size: 13px; }
+  .pr-chips li { padding: 5px 9px; font-size: 11.5px; }
+  .pr-chips li.pr-app { padding: 8px 10px; font-size: 12.5px; }
+  .pr-keep b { font-size: 24px; }
+  .pr-src { font-size: 11px; }
+  .pr-add small { font-size: 12px; }
+  .pr-svc li { font-size: 12.5px; }
+}
+/* Narrow laptop windows: the Why tiles' pieces of the product a little smaller */
+@media (max-width: 1080px) and (min-width: 861px) {
+  .y-tile > .y-art { zoom: .78; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- The mark: the product's flow line (a right angle ending in an orange point) on a navy square -->
+    <symbol id="mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0d2e4e"/><path d="M8 9h8v14h7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="23" r="3.6" fill="#ff4013"/></symbol>
+    <!-- The same flow line on the brand orange: white, with a navy point -->
+    <symbol id="mark-open" viewBox="0 0 32 32"><path d="M8 9h8v14h7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="23" r="3.6" fill="#0d2e4e"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#ffe8e3"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#c42a05" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="tick" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor" opacity=".16"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z" fill="#ff4013"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 7v6M12 16.6v.4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="box" viewBox="0 0 24 24"><path d="M3 8l9-4 9 4v9l-9 4-9-4zM3 8l9 4 9-4M12 12v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="13" width="18" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7" cy="7.5" r="1.3" fill="currentColor"/><circle cx="7" cy="16.5" r="1.3" fill="currentColor"/></symbol>
+<symbol id="rack" viewBox="0 0 130 120"><g fill="#fff" stroke="#0d2e4e" stroke-width="2.6"><rect x="12" y="8" width="106" height="28" rx="7"/><rect x="12" y="44" width="106" height="28" rx="7"/><rect x="12" y="80" width="106" height="28" rx="7"/></g><g fill="#0d2e4e"><rect x="26" y="19" width="40" height="6" rx="3"/><rect x="26" y="55" width="40" height="6" rx="3"/><rect x="26" y="91" width="40" height="6" rx="3"/></g><g fill="#ff4013"><circle cx="100" cy="22" r="4.5"/><circle cx="100" cy="58" r="4.5"/></g><circle cx="100" cy="94" r="4.5" fill="#c4cfdf"/><circle cx="114" cy="12" r="15" fill="#ffe8e3"/><path d="M114 2l2.4 6.6L123 11l-6.6 2.4L114 20l-2.4-6.6L105 11l6.6-2.4z" fill="#ff4013"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#" aria-label="Arvord home"><svg aria-hidden="true"><use href="#mark"/></svg>Arvord</a>
+    <nav class="nav" aria-label="Main">
+      <a href="#platform">Platform</a>
+      <a href="#assistant">AI assistant</a>
+      <a href="#developers">Developers</a>
+      <a href="#pricing">Pricing</a>
+    </nav>
+    <div class="top-actions">
+      <a class="quiet" href="https://github.com/utkuberberoglu/arvord">Get the source</a>
+      <a class="btn btn-dark" href="https://github.com/utkuberberoglu/arvord/releases/latest/download/Arvord-setup.zip">Download free</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- 1. Hero: one screen. The name's six letters (one per module) across the top; the headline and the calls to
+     action on the left; people at work with the module's live card on the right. Letter, word and card turn together. -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap">
+    <p class="eyebrow" data-rise style="--d:0">One platform for the work your company runs on</p>
+    <nav class="h-word" aria-label="The six parts of Arvord" data-rise style="--d:1">
+      <a class="h-l is-on" href="#m-approvals" aria-label="Approvals" data-tab="Approvals" style="--img:url(img/mod-approvals.webp); --pos:30% 40%"><b data-l="A">A</b><small>Approvals<i class="h-fill"></i></small></a>
+      <a class="h-l" href="#m-requests" aria-label="Requests" data-tab="Requests" style="--img:url(img/mod-requests.webp); --pos:70% 45%"><b data-l="R">R</b><small>Requests<i class="h-fill"></i></small></a>
+      <a class="h-l" href="#m-views" aria-label="Views" data-tab="Views" style="--img:url(img/mod-views.webp); --pos:46% 50%"><b data-l="V">V</b><small>Views<i class="h-fill"></i></small></a>
+      <a class="h-l" href="#m-orders" aria-label="Orders" data-tab="Orders" style="--img:url(img/mod-orders.webp); --pos:45% 50%"><b data-l="O">O</b><small>Orders<i class="h-fill"></i></small></a>
+      <a class="h-l" href="#m-relations" aria-label="Relations" data-tab="Relations" style="--img:url(img/mod-relations.webp); --pos:72% 35%"><b data-l="R">R</b><small>Relations<i class="h-fill"></i></small></a>
+      <a class="h-l" href="#m-discussions" aria-label="Discussions" data-tab="Discussions" style="--img:url(img/mod-discussions.webp); --pos:35% 40%"><b data-l="D">D</b><small>Discussions<i class="h-fill"></i></small></a>
+    </nav>
+    <div class="hero-row">
+      <div>
+        <h1 id="hero-title" data-rise style="--d:2">Your <span class="sr">approvals, tickets and teamwork,</span><span class="h-rot" aria-hidden="true" data-words="tickets,|dashboards,|stock,|customers,|chat,"><span class="is-on">approvals,</span></span><br><span class="nw">on servers you own.</span></h1>
+        <p class="lead" data-rise style="--d:3">Arvord is a business process platform your company runs on its own servers: processes, work tracking, chat and meetings in one place. Your developers shape it, your data stays inside, and the AI assistant only sees what you can see.</p>
+        <div class="ctas" data-rise style="--d:4">
+          <a class="btn btn-primary" href="https://github.com/utkuberberoglu/arvord/releases/latest/download/Arvord-setup.zip">Download free <span class="arrow" aria-hidden="true">&rarr;</span></a>
+          <a class="btn btn-secondary" href="#platform">See how it works</a>
+        </div>
+        <ul class="facts" data-rise style="--d:5">
+          <li><svg aria-hidden="true"><use href="#check"/></svg>Free for small companies</li>
+          <li><svg aria-hidden="true"><use href="#check"/></svg>Runs on your servers</li>
+          <li><svg aria-hidden="true"><use href="#check"/></svg>Source code included</li>
+        </ul>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="blob"></div>
+        <figure class="shot back left" style="--d:1"><img src="img/work-duo.webp" alt="Two colleagues working side by side at their computers" width="540" height="720"><span class="tag">Operations</span></figure>
+        <figure class="shot back right" style="--d:2"><img src="img/work-team-pair.webp" alt="Two colleagues laughing over a laptop" width="540" height="720"><span class="tag">Sales</span></figure>
+        <figure class="shot front" style="--d:0"><img src="img/work-engineer.webp" alt="An engineer at her desk in front of screens of code" width="720" height="900"><span class="tag">Engineering</span></figure>
+        <!-- one live card per module, in the letters' order; every name and number is an example -->
+        <div class="h-card is-on">
+          <div class="h-top"><svg><use href="#mark"/></svg>Purchase request<span class="pill wait">Finance</span></div>
+          <b class="h-title">PR-1042 · 12 laptops for Sales</b>
+          <div class="h-row"><span>Total</span><b>18,400 €</b></div>
+          <div class="h-row"><span>Waiting for</span><b>Maya Chen · Finance</b></div>
+          <div class="h-act"><span class="h-btn go">Approve</span><span class="h-btn">Reject</span></div>
+          <span class="h-stamp">Approved</span>
+        </div>
+        <div class="h-card">
+          <div class="h-top">Ticket · Sprint 14<span class="h-swap"><span class="pill run">In progress</span><span class="pill done">Done</span></span></div>
+          <b class="h-title">ERP-12 · Invoice rounding</b>
+          <div class="h-row"><span>Sprint 14</span><b>8 of 10 done</b></div>
+          <div class="h-bar"><i></i></div>
+          <div class="h-faces"><img src="img/face-2.webp" alt=""><img src="img/face-4.webp" alt=""><img src="img/face-6.webp" alt=""></div>
+        </div>
+        <div class="h-card">
+          <div class="h-top">Process monitor</div>
+          <div class="h-kpi"><b>12</b><span>processes running · 1 stuck</span></div>
+          <div class="h-bars"><i style="--h:42%;--n:0"></i><i style="--h:64%;--n:1"></i><i style="--h:50%;--n:2"></i><i class="hi" style="--h:96%;--n:3"></i><i style="--h:58%;--n:4"></i><i style="--h:36%;--n:5"></i><i style="--h:72%;--n:6"></i></div>
+        </div>
+        <div class="h-card">
+          <div class="h-top">Sales order · SO-2207</div>
+          <b class="h-title">12 × Laptop 14" from the main warehouse</b>
+          <div class="h-steps"><span style="--n:0"><i>✓</i>Quote</span><em style="--n:0"></em><span style="--n:1"><i>✓</i>Order</span><em style="--n:1"></em><span style="--n:2"><i>✓</i>Picked</span><em style="--n:2"></em><span style="--n:3"><i>✓</i>Shipped</span></div>
+        </div>
+        <div class="h-card">
+          <div class="h-co"><span class="logo">AS</span><div><b class="h-title">Acme Supplies</b><span class="h-row">3 open quotes · 48,200 €</span></div></div>
+          <div class="h-faces"><img src="img/face-5.webp" alt=""><img src="img/face-3.webp" alt=""></div>
+          <div class="h-new">Quote Q-318 sent<span>just now</span></div>
+        </div>
+        <div class="h-card">
+          <span class="h-live">Live</span>
+          <div class="h-top"># purchasing</div>
+          <div class="h-msg"><img src="img/face-7.webp" alt=""><p><mark>@Maya</mark> can you approve PR-1042 today?</p></div>
+          <div class="h-msg reply"><img src="img/face-5.webp" alt=""><p>Done - approved on my side ✓</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 1b. The product tour: an animated film of one purchase request moving through Arvord -->
+<section class="tour-band" id="tour" aria-labelledby="tour-title">
+  <div class="wrap">
+    <div class="section-head" data-reveal>
+      <p class="eyebrow">See it at work</p>
+      <h2 id="tour-title">One request, every kind of work</h2>
+      <p class="lead">Follow a purchase request from its approval to the team's board, its channel, a meeting and a phone - without leaving Arvord.</p>
+    </div>
+  </div>
+  <!-- The film sticks to the window while five screens of scrolling play its five scenes -->
+  <div class="tour-track" data-tour-track>
+    <div class="tour-pin">
+      <div class="tour-wide">
+    <div class="tour tour-stage" data-tour data-play="flow">
+      <div class="tour-frame">
+        <div class="tour-bar" aria-hidden="true"><i></i><i></i><i></i><span class="url"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>arvord.yourcompany.com</span></div>
+        <div class="tour-view" role="img" aria-label="An animated tour: a purchase request is approved in its process flow, its ticket moves to Done on the sprint board, the team talks about it in a channel and in a video meeting, and the last approval is given from a phone.">
+          <div class="app" aria-hidden="true">
+            <nav class="app-nav">
+              <svg class="logo"><use href="#mark"/></svg>
+              <span data-nav="flow"><svg viewBox="0 0 24 24"><path d="M5 5h6v14h8" fill="none" stroke="#0d2e4e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span data-nav="board"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5" fill="none" stroke="#0d2e4e" stroke-width="2"/><rect x="10" y="4" width="5" height="11" rx="1.5" fill="none" stroke="#0d2e4e" stroke-width="2"/><rect x="17" y="4" width="4" height="7" rx="1.5" fill="none" stroke="#0d2e4e" stroke-width="2"/></svg></span>
+              <span data-nav="chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="#0d2e4e" stroke-width="2" stroke-linejoin="round"/></svg></span>
+              <span data-nav="meet"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2" fill="none" stroke="#0d2e4e" stroke-width="2"/><path d="M16 10l5-3v10l-5-3z" fill="none" stroke="#0d2e4e" stroke-width="2" stroke-linejoin="round"/></svg></span>
+              <span><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6" fill="none" stroke="#0d2e4e" stroke-width="2"/><path d="M16 16l4 4" stroke="#0d2e4e" stroke-width="2" stroke-linecap="round"/></svg></span>
+            </nav>
+
+            <!-- Scene 1: the process flow and the task -->
+            <div class="scr s-flow">
+              <div class="scr-head"><div><p class="crumb">Processes / Purchase request</p><p class="scr-t">PR-1042 · 12 laptops for Sales</p></div><span class="pill wait" data-flow-status>Finance approval</span></div>
+              <div class="flow-grid">
+                <div class="flow-canvas">
+                  <svg class="flow-lines" viewBox="0 0 754 560">
+                    <path class="done" d="M180 291H197V161H215"/>
+                    <path class="done" d="M365 161H382V291H400"/>
+                    <path class="todo" d="M550 291H567V161H585"/>
+                    <path class="go" pathLength="1" data-flow-path d="M550 291H567V161H585"/>
+                    <path class="todo" d="M475 322V430H105V322"/>
+                    <text class="why" x="262" y="452">Reject: back to the requester</text>
+                  </svg>
+                  <div class="node card-ui done" style="left:30px; top:260px"><b>Request</b><small><span class="ava a1">DO</span>Daniel Ortiz<i class="tick">✓</i></small></div>
+                  <div class="node card-ui done" style="left:215px; top:130px"><b>Manager approval</b><small><span class="ava a4">SK</span>Selin Kaya<i class="tick">✓</i></small></div>
+                  <div class="node card-ui now" data-node="finance" style="left:400px; top:260px"><b>Finance approval</b><small><span class="ava a2">MC</span>Maya Chen<i class="tick">✓</i></small></div>
+                  <div class="node card-ui" data-node="purchasing" style="left:585px; top:130px"><b>Purchasing</b><small><span class="ava a3">SK</span>Waiting<i class="tick">✓</i></small></div>
+                </div>
+                <div class="task-ui card-ui">
+                  <p class="lbl">Your task · Finance approval</p>
+                  <div class="row"><span>Item</span><b>Laptop 14" × 12</b></div>
+                  <div class="row"><span>Total</span><b>18,400 €</b></div>
+                  <div class="row"><span>Budget</span><b>IT · 2026</b></div>
+                  <div class="row"><span>Started by</span><b>Daniel Ortiz</b></div>
+                  <div class="note">Within the IT budget for this quarter.</div>
+                  <div class="acts"><span class="ui-btn go" data-approve>Approve</span><span class="ui-btn no">Reject</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Scene 2: the sprint board -->
+            <div class="scr s-board">
+              <div class="scr-head"><div><p class="crumb">Projects / ERP</p><p class="scr-t">Sprint 14</p></div><div class="sprint"><span data-sprint-text>7 of 10 done</span><span class="bar"><i data-sprint-bar style="--v:.7"></i></span></div></div>
+              <div class="cols">
+                <div class="col"><div class="col-h">To do <em>2</em></div>
+                  <div class="tk card-ui"><span class="k">ERP-15</span><p>Export the VAT report</p><div class="meta"><span class="prio">Medium</span><span class="ava a3">SK</span></div></div>
+                  <div class="tk card-ui"><span class="k">ERP-16</span><p>Import supplier price lists</p><div class="meta"><span class="prio">Medium</span><span class="ava a5">DO</span></div></div>
+                </div>
+                <div class="col c-run"><div class="col-h">In progress <em data-count-run>2</em></div>
+                  <div class="tk card-ui hot" data-ticket><span class="k">ERP-12</span><p>Invoice rounding</p><div class="meta"><span class="prio hi">High</span><span class="ava a2">MC</span></div></div>
+                  <div class="tk card-ui"><span class="k">ERP-14</span><p>Stock count by warehouse</p><div class="meta"><span class="prio">Medium</span><span class="ava a1">DO</span></div></div>
+                </div>
+                <div class="col c-rev"><div class="col-h">Review <em>1</em></div>
+                  <div class="tk card-ui"><span class="k">ERP-11</span><p>Quote PDF layout</p><div class="meta"><span class="prio">Medium</span><span class="ava a4">SK</span></div></div>
+                </div>
+                <div class="col c-done"><div class="col-h">Done <em data-count-done>3</em></div>
+                  <div class="tk card-ui slot" data-slot><span class="k">ERP-12</span><p>Invoice rounding</p><div class="meta"><span class="pill done">Done</span><span class="ava a2">MC</span></div></div>
+                  <div class="tk card-ui"><span class="k">ERP-10</span><p>Order history page</p><div class="meta"><span class="pill done">Done</span><span class="ava a1">DO</span></div></div>
+                  <div class="tk card-ui"><span class="k">ERP-9</span><p>Mentions in comments</p><div class="meta"><span class="pill done">Done</span><span class="ava a4">SK</span></div></div>
+                  <div class="tk card-ui"><span class="k">ERP-8</span><p>Two-step sign-in</p><div class="meta"><span class="pill done">Done</span><span class="ava a5">DO</span></div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Scene 3: the team's channel -->
+            <div class="scr s-chat">
+              <div class="chat-grid">
+                <div class="chans">
+                  <p class="g">Channels</p>
+                  <span># general</span><span class="is-on"># purchasing</span><span># erp-team<i class="dot">3</i></span>
+                  <p class="g">Direct messages</p>
+                  <span><i class="ava a2" style="width:20px;height:20px;font-size:9px">MC</i>Maya Chen</span>
+                  <span><i class="ava a4" style="width:20px;height:20px;font-size:9px">SK</i>Selin Kaya</span>
+                  <span><i class="ava a5" style="width:20px;height:20px;font-size:9px">✦</i>Assistant</span>
+                </div>
+                <div class="thread">
+                  <div class="thread-h"># purchasing</div>
+                  <div class="msgs">
+                    <div class="msg" data-msg><span class="ava a1">DO</span><div><p class="who-n">Daniel Ortiz<small>09:12</small></p><p>Laptops for the new sales team are on PR-1042.</p><span class="link-card"><svg width="18" height="18"><use href="#mark"/></svg>PR-1042 · 12 laptops for Sales<span class="pill wait">Purchasing</span></span></div></div>
+                    <div class="msg" data-msg><span class="ava a2">MC</span><div><p class="who-n">Maya Chen<small>09:20</small></p><p>Approved on my side. <span class="mention">@Selin Kaya</span> can you place the order?</p></div></div>
+                    <div class="typing" data-typing><i></i><i></i><i></i>Selin Kaya is typing</div>
+                    <div class="msg" data-msg><span class="ava a4">SK</span><div><p class="who-n">Selin Kaya<small>09:21</small></p><p>On it - the order goes out today.</p><span class="react" data-react>👍 2</span></div></div>
+                  </div>
+                  <div class="composer">Message #purchasing</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Scene 4: the sprint review meeting -->
+            <div class="scr s-meet">
+              <div class="scr-head"><div class="meet-head"><div><p class="crumb">Meetings</p><p class="scr-t">Sprint 14 review</p></div><span class="live">Live · <span data-clock>12:04</span></span></div></div>
+              <div class="tiles">
+                <div class="tile" data-tile><img src="img/meet-1.webp" alt="" width="480" height="300" loading="lazy"><span class="nm"><svg class="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3" fill="#0d2e4e"/><path d="M5 11a7 7 0 0014 0M12 18v3" fill="none" stroke="#0d2e4e" stroke-width="2"/></svg>Engineering</span></div>
+                <div class="tile" data-tile><img src="img/meet-2.webp" alt="" width="480" height="300" loading="lazy"><span class="nm"><svg class="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3" fill="#0d2e4e"/><path d="M5 11a7 7 0 0014 0M12 18v3" fill="none" stroke="#0d2e4e" stroke-width="2"/></svg>Operations</span></div>
+                <div class="tile" data-tile><img src="img/meet-3.webp" alt="" width="480" height="300" loading="lazy"><span class="nm"><svg class="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3" fill="#0d2e4e"/><path d="M5 11a7 7 0 0014 0M12 18v3" fill="none" stroke="#0d2e4e" stroke-width="2"/></svg>Finance</span><span class="hand" data-hand>✋ Raised hand</span></div>
+                <div class="tile" data-tile><img src="img/meet-4.webp" alt="" width="480" height="300" loading="lazy"><span class="nm"><svg class="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3" fill="#0d2e4e"/><path d="M5 11a7 7 0 0014 0M12 18v3" fill="none" stroke="#0d2e4e" stroke-width="2"/></svg>Sales</span></div>
+              </div>
+              <div class="ctrl"><span><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3" fill="#0d2e4e"/><path d="M5 11a7 7 0 0014 0M12 18v3" fill="none" stroke="#0d2e4e" stroke-width="2"/></svg></span><span><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2" fill="none" stroke="#0d2e4e" stroke-width="2"/><path d="M16 10l5-3v10l-5-3z" fill="none" stroke="#0d2e4e" stroke-width="2"/></svg></span><span><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2" fill="none" stroke="#0d2e4e" stroke-width="2"/><path d="M12 14V8M9 10l3-3 3 3" fill="none" stroke="#0d2e4e" stroke-width="2"/></svg></span><span class="end"><svg viewBox="0 0 24 24"><path d="M3 14c5-5 13-5 18 0l-3 3-3-2v-2a10 10 0 00-6 0v2l-3 2z" fill="#fff"/></svg></span></div>
+            </div>
+
+            <!-- Scene 5: the phone -->
+            <div class="t-phone">
+              <span class="notch"></span>
+              <div class="bar"><span>9:41</span><span>●●● ▮</span></div>
+              <div class="m-home" data-mhome>
+                <p class="m-h">My work<span>3</span></p>
+                <div class="m-row hot"><b>PR-1042 · 12 laptops for Sales</b><div>Purchasing<span class="pill wait">Waiting</span></div></div>
+                <div class="m-row"><b>Leave request · Daniel Ortiz</b><div>Manager approval<span class="pill wait">Waiting</span></div></div>
+                <div class="m-row"><b>ERP-14 · Stock count by warehouse</b><div>Sprint 14<span class="pill run">In progress</span></div></div>
+                <div class="m-row"><b>Quote Q-311 · Office chairs</b><div>Finished today<span class="pill done">Done</span></div></div>
+              </div>
+              <div class="m-tabs" data-mtabs><span>Work</span><span>Projects</span><span>Chat</span><span>More</span></div>
+              <div class="push" data-push><svg><use href="#mark"/></svg><div><b>PR-1042 needs your approval</b><span>Purchasing · 12 laptops for Sales</span></div></div>
+              <div class="m-task" data-mtask>
+                <p class="crumb">Purchase request · PR-1042</p>
+                <p class="m-t">12 laptops for Sales</p>
+                <div class="row"><span>Total</span><b>18,400 €</b></div>
+                <div class="row"><span>Step</span><b>Purchasing</b></div>
+                <div class="row"><span>Finance</span><b>Approved by Maya Chen</b></div>
+                <div class="acts"><span class="ui-btn go" data-mapprove>Approve</span><span class="ui-btn no">Reject</span></div>
+              </div>
+              <div class="m-done" data-mdone><i>✓</i>Approved · PR-1042 completed</div>
+            </div>
+
+            <div class="t-cursor" data-cursor><svg viewBox="0 0 24 24"><path d="M4 2l16 9-7 2-3 7z" fill="#ff4013" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg><span>You</span></div>
+            <div class="t-toast" data-toast></div>
+          </div>
+        </div>
+      </div>
+      <div class="tour-steps" role="tablist" aria-label="Parts of the tour">
+        <button class="tour-tab is-on" type="button" role="tab" data-go="0"><b>01</b><span>Approvals</span><small>One click approves PR-1042 and sends it on to Purchasing.</small><i class="fill"></i></button>
+        <button class="tour-tab" type="button" role="tab" data-go="1"><b>02</b><span>Board</span><small>Its ticket moves to Done and the sprint fills up.</small><i class="fill"></i></button>
+        <button class="tour-tab" type="button" role="tab" data-go="2"><b>03</b><span>Chat</span><small>The team talks it over in its own channel.</small><i class="fill"></i></button>
+        <button class="tour-tab" type="button" role="tab" data-go="3"><b>04</b><span>Meetings</span><small>It comes up in the sprint review.</small><i class="fill"></i></button>
+        <button class="tour-tab" type="button" role="tab" data-go="4"><b>05</b><span>Mobile</span><small>The last approval comes from a phone.</small><i class="fill"></i></button>
+      </div>
+    </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Platform: the six letters side by side, Arvord's own panel in the middle; one panel open at a time -->
+<section class="band tint platform" id="platform" aria-labelledby="platform-title">
+  <div class="wrap">
+    <div class="split-head" data-reveal>
+      <div>
+        <p class="eyebrow">The platform</p>
+        <h2 id="platform-title">Six kinds of work. <em>One platform.</em></h2>
+      </div>
+      <p class="lead">Approvals, requests, views, orders, relations and discussions: the six letters of Arvord, built as one product rather than six tools bolted together.</p>
+    </div>
+    <div class="acc" data-acc data-reveal>
+      <article class="pane" id="m-approvals" style="--i:0; --pos:30% 50%">
+        <img class="pane-bg" src="img/mod-approvals.webp" alt="Two colleagues reviewing documents at an office desk" width="1500" height="844" loading="lazy">
+        <h3 class="pane-head"><button type="button" aria-controls="m-approvals-body"><span class="pane-mini"><span class="pane-letter" aria-hidden="true">A</span> <span class="pane-name">Approvals</span><span class="pane-plus" aria-hidden="true"></span></span><span class="sr">: processes and forms</span></button></h3>
+        <div class="pane-title" aria-hidden="true"><b>Approvals</b><i>Processes and forms</i></div>
+        <div class="pane-body" id="m-approvals-body">
+          <p>Draw a process in the flow designer, give each step its own form, and publish a new version while the running ones finish on the old.</p>
+          <ul><li><svg aria-hidden="true"><use href="#tick"/></svg>Flow designer</li><li><svg aria-hidden="true"><use href="#tick"/></svg>Step forms</li><li><svg aria-hidden="true"><use href="#tick"/></svg>Versions</li><li><svg aria-hidden="true"><use href="#tick"/></svg>Delegation</li></ul>
+        </div>
+      </article>
+      <article class="pane" id="m-requests" style="--i:1; --pos:68% 50%">
+        <img class="pane-bg" src="img/mod-requests.webp" alt="Two colleagues planning in front of a whiteboard" width="1500" height="994" loading="lazy">
+        <h3 class="pane-head"><button type="button" aria-controls="m-requests-body"><span class="pane-mini"><span class="pane-letter" aria-hidden="true">R</span> <span class="pane-name">Requests</span><span class="pane-plus" aria-hidden="true"></span></span><span class="sr">: projects and tickets</span></button></h3>
+        <div class="pane-title" aria-hidden="true"><b>Requests</b><i>Projects and tickets</i></div>
+        <div class="pane-body" id="m-requests-body">
+          <p>Boards, backlogs and sprints. Every project keeps its own ticket workflow, and any ticket can start an approval.</p>
+          <ul><li><svg aria-hidden="true"><use href="#tick"/></svg>Boards</li><li><svg aria-hidden="true"><use href="#tick"/></svg>Sprints</li><li><svg aria-hidden="true"><use href="#tick"/></svg>Custom fields</li><li><svg aria-hidden="true"><use href="#tick"/></svg>Time tracking</li></ul>
+        </div>
+      </article>
+      <article class="pane" id="m-views" style="--i:2; --pos:46% 50%">
+        <img class="pane-bg" src="img/mod-views.webp" alt="A team around a table with charts" width="1500" height="840" loading="lazy">
+        <h3 class="pane-head"><button type="button" aria-controls="m-views-body"><span class="pane-mini"><span class="pane-letter" aria-hidden="true">V</span> <span class="pane-name">Views</span><span class="pane-plus" aria-hidden="true"></span></span><span class="sr">: your work at a glance</span></button></h3>
+        <div class="pane-title" aria-hidden="true"><b>Views</b><i>Your work at a glance</i></div>
+        <div class="pane-body" id="m-views-body">
+          <p>Home shows what is waiting for you. The process monitor shows what is stuck and why, and reports read straight from your data.</p>
+          <ul><li><svg aria-hidden="true"><use href="#tick"/></svg>My work</li><li><svg aria-hidden="true"><use href="#tick"/></svg>Process monitor</li><li><svg aria-hidden="true"><use href="#tick"/></svg>Reports</li><li><svg aria-hidden="true"><use href="#tick"/></svg>Search</li></ul>
+        </div>
+      </article>
+      <article class="pane arvord is-open" style="--i:3">
+        <h3 class="pane-head"><button type="button" aria-controls="p-arvord-body"><span class="pane-mini"><span class="pane-letter" aria-hidden="true"><svg><use href="#mark"/></svg></span><span class="pane-name">Arvord</span><span class="pane-plus" aria-hidden="true"></span></span><span class="sr">: what all six share</span></button></h3>
+        <div class="pane-title" aria-hidden="true"><span>What all six share</span><svg><use href="#mark-open"/></svg><b>Arvord</b></div>
+        <div class="pane-body" id="p-arvord-body">
+          <p>Every module uses the same organization chart and the same rules for who may see what, so work moves between them without copying anything.</p>
+          <ul><li><svg aria-hidden="true"><use href="#tick"/></svg>One sign-in</li><li><svg aria-hidden="true"><use href="#tick"/></svg>One organization chart</li><li><svg aria-hidden="true"><use href="#tick"/></svg>One search</li><li><svg aria-hidden="true"><use href="#tick"/></svg>One audit log</li></ul>
+        </div>
+      </article>
+      <article class="pane" id="m-orders" style="--i:4; --pos:50% 50%">
+        <img class="pane-bg" src="img/mod-orders.webp" alt="Workers walking through a warehouse aisle" width="1500" height="1000" loading="lazy">
+        <h3 class="pane-head"><button type="button" aria-controls="m-orders-body"><span class="pane-mini"><span class="pane-letter" aria-hidden="true">O</span> <span class="pane-name">Orders</span><span class="pane-plus" aria-hidden="true"></span></span><span class="sr">: stock and trade</span></button></h3>
+        <div class="pane-title" aria-hidden="true"><b>Orders</b><i>Stock and trade</i></div>
+        <div class="pane-body" id="m-orders-body">
+          <p>Quotes, purchases, sales, stock counts and production come as ready-made processes that your developers can change.</p>
+          <ul><li><svg aria-hidden="true"><use href="#tick"/></svg>Quotes</li><li><svg aria-hidden="true"><use href="#tick"/></svg>Stock</li><li><svg aria-hidden="true"><use href="#tick"/></svg>Production</li><li><svg aria-hidden="true"><use href="#tick"/></svg>Lots and serials</li></ul>
+        </div>
+      </article>
+      <article class="pane" id="m-relations" style="--i:5; --pos:70% 50%">
+        <img class="pane-bg" src="img/mod-relations.webp" alt="Two women shaking hands across a desk" width="1500" height="844" loading="lazy">
+        <h3 class="pane-head"><button type="button" aria-controls="m-relations-body"><span class="pane-mini"><span class="pane-letter" aria-hidden="true">R</span> <span class="pane-name">Relations</span><span class="pane-plus" aria-hidden="true"></span></span><span class="sr">: customers and suppliers</span></button></h3>
+        <div class="pane-title" aria-hidden="true"><b>Relations</b><i>Customers and suppliers</i></div>
+        <div class="pane-body" id="m-relations-body">
+          <p>Each company on its own page, with its quotes and orders beside it, so sales and purchasing look at the same record.</p>
+          <ul><li><svg aria-hidden="true"><use href="#tick"/></svg>Companies</li><li><svg aria-hidden="true"><use href="#tick"/></svg>Quotes</li><li><svg aria-hidden="true"><use href="#tick"/></svg>Order history</li></ul>
+        </div>
+      </article>
+      <article class="pane" id="m-discussions" style="--i:6; --pos:35% 50%">
+        <img class="pane-bg" src="img/mod-discussions.webp" alt="A team talking around a computer in an office" width="1500" height="844" loading="lazy">
+        <h3 class="pane-head"><button type="button" aria-controls="m-discussions-body"><span class="pane-mini"><span class="pane-letter" aria-hidden="true">D</span> <span class="pane-name">Discussions</span><span class="pane-plus" aria-hidden="true"></span></span><span class="sr">: chat and meetings</span></button></h3>
+        <div class="pane-title" aria-hidden="true"><b>Discussions</b><i>Chat and meetings</i></div>
+        <div class="pane-body" id="m-discussions-body">
+          <p>Channels, direct messages and threads, with video meetings in the browser and on the phone. Mentions reach people wherever they are.</p>
+          <ul><li><svg aria-hidden="true"><use href="#tick"/></svg>Channels</li><li><svg aria-hidden="true"><use href="#tick"/></svg>Threads</li><li><svg aria-hidden="true"><use href="#tick"/></svg>Meetings</li><li><svg aria-hidden="true"><use href="#tick"/></svg>Mentions</li></ul>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 3. The assistant: a scene that covers the whole window while it plays (its heading block was removed at the user's
+     request, 2026-11-02; the step card inside the scene says what it is) -->
+<section class="scene" id="assistant" aria-labelledby="assistant-title">
+  <h2 class="sr" id="assistant-title">The AI assistant: answers from your own work</h2>
+  <div class="track" data-scene>
+    <div class="pin">
+      <div class="stage" role="img" aria-label="A robot takes shape from a line drawing, reads your tasks, a purchase request, a ticket, a channel, the organization chart and the process monitor, and answers.">
+        <div class="dots"></div>
+        <div class="glow"></div>
+        <div class="robot" aria-hidden="true">
+          <img class="lines" src="img/robot-lines.webp" alt="" width="1100" height="1052" loading="lazy" decoding="async">
+          <img class="color" src="img/robot-color.webp" alt="" width="1100" height="1052" loading="lazy">
+        </div>
+        <div class="pulse" aria-hidden="true"></div>
+
+        <!-- The context cards, loosely round the robot: four on the left under the
+             step card, one running off the bottom; three on the right. x-desk ones are left out on a phone. -->
+        <div class="ctx" style="--i:0; --x:85%; --y:17%; --w:330px; --yp:31%" aria-hidden="true">
+          <p class="x-t">Process monitor</p>
+          <div class="x-ui x-dash">
+            <div class="x-kpi"><b>12</b><span>processes running</span></div>
+            <div class="x-ring"><i></i><ul><li style="--c:var(--orange)"><span class="x-sk"></span></li><li style="--c:var(--navy)"><span class="x-sk"></span></li><li style="--c:var(--orange-soft)"><span class="x-sk"></span></li></ul></div>
+            <div class="x-bars"><i style="--h:44%"></i><i style="--h:70%"></i><i style="--h:52%"></i><i class="hi" style="--h:96%"></i><i style="--h:60%"></i><i style="--h:38%"></i></div>
+            <ul class="x-ppl"><li><img class="x-face" src="img/face-2.webp" alt=""><span class="x-sk"></span></li><li><img class="x-face" src="img/face-3.webp" alt=""><span class="x-sk"></span></li><li><img class="x-face" src="img/face-6.webp" alt=""><span class="x-sk"></span></li></ul>
+          </div>
+        </div>
+        <div class="ctx x-desk" style="--i:1; --x:24%; --y:37%; --w:240px" aria-hidden="true">
+          <p class="x-t">One platform</p>
+          <div class="x-ui x-hexes"><span class="x-hx"><i style="--hc:var(--orange)">A</i></span><span class="x-hx"><i style="--hc:var(--navy)">R</i></span><span class="x-hx"><i style="--hc:var(--orange-ink)">V</i></span><span class="x-hx w"><i style="--hc:#fff">+3</i></span></div>
+        </div>
+        <div class="ctx" style="--i:2; --x:84%; --y:53%; --w:300px; --yp:52%" aria-hidden="true">
+          <p class="x-t">Processes</p>
+          <div class="x-ui x-table">
+            <p class="x-tt">Waiting for approval</p>
+            <div class="x-grp">
+              <div class="x-row x-head"><span></span><span>Owner</span><span>Status</span></div>
+              <div class="x-row is-hot"><span>PR-1042 · 12 laptops</span><img class="x-face" src="img/face-5.webp" alt=""><span class="pill wait">Waiting</span></div>
+              <div class="x-row"><span>PR-1039 · Office chairs</span><img class="x-face" src="img/face-4.webp" alt=""><span class="pill done">Done</span></div>
+              <div class="x-row"><span>Leave request · Sales</span><img class="x-face" src="img/face-1.webp" alt=""><span class="pill run">Running</span></div>
+              <div class="x-row"><span><span class="x-sk" style="width:70%"></span></span><i class="x-dot"></i><span class="x-sk"></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="ctx" style="--i:3; --x:17%; --y:76%; --w:280px; --yp:70%" aria-hidden="true">
+          <p class="x-t">Chat</p>
+          <div class="x-ui">
+            <p class="x-ch"># purchasing<i>4 new</i></p>
+            <div class="x-msg"><span class="ava a1">DO</span><div><b>Daniel Ortiz<small>09:12</small></b><p>Laptops for the new sales team are on PR-1042.</p><span class="x-lc"><svg><use href="#mark"/></svg>PR-1042<span class="pill wait">Finance</span></span></div></div>
+          </div>
+        </div>
+        <div class="ctx x-desk" style="--i:4; --x:9%; --y:48%; --w:230px" aria-hidden="true">
+          <p class="x-t">Files</p>
+          <div class="x-ui x-files"><p><i class="x-fi" style="--fc:var(--orange-ink)">PDF</i>quote_laptops.pdf</p><p><i class="x-fi" style="--fc:var(--navy)">XLS</i>budget_q4.xlsx</p><p><i class="x-fi" style="--fc:var(--orange)">DOC</i>sales_onboarding.docx</p></div>
+        </div>
+        <div class="ctx" style="--i:5; --x:88%; --y:85%; --w:300px; --yp:86%" aria-hidden="true">
+          <p class="x-t">Tickets</p>
+          <div class="x-ui">
+            <p class="x-dh"><img class="x-face" src="img/face-7.webp" alt="">ERP-12 · Invoice rounding</p>
+            <p class="x-men"><mark>@Maya Chen</mark> can you check the totals?</p>
+            <ul class="x-checks"><li class="done"><i class="x-cb on"></i><span>Fix the PDF total</span></li><li><i class="x-cb"></i><span>Round to two decimals</span></li><li><i class="x-cb"></i><span>Add a test</span></li></ul>
+          </div>
+        </div>
+        <div class="ctx x-desk" style="--i:6; --x:36%; --y:92%; --w:250px" aria-hidden="true">
+          <p class="x-t">Meetings</p>
+          <div class="x-ui"><div class="x-tiles"><img src="img/meet-3.webp" alt=""><img src="img/meet-2.webp" alt=""><img src="img/meet-1.webp" alt=""><img src="img/meet-4.webp" alt=""></div><p class="x-live"><i>Live</i>Sprint 14 review</p></div>
+        </div>
+
+        <div class="answer" aria-hidden="true">
+          <div class="wh"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z" fill="currentColor"/></svg>Assistant<b>In Chat</b></div>
+          <p><strong>PR-1042</strong> is waiting for Finance approval. <strong>Maya Chen</strong> has had it since Monday; it is the oldest of your three open tasks.</p>
+        </div>
+      </div>
+
+      <div class="caption">
+          <ol class="steps">
+            <li class="step is-active"><span class="num">01</span><div><h3>Ask in plain words</h3><p>Open the assistant's conversation in Chat, on the web or on your phone, and ask the way you would ask a colleague.</p></div></li>
+            <li class="step"><span class="num">02</span><div><h3>It reads only what you may see</h3><p>Your tasks, processes, tickets and channels, through the same permission rules as every screen. Nothing more.</p></div></li>
+            <li class="step"><span class="num">03</span><div><h3>It answers on your own server</h3><p>The language model runs next to Arvord. Counts and dates come from Arvord itself; the model only puts them into words.</p></div></li>
+          </ol>
+          <div class="meter" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Why Arvord: four pages, one screen each, sliding over each other; each a short line over three tiles -->
+<section class="why" id="why" aria-labelledby="why-title">
+  <h2 class="sr" id="why-title">Why Arvord</h2>
+  <div class="wrap">
+    <div class="why-body">
+
+      <article class="chap y-chap" id="included" aria-labelledby="ch-included">
+        <div class="y-head"><p class="chap-n"><i>01</i>All included</p><h3 class="y-say" id="ch-included"><b>Five tools in one.</b> None of them billed per user.</h3></div>
+        <div class="y-bento">
+          <div class="y-tile y-big">
+            <p class="y-cap"><b>One app for the whole day.</b> Approvals, tickets, chat, meetings and the assistant.</p>
+            <div class="y-art y-shell" role="img" aria-label="Arvord's home screen: my work with three processes, a live meeting, a chat message, and no fee per user">
+              <div class="y-win shell" aria-hidden="true">
+                <div class="y-bar"><i></i><i></i><i></i><span>work.acme.com</span></div>
+                <div class="shell-in">
+                  <div class="s-nav"><svg><use href="#mark"/></svg><span class="on">Home</span><span>Approvals<b>3</b></span><span>Tickets</span><span>Chat<b>2</b></span><span>Meetings</span><span>Assistant</span><span>Reports</span></div>
+                  <div class="s-main">
+                    <p class="s-h">My work</p>
+                    <ul class="s-tasks">
+                      <li class="hot"><span class="ava a2">MC</span><span><b>PR-1042</b>12 laptops for Sales</span><span class="pill wait">Waiting for you</span></li>
+                      <li><span class="ava a1">DO</span><span><b>ERP-12</b>Stock count screen</span><span class="pill run">In progress</span></li>
+                      <li><span class="ava a4">AR</span><span><b>PR-1039</b>Office chairs</span><span class="pill done">Approved</span></li>
+                    </ul>
+                    <div class="s-call"><span class="s-live">Live</span><b>Weekly purchasing</b><span class="s-faces"><span class="ava a1">DO</span><span class="ava a3">SK</span><span class="ava a4">AR</span></span><span class="s-join">Join</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="y-win pop-chat" aria-hidden="true"><p class="pop-h"># purchasing</p><div class="pop-msg"><span class="ava a3">SK</span><p><b>Selin Kaya</b>On it - the order goes out today.</p></div></div>
+              <div class="s-zero" aria-hidden="true"><b>$0</b><span>per<br>user</span></div>
+            </div>
+          </div>
+          <div class="y-tile y-one y-navy">
+            <p class="y-cap"><b>Your company's own app.</b> Approve right from the notification.</p>
+            <div class="y-art y-phone" aria-hidden="true">
+              <div class="phone"><div class="ph-screen">
+                <p class="ph-status"><span>09:41</span><span>5G</span></p>
+                <div class="ph-note"><p class="ph-app"><span class="ph-ico">A</span>ACME<small>now</small></p><p><b>PR-1042</b> is waiting for your approval</p><div class="ph-acts"><span class="go">Approve</span><span>Open</span></div></div>
+                <div class="ph-list"><span></span><span></span><span></span></div>
+              </div></div>
+            </div>
+          </div>
+          <div class="y-tile y-two">
+            <p class="y-cap"><b>Your records never leave your servers.</b> Even a notification carries no text.</p>
+            <div class="y-art y-lanes" aria-hidden="true">
+              <div class="lane"><span class="lane-from">Push service</span><i class="wire"></i><span class="lane-load empty">No text, no names</span></div>
+              <div class="lane hot"><span class="lane-from">Your server</span><i class="wire"></i><span class="lane-load">PR-1042 is waiting for your approval</span></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="chap y-chap" id="developers" aria-labelledby="ch-dev">
+        <div class="y-head"><p class="chap-n"><i>02</i>Built to be changed</p><h3 class="y-say" id="ch-dev"><b>Change anything.</b> Updates never overwrite your work.</h3></div>
+        <div class="y-bento flip">
+          <div class="y-tile y-big y-navy">
+            <p class="y-cap"><b>Rules in C#.</b> Your developers write them, Arvord runs them on every screen.</p>
+            <div class="y-art y-rule" role="img" aria-label="A C# rule on the Purchase step rejects an approval without a budget line, and the screen shows the same sentence: Pick a budget line first.">
+              <div class="y-win codewin" aria-hidden="true">
+                <div class="y-bar"><i></i><i></i><i></i><span>Purchase/PurchaseActions.cs</span></div>
+<pre class="y-code"><span class="l" data-n="1"><span class="c">// Runs when someone presses Approve on the Purchase step</span></span><span class="l" data-n="2"><span class="a">[Action("…")]</span></span><span class="l" data-n="3"><span class="k">public</span> <span class="t">ActionResult</span> OnApprove(<span class="t">ActionRequest</span>&lt;<span class="t">PurchaseFormData</span>&gt; request)</span><span class="l" data-n="4">{</span><span class="l" data-n="5">    <span class="k">if</span> (request.Form.Total &gt; <span class="s">50_000</span> &amp;&amp; request.Form.Budget <span class="k">is null</span>)</span><span class="l hit" data-n="6">        <span class="k">return</span> <span class="t">ActionResult</span>.Reject(<span class="s">"Pick a budget line first."</span>);</span><span class="l" data-n="7"></span><span class="l" data-n="8">    <span class="k">return</span> <span class="t">ActionResult</span>.Continue();</span><span class="l" data-n="9">}</span></pre>
+              </div>
+              <div class="y-win formwin" aria-hidden="true">
+                <div class="f-head"><b>PR-1042</b><span>Purchase</span><span class="pill wait">Waiting</span></div>
+                <div class="f-row"><span>Total</span><b>$62,400</b></div>
+                <div class="f-row"><span>Budget line</span><b class="f-pick">Pick one<svg><use href="#chev"/></svg></b></div>
+                <p class="f-msg"><svg><use href="#alert"/></svg>Pick a budget line first.</p>
+                <div class="f-acts"><span class="f-btn go">Approve</span><span class="f-btn">Send back</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="y-tile y-one">
+            <p class="y-cap"><b>Every screen has an API.</b> With the screen's own permissions.</p>
+            <div class="y-art y-api" aria-hidden="true">
+              <ul class="y-win">
+                <li><span class="y-m get">GET</span><span>api/Dashboard/{userId}</span><span>Home</span></li>
+                <li class="hot"><span class="y-m post">POST</span><span>api/Tasks/{stepId}/Actions</span><span>Approve</span></li>
+                <li><span class="y-m get">GET</span><span>api/Tickets/{key}</span><span>Ticket</span></li>
+                <li><span class="y-m post">POST</span><span>api/Chat/Assistant</span><span>Assistant</span></li>
+              </ul>
+            </div>
+          </div>
+          <div class="y-tile y-two y-navy">
+            <p class="y-cap"><b>Updates keep your work.</b> Arvord changes only its own code.</p>
+            <div class="y-art y-upd" aria-hidden="true">
+              <div class="y-win upd">
+                <div class="u-row"><span class="u-ico box"><svg><use href="#box"/></svg></span><span><b>Arvord</b><small>The product's own code</small></span><span class="pill done">Updated</span></div>
+                <div class="u-row"><span class="u-ico folder"><svg><use href="#folder"/></svg></span><span><b>Your processes</b><small>Code, pages and settings you wrote</small></span><span class="u-lock"><svg><use href="#lock"/></svg>Untouched</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="chap y-chap" id="ai" aria-labelledby="ch-ai">
+        <div class="y-head"><p class="chap-n"><i>03</i>AI on your terms</p><h3 class="y-say" id="ch-ai"><b>An assistant on your own server.</b> It sees only what you may see.</h3></div>
+        <div class="y-bento">
+          <div class="y-tile y-big">
+            <p class="y-cap"><b>Ask in Chat.</b> It reads with the permissions of the person asking.</p>
+            <div class="y-art y-ask" role="img" aria-label="In Chat the assistant says who has PR-1042 and since when, then declines a question about Finance's spending because Finance's reports are not open to the person asking.">
+              <div class="y-win" aria-hidden="true">
+                <div class="y-bar"><svg><use href="#spark"/></svg><span>Assistant · in Chat</span></div>
+                <div class="c-body">
+                  <p class="c-q">Who has PR-1042, and since when?</p>
+                  <div class="c-a"><i><svg><use href="#spark"/></svg></i><p><b>Maya Chen</b> in Finance, since Monday. It is the oldest of your <span class="c-n">3</span> open tasks.</p></div>
+                  <p class="c-q">And what did Finance spend last quarter?</p>
+                  <div class="c-a c-no"><i><svg><use href="#lock"/></svg></i><p>Finance's reports are not open to you, so I can't see them either.<br><span class="c-why"><svg><use href="#lock"/></svg>Your permissions</span></p></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="y-tile y-one y-navy">
+            <p class="y-cap"><b>Runs on your own server.</b> Your records never train a model.</p>
+            <div class="y-art y-srv" aria-hidden="true">
+              <svg class="rack"><use href="#rack"/></svg>
+              <div class="srv"><b>No fee</b><span>per question</span><em>On your own hardware</em></div>
+            </div>
+          </div>
+          <div class="y-tile y-two">
+            <p class="y-cap"><b>Numbers from Arvord.</b> The model only puts them into words.</p>
+            <div class="y-art y-words" aria-hidden="true">
+              <p class="w-say"><u>It is the oldest of your</u> <mark>3</mark> <u>open tasks, waiting since</u> <mark>Monday</mark>.</p>
+              <div class="w-key"><span><i></i>Counted by Arvord</span><span><i></i>Worded by the model</span></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="chap y-chap" id="records" aria-labelledby="ch-records">
+        <div class="y-head"><p class="chap-n"><i>04</i>Records that stay</p><h3 class="y-say" id="ch-records"><b>Every action written once.</b> Kept as long as you decide.</h3></div>
+        <div class="y-bento flip">
+          <div class="y-tile y-big">
+            <p class="y-cap"><b>Written once.</b> Every change has a name and a time.</p>
+            <div class="y-art y-trail" aria-hidden="true">
+              <ol class="y-win tl">
+                <li><span class="ava a2">MC</span><p><b>Maya Chen</b> approved PR-1042</p><em class="o">Processes</em><time>09:14</time></li>
+                <li><span class="ava a1">DO</span><p><b>Daniel Ortiz</b> moved ERP-12 to In progress</p><em>Tickets</em><time>08:52</time></li>
+                <li><span class="ava a3">SK</span><p><b>Selin Kaya</b> gave Purchasing read access to Orders</p><em class="o">Permissions</em><time>08:30</time></li>
+                <li><span class="ava a4">AR</span><p><b>Ali Rahimi</b> signed in with two steps</p><em>Sign-ins</em><time>08:01</time></li>
+                <li><span class="ava a2">MC</span><p><b>Maya Chen</b> started PR-1042</p><em class="o">Processes</em><time>Mon</time></li>
+              </ol>
+              <svg class="seal" viewBox="0 0 150 150"><defs><path id="seal-arc" d="M75 75 m-54 0 a54 54 0 1 1 108 0 a54 54 0 1 1 -108 0"/></defs><circle cx="75" cy="75" r="72" fill="#fff"/><circle cx="75" cy="75" r="67" fill="none" stroke="#ff4013" stroke-width="3"/><circle cx="75" cy="75" r="40" fill="#ffe8e3"/><text font-family="Montserrat, sans-serif" font-weight="800" font-size="11.5" letter-spacing="2.6" fill="#c42a05"><textPath href="#seal-arc">WRITTEN ONCE · NEVER CHANGED ·</textPath></text><svg x="55" y="55" width="40" height="40" style="color:#c42a05"><use href="#lock"/></svg></svg>
+            </div>
+          </div>
+          <div class="y-tile y-one y-navy">
+            <p class="y-cap"><b>Two-step sign-in.</b> A password plus an authenticator app.</p>
+            <div class="y-art y-otp" aria-hidden="true">
+              <div class="y-win otp"><p class="o-h">Enter the code from your authenticator app</p><div class="o-cells"><span>4</span><span>8</span><span>2</span><span>9</span><span>1</span><span class="cur"></span></div><p class="o-alt">Use a recovery code instead</p></div>
+            </div>
+          </div>
+          <div class="y-tile y-two">
+            <p class="y-cap"><b>Your retention rules.</b> Your database, your backups.</p>
+            <div class="y-art y-keep" aria-hidden="true">
+              <div class="y-win keep"><div class="k-row"><span>Keep records for</span><b class="k-sel">10 years<svg><use href="#chev"/></svg></b></div><div class="k-row"><span>Stored in</span><b class="k-tag">Your database</b></div><div class="k-row"><span>Backed up by</span><b class="k-tag">Your company</b></div></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- 4b. Pricing (decided 2026-11-03; one license price for every size from 2026-11-19; the source of every number:
+     planning-artifacts/sales-and-launch-plan.html, section 15, the current list). One screen of tiles. The license is written
+     once, in the price tile's list; the script builds the size picker from it. No product names of other companies (user
+     decision 2026-11-03: legal risk). -->
+<section class="price-band" id="pricing" aria-labelledby="pricing-title" data-pricing>
+  <div class="wrap">
+    <div class="pr-head" data-reveal>
+      <div>
+        <p class="eyebrow">Pricing</p>
+        <h2 id="pricing-title">One price for the whole company. <em>Never per user.</em></h2>
+      </div>
+      <div class="pr-size">
+        <span id="pr-size-label">How many people work at your company?</span>
+        <div class="pr-seg" role="group" aria-labelledby="pr-size-label" data-pr-seg></div>
+      </div>
+    </div>
+
+    <div class="pr-bento">
+      <article class="y-tile pr-price" aria-labelledby="pr-for">
+        <p class="pr-tag" data-pr-tag>Free</p>
+        <h3 id="pr-for" data-pr-for>Under 50 people</h3>
+        <p class="pr-num"><b data-pr-num>$0</b><small>/ year</small></p>
+        <p class="pr-per" data-pr-per>For companies under 50 people and under $5M a year in revenue. Trying it is free at any size.</p>
+        <ul class="pr-ticks">
+          <li><svg aria-hidden="true"><use href="#tick"/></svg>Every module, nothing locked</li>
+          <li><svg aria-hidden="true"><use href="#tick"/></svg>As many users as you have</li>
+          <li><svg aria-hidden="true"><use href="#tick"/></svg>The whole source code and your own app</li>
+          <li data-pr-lic hidden><svg aria-hidden="true"><use href="#tick"/></svg>New versions and security fixes</li>
+        </ul>
+        <a class="btn" data-pr-cta href="https://github.com/utkuberberoglu/arvord/releases/latest/download/Arvord-setup.zip">Download free</a>
+        <p class="pr-next" data-pr-next>When you pass 50 people: $2,400 a year for the whole company, the first 4 months free.</p>
+        <p class="pr-own"><svg aria-hidden="true"><use href="#server"/></svg><span><b>The price is for the software.</b> Arvord runs on servers your company owns or rents: the servers, their running costs and the backups are yours.</span></p>
+        <!-- One license price whatever the company's size (user, 2026-11-19); the first months free -->
+        <ul class="pr-bands" data-pr-bands>
+          <li data-size="50 or more" data-price="2400" data-min="50" data-free-months="4">50 people or more<b>$2,400 / year, the first 4 months free</b></li>
+        </ul>
+      </article>
+
+      <article class="y-tile y-navy pr-vs" data-pr-bill data-per-user="15">
+        <p class="y-cap"><b data-pr-bill-for>For a company of 49 people</b></p>
+        <!-- What per-person tools would cost is crossed out, so nobody reads it as Arvord's price (user + Sally, 2026-11-19) -->
+        <div class="pr-bar pr-them"><span>Paying per person, $15 a month each</span><b><s data-pr-them>$8,820 / year</s></b><i></i></div>
+        <div class="pr-bar pr-us"><span>Arvord</span><b data-pr-us>$0 / year</b><i data-pr-us-bar></i></div>
+        <p class="pr-keep">You save about <b data-pr-keep>$8,820</b> a year.</p>
+        <p class="pr-src" data-pr-trial hidden>The first 4 months are free.</p>
+        <p class="pr-src">$15 a month: what a work tracker and a team chat cost per person together, at list prices (November 2026).</p>
+      </article>
+
+      <article class="y-tile pr-incl">
+        <p class="y-cap"><b>Everything comes included.</b> Even your own app.</p>
+        <ul class="pr-chips">
+          <li>Workflow and approvals</li><li>Customers and quotes</li><li>Stock and orders</li><li>Work tracking</li><li>Team chat</li><li>Video meetings</li><li>AI assistant</li><li>Dashboards and reports</li>
+          <li class="pr-app">Your own iPhone and Android app, under your name, talking only to your servers</li>
+        </ul>
+      </article>
+
+      <article class="y-tile y-navy pr-help">
+        <p class="y-cap"><b>Help, only if you want it.</b> Guides, videos and the app's build scripts are free.</p>
+        <div class="pr-add"><p><b>Standard support</b><span>$100 / month</span></p><small>4 hours a month, an answer within one business day.</small></div>
+        <div class="pr-add"><p><b>Team</b><span>$1,950 / month</span></p><small>Your own Arvord developer, 22 hours a week: builds your processes and reports, answers within 4 business hours and installs every update. Full time, 40 hours a week and only yours: $3,900 / month.</small></div>
+        <ul class="pr-svc">
+          <li class="pr-start">Starter pack · installation + both trainings<b>$700</b></li>
+          <li class="pr-start">Starter pack with your own app<b>$1,200</b></li>
+          <li>Installation · ~3 h<b>$180</b></li>
+          <li>Developer training · ~8 h<b>$480</b></li>
+          <li>User training · ~2 h<b>$120</b></li>
+          <li>Your own mobile app · ~10 h<b>$600</b></li>
+          <li>Your first 3 processes<b>$1,500</b></li>
+          <li>Hours · a pack of 10<b>$700</b></li>
+          <li>Extra hour with Team<b>$60</b></li>
+        </ul>
+        <a class="pr-link" href="mailto:utkuberberoglu91@gmail.com?subject=Help%20with%20Arvord">Email us: utkuberberoglu91@gmail.com</a>
+      </article>
+    </div>
+
+    <p class="pr-fine">Prices in US dollars, before tax, for the software and the services above. Customers in Türkiye pay the same amount in Turkish lira. Your app goes into your own Apple and Google accounts; their store fees are yours. Unused hours do not carry over.</p>
+  </div>
+</section>
+
+<!-- 5. Start in an afternoon (user, 2026-11-03: in place of the License band; the license text comes with the
+     download). Every name and number in the pieces is an example. -->
+<section class="start-band" id="start" aria-labelledby="start-title">
+  <div class="wrap">
+    <div class="split-head" data-reveal>
+      <div>
+        <p class="eyebrow">Get it running</p>
+        <h2 id="start-title">Up and running <em>in an afternoon.</em></h2>
+      </div>
+      <p class="lead">No account with us and no license key. Download it, point it at a database and sign in.</p>
+    </div>
+    <div class="st-steps">
+      <article class="y-tile">
+        <span class="st-num" aria-hidden="true">1</span>
+        <p class="y-cap"><b>Download.</b> One package, with the whole source.</p>
+        <div class="y-art st-card" aria-hidden="true">
+          <div class="st-row"><span class="st-ico"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><span class="st-file">arvord-1.0.zip</span><small>Web, API, phone app, meetings server</small></div><span class="pill done">Free</span></div>
+          <div class="st-row"><div>Source code</div><span class="ok">✓</span></div>
+          <div class="st-row"><div>Sample processes</div><span class="ok">✓</span></div>
+        </div>
+      </article>
+      <article class="y-tile y-navy">
+        <span class="st-num" aria-hidden="true">2</span>
+        <p class="y-cap"><b>Pick your database.</b> Arvord builds it and keeps it up to date.</p>
+        <div class="y-art st-card" aria-hidden="true">
+          <b class="st-title">Database</b>
+          <div class="st-seg"><span class="on">SQL Server</span><span>PostgreSQL</span></div>
+          <div class="st-row"><div>Database made</div><span class="ok">✓</span></div>
+          <div class="st-row"><div>Up to date</div><span class="ok">✓</span></div>
+        </div>
+      </article>
+      <article class="y-tile">
+        <span class="st-num" aria-hidden="true">3</span>
+        <p class="y-cap"><b>Sign in and draw.</b> Your first process, in the flow designer.</p>
+        <div class="y-art st-card" aria-hidden="true">
+          <div class="st-row"><div><b>First administrator</b><small>Signed in with the server's link</small></div><span class="pill done">Signed in</span></div>
+          <div class="st-flow"><span class="st-node">Request<small>Anyone</small></span><i></i><span class="st-node">Manager<small>Approve</small></span><i></i><span class="st-node now">Finance<small>Approve</small></span></div>
+        </div>
+      </article>
+    </div>
+    <p class="fine">Runs on .NET 10 with SQL Server (Express is enough) or PostgreSQL 18. Installation and training are there if you want help.</p>
+  </div>
+</section>
+
+<!-- 9. Closing -->
+<section class="closing-band" id="download" aria-labelledby="closing-title">
+  <div class="wrap">
+    <div class="closing" data-reveal>
+      <div class="copy">
+        <p class="eyebrow">Get started</p>
+        <h2 id="closing-title">Bring your company's work under one roof.</h2>
+        <p>Free for small companies. Free to try at any size.</p>
+        <div class="ctas">
+          <a class="btn btn-primary" href="https://github.com/utkuberberoglu/arvord/releases/latest/download/Arvord-setup.zip">Download free <span class="arrow" aria-hidden="true">&rarr;</span></a>
+          <a class="btn btn-secondary" href="https://github.com/utkuberberoglu/arvord">Get the source</a>
+        </div>
+      </div>
+      <figure class="closing-shot" aria-hidden="true"><img src="img/work-team.webp" alt="" width="1200" height="800" loading="lazy"><span class="done-chip">PR-1042 · 12 laptops for Sales<span class="pill done">Approved</span></span></figure>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="brand" href="#" aria-label="Arvord home"><svg aria-hidden="true"><use href="#mark"/></svg>Arvord</a>
+        <p>Approvals, requests, views, orders, relations and discussions, on servers your company owns.</p>
+      </div>
+      <div>
+        <h3>Platform</h3>
+        <ul><li><a href="#m-approvals">Approvals</a></li><li><a href="#m-requests">Requests</a></li><li><a href="#m-views">Views</a></li><li><a href="#m-orders">Orders</a></li><li><a href="#m-relations">Relations</a></li><li><a href="#m-discussions">Discussions</a></li></ul>
+      </div>
+      <div>
+        <h3>Developers</h3>
+        <ul><li><a href="#developers">C# processes</a></li><li><a href="#developers">REST API</a></li><li><a href="https://github.com/utkuberberoglu/arvord">Source code</a></li><li><a href="https://github.com/utkuberberoglu/arvord#install">Installation</a></li></ul>
+      </div>
+      <div>
+        <h3>Arvord</h3>
+        <ul><li><a href="#assistant">AI assistant</a></li><li><a href="#pricing">Pricing</a></li><li><a href="https://github.com/utkuberberoglu/arvord/blob/main/LICENSE">License</a></li><li><a href="https://github.com/utkuberberoglu/arvord/releases/latest/download/Arvord-setup.zip">Download</a></li><li><a href="mailto:utkuberberoglu91@gmail.com">Contact</a></li></ul>
+      </div>
+    </div>
+    <div class="foot-bottom"><span>&copy; 2026 Arvord</span><span>Free for small companies. Photos on Unsplash: ThisisEngineering, Tim van der Kuip, Paolo Resteghini, Gabriele Malaspina, Vitaly Gariev, Paymo, Adrian Sulyok.</span></div>
+  </div>
+</footer>
+
+<script>
+/* The page's motion (our own code, no library): turns the scroll into the numbers the CSS reads.
+   - The assistant scene: --p (0..1, how far the pinned scene has played), its four phases, the active step.
+   - The Why Arvord pages: each chapter's --cover (how far the next one has slid over it) and its sticking point.
+   - Reveals: elements marked data-reveal fade up once when they come into view. */
+(() => {
+  const root = document.documentElement;
+  if (!root.classList.contains("js")) return;
+  const clamp = (v) => Math.min(1, Math.max(0, v));
+  const header = document.querySelector(".top");
+  const scene = document.querySelector(".track[data-scene]");   // the assistant scene (the tour keeps its own state in data-play)
+  const steps = scene ? [...scene.querySelectorAll(".step")] : [];
+  const bars = scene ? [...scene.querySelectorAll(".meter i")] : [];
+  const pages = [...document.querySelectorAll(".chap")];   // the Why Arvord chapters, one screen each
+  const marks = [0, .26, .5, 1];   // where each step starts and ends in the scene
+  let queued = false;
+
+  // A page taller than the window sticks when its bottom reaches the window's bottom, so none of it stays hidden.
+  function place() {
+    const head = header.offsetHeight;
+    for (const page of pages) page.style.top = Math.min(head + 24, innerHeight - page.offsetHeight) + "px";
+  }
+
+  function frame() {
+    queued = false;
+    const vh = innerHeight;
+    const head = header.offsetHeight;
+    header.classList.toggle("is-scrolled", scrollY > 8);
+
+    if (scene) {
+      const box = scene.getBoundingClientRect();
+      const p = clamp((head - box.top) / (box.height - (vh - head)));
+      // the colour is complete at .42, so the windows hold in full colour for a while before they flow in at .5
+      const phases = { "--p": p, "--draw": clamp(p / .24), "--color": clamp((p - .24) / .18), "--flow": clamp((p - .5) / .32), "--answer": clamp((p - .84) / .12) };
+      for (const [name, value] of Object.entries(phases)) scene.style.setProperty(name, value.toFixed(4));
+      scene.classList.toggle("is-colored", phases["--color"] >= 1);   // the cards drop their grey filter (sharper text)
+      const active = p < marks[1] ? 0 : p < marks[2] ? 1 : 2;
+      steps.forEach((step, i) => step.classList.toggle("is-active", i === active));
+      bars.forEach((bar, i) => bar.style.setProperty("--m", clamp((p - marks[i]) / (marks[i + 1] - marks[i])).toFixed(4)));
+    }
+
+    pages.forEach((page, i) => {
+      const next = pages[i + 1];
+      const cover = next ? clamp((vh - next.getBoundingClientRect().top) / (vh - head)) : 0;
+      page.style.setProperty("--cover", cover.toFixed(4));
+    });
+  }
+
+  const request = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
+  addEventListener("scroll", request, { passive: true });
+  addEventListener("resize", () => { place(); request(); });
+
+  const seen = new IntersectionObserver((entries) => {
+    for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add("is-in"); seen.unobserve(entry.target); }
+  }, { threshold: .15 });
+  document.querySelectorAll("[data-reveal]").forEach((el) => seen.observe(el));
+
+  place();
+  frame();
+})();
+
+/* The platform row (our own code): one panel open at a time. Pointing at a panel opens it after a short pause, so
+   sweeping across the row does not flicker; pressing it, or moving the keyboard focus to it, opens it at once; a link
+   to a module (#m-orders) opens that module. It also runs when reduced motion is asked for - only the movement goes. */
+(() => {
+  const acc = document.querySelector("[data-acc]");
+  if (!acc) return;
+  const panes = [...acc.querySelectorAll(".pane")];
+  let timer = 0;
+
+  function open(pane) {
+    clearTimeout(timer);
+    for (const p of panes) {
+      p.classList.toggle("is-open", p === pane);
+      p.querySelector(".pane-head button").setAttribute("aria-expanded", String(p === pane));
+    }
+  }
+
+  for (const pane of panes) {
+    const button = pane.querySelector(".pane-head button");
+    button.addEventListener("click", () => open(pane));
+    button.addEventListener("focus", () => open(pane));
+    pane.addEventListener("pointerenter", (e) => {
+      if (e.pointerType !== "mouse" || pane.classList.contains("is-open")) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => open(pane), 140);
+    });
+    pane.addEventListener("pointerleave", () => clearTimeout(timer));
+  }
+  const byHash = (hash) => panes.find((p) => p.id && "#" + p.id === hash);
+  document.querySelectorAll('a[href^="#m-"]').forEach((link) => link.addEventListener("click", () => {
+    const pane = byHash(link.getAttribute("href"));
+    if (pane) open(pane);
+  }));
+
+  acc.classList.add("acc-on");
+  open(byHash(location.hash) || acc.querySelector(".pane.is-open") || panes[0]);
+})();
+</script>
+<script>
+/* The hero (our own code, no library): the six modules turn every 3.6 s while the hero is on screen - the letter
+   shows its photo, the orange word and the live card change with it. It waits while the pointer rests on the hero;
+   pointing at a letter, or moving the keyboard focus to it, shows that module at once (a click goes to its panel).
+   With reduced motion, or without JavaScript, Approvals stays. */
+(() => {
+  if (!document.documentElement.classList.contains("js")) return;
+  const hero = document.querySelector(".hero");
+  if (!hero) return;
+  const MS = 3600;
+  const letters = [...hero.querySelectorAll(".h-l")];
+  // The other turning words are written once, on the span, and added here: the headline itself holds only the first.
+  const rot = hero.querySelector(".h-rot");
+  for (const w of rot.dataset.words.split("|")) rot.append(Object.assign(document.createElement("span"), { textContent: w }));
+  const words = [...rot.children];
+  const cards = [...hero.querySelectorAll(".h-card")];
+  const replay = (el) => { el.classList.remove("is-on"); void el.offsetWidth; el.classList.add("is-on"); };   // restarts its animations
+  let shown = 0, timer = 0, onScreen = false, held = false;
+  hero.style.setProperty("--h-ms", MS + "ms");
+
+  function show(n) {
+    if (n === shown) return;
+    words.forEach((w, k) => { w.classList.toggle("is-out", k === shown); w.classList.toggle("is-on", k === n); });
+    letters.forEach((l, k) => (k === n ? replay(l) : l.classList.remove("is-on")));
+    cards.forEach((c, k) => (k === n ? replay(c) : c.classList.remove("is-on")));
+    shown = n;
+  }
+  const tick = () => { show((shown + 1) % letters.length); timer = setTimeout(tick, MS); };
+  function run() {
+    clearTimeout(timer);
+    hero.classList.toggle("is-held", held);
+    if (onScreen && !held) { replay(letters[shown]); timer = setTimeout(tick, MS); }   // the bar starts again with the timer
+  }
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; run(); }, { threshold: .35 }).observe(hero);
+  hero.addEventListener("pointerenter", () => { held = true; run(); });
+  hero.addEventListener("pointerleave", () => { held = false; run(); });
+  hero.addEventListener("focusin", () => { held = true; run(); });   // the keyboard holds it too
+  hero.addEventListener("focusout", (e) => { if (!hero.contains(e.relatedTarget)) { held = false; run(); } });
+  letters.forEach((l, k) => { l.addEventListener("pointerenter", () => show(k)); l.addEventListener("focus", () => show(k)); });
+})();
+</script>
+<script>
+/* The product tour (our own code, no library): five scenes of timed beats on the scaled app. It fits the app to the
+   frame, moves the cursor to what it is about to press, loops, stops while the tour is off screen, and the tabs jump
+   to a scene. Without JavaScript, or with reduced motion asked for, the first scene shows as a still picture. */
+(() => {
+  if (!document.documentElement.classList.contains("js")) return;
+  const tour = document.querySelector("[data-tour]");
+  if (!tour) return;
+  const view = tour.querySelector(".tour-view");
+  const app = tour.querySelector(".app");
+  const tabs = [...tour.querySelectorAll(".tour-tab")];
+  const $ = (s) => app.querySelector(s);
+  const $$ = (s) => [...app.querySelectorAll(s)];
+  const cursor = $("[data-cursor]");
+  const toast = $("[data-toast]");
+  let k = 1;
+
+  // The app is drawn at 1200 x 700; the frame shows it at whatever width it has.
+  const fit = () => { k = view.clientWidth / 1200; view.style.setProperty("--k", k.toFixed(4)); };
+  new ResizeObserver(fit).observe(view);
+  fit();
+
+  // The cursor goes to a point of an element (fractions of its box), in the app's own pixels.
+  function point(el, fx = .5, fy = .5) {
+    const r = el.getBoundingClientRect(), b = app.getBoundingClientRect();
+    cursor.style.setProperty("--cx", ((r.left - b.left) / k + (r.width / k) * fx).toFixed(1) + "px");
+    cursor.style.setProperty("--cy", ((r.top - b.top) / k + (r.height / k) * fy).toFixed(1) + "px");
+  }
+  function click() { cursor.classList.remove("is-click"); void cursor.offsetWidth; cursor.classList.add("is-click"); }
+  const note = (text) => { toast.textContent = text; toast.classList.add("is-in"); };
+  const on = (el, name = "is-in") => el.classList.add(name);
+  const still = (el, fn) => { el.style.transition = "none"; fn(); void el.getBoundingClientRect(); el.style.transition = ""; };
+
+  // Board: the dragged card is a copy that travels from its place to the empty slot in Done.
+  let mover = null;
+  function lift(card) {
+    const r = card.getBoundingClientRect(), b = app.getBoundingClientRect();
+    mover = card.cloneNode(true);
+    mover.classList.add("mover");
+    Object.assign(mover.style, { left: (r.left - b.left) / k + "px", top: (r.top - b.top) / k + "px", width: r.width / k + "px", margin: "0" });
+    app.appendChild(mover);
+    card.classList.add("is-gone");
+    requestAnimationFrame(() => mover.classList.add("is-lifted"));
+  }
+  function carry(slot) {
+    slot.classList.add("is-shown");
+    slot.style.visibility = "hidden";
+    slot.style.animation = "none";
+    const r = slot.getBoundingClientRect(), m = mover.getBoundingClientRect();
+    mover.style.transform = `translate(${(r.left - m.left) / k}px, ${(r.top - m.top) / k}px)`;
+  }
+  function drop(slot) {
+    if (mover) mover.remove();
+    mover = null;
+    slot.style.visibility = "";
+    slot.style.animation = "";
+  }
+
+  const approve = $("[data-approve]"), status = $("[data-flow-status]"), path = $("[data-flow-path]");
+  const finance = $("[data-node=finance]"), purchasing = $("[data-node=purchasing]");
+  const ticket = $("[data-ticket]"), slot = $("[data-slot]");
+  const msgs = $$("[data-msg]"), typing = $("[data-typing]"), react = $("[data-react]");
+  const tiles = $$("[data-tile]"), hand = $("[data-hand]"), clock = $("[data-clock]");
+  const push = $("[data-push]"), mtask = $("[data-mtask]"), mapprove = $("[data-mapprove]"), mdone = $("[data-mdone]"), mhome = $("[data-mhome]"), mtabs = $("[data-mtabs]");
+  const talk = (n) => tiles.forEach((t, i) => t.classList.toggle("is-talking", i === n));
+
+  const scenes = [
+    { id: "flow", ms: 5600,
+      reset() {
+        finance.className = "node card-ui now"; purchasing.className = "node card-ui";
+        still(path, () => path.classList.remove("is-drawn"));
+        status.className = "pill wait"; status.textContent = "Finance approval";
+        approve.className = "ui-btn go"; approve.textContent = "Approve";
+      },
+      beats: [
+        [500, () => point(approve, .5, .55)],
+        [1500, () => { click(); on(approve, "is-pressed"); }],
+        [1750, () => { approve.className = "ui-btn go is-ok"; approve.textContent = "Approved"; finance.className = "node card-ui done"; on(path, "is-drawn"); status.className = "pill run"; status.textContent = "Purchasing"; }],
+        [2600, () => { purchasing.className = "node card-ui now"; note("PR-1042 · Finance approved · now with Purchasing"); }],
+        [3300, () => point(purchasing, .7, 1.1)],
+      ] },
+    { id: "board", ms: 5600,
+      reset() {
+        drop(slot); slot.classList.remove("is-shown"); ticket.classList.remove("is-gone");
+        $("[data-count-run]").textContent = "2"; $("[data-count-done]").textContent = "3";
+        $("[data-sprint-text]").textContent = "7 of 10 done"; $("[data-sprint-bar]").style.setProperty("--v", ".7");
+      },
+      beats: [
+        [500, () => point(ticket, .45, .4)],
+        [1350, () => { click(); lift(ticket); }],
+        [1700, () => { carry(slot); point(slot, .45, .4); }],
+        [2850, () => { drop(slot); $("[data-count-run]").textContent = "1"; $("[data-count-done]").textContent = "4"; $("[data-sprint-text]").textContent = "8 of 10 done"; $("[data-sprint-bar]").style.setProperty("--v", ".8"); }],
+        [3300, () => note("ERP-12 is done · Sprint 14 at 80%")],
+      ] },
+    { id: "chat", ms: 5600,
+      reset() { msgs.forEach((m) => m.classList.remove("is-in")); typing.classList.remove("is-in"); react.classList.remove("is-in"); },
+      beats: [
+        [300, () => { on(msgs[0]); point($(".composer"), .25, .5); }],
+        [1200, () => on(msgs[1])],
+        [2000, () => on(typing)],
+        [2900, () => { typing.classList.remove("is-in"); on(msgs[2]); }],
+        [3500, () => point(react, .5, .5)],
+        [4100, () => { click(); on(react); }],
+      ] },
+    { id: "meet", ms: 5600,
+      reset() { talk(-1); hand.classList.remove("is-in"); clock.textContent = "12:04"; },
+      beats: [
+        [300, () => { talk(0); point($(".ctrl span:nth-child(3)"), .5, .5); }],
+        [1300, () => { clock.textContent = "12:05"; talk(2); }],
+        [2000, () => on(hand)],
+        [2600, () => { click(); note("Maya shared PR-1042 with the meeting"); }],
+        [2900, () => { clock.textContent = "12:06"; talk(1); }],
+        [4100, () => { clock.textContent = "12:07"; talk(3); }],
+      ] },
+    { id: "mobile", ms: 6200,
+      reset() { [push, mtask, mdone].forEach((e) => e.classList.remove("is-in")); mhome.classList.remove("is-out"); mtabs.style.opacity = "1"; mapprove.className = "ui-btn go"; mapprove.textContent = "Approve"; },
+      beats: [
+        [450, () => on(push)],
+        [900, () => point(push, .55, .5)],
+        [1500, () => { click(); push.classList.remove("is-in"); mhome.classList.add("is-out"); mtabs.style.opacity = "0"; on(mtask); }],
+        [2100, () => point(mapprove, .5, .5)],
+        [2700, () => { click(); mapprove.className = "ui-btn go is-ok"; mapprove.textContent = "Approved"; }],
+        [3100, () => { on(mdone); note("Approved from a phone · PR-1042 completed"); }],
+      ] },
+  ];
+
+  // The scroll picks the scene, and the film also plays on by itself (user, 2026-11-02: "bigger and playing as I
+  // scroll", then "it must keep playing even when I do not scroll"). The track is five screens long and the film sticks
+  // to the window inside it; each fifth of the track is a scene. While the film is on screen each scene hands over to
+  // the next when it has played out, up to the last one, which then rests. So that the wheel never sends the film back
+  // (user: "after it played to the end by itself, scrolling started it again from where I had scrolled"):
+  // - a scene the film reaches by itself also moves the scroll to that scene's fifth - unseen, as the film is stuck to
+  //   the window - so scrolling on continues from there;
+  // - the scroll takes over only in the direction it moves: scrolling down only ever moves the film forward, scrolling
+  //   up only back.
+  // The step's bar fills with the scene's time; pressing a step plays it and scrolls to it.
+  const track = document.querySelector("[data-tour-track]");
+  const header = document.querySelector(".top");
+  const last = scenes.length - 1;
+  let index = -1, scrolled = -1, visible = false, lastY = scrollY, timers = [], raf = 0;
+  function stop() { timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); }
+  function play(i) {
+    stop();
+    index = i;
+    const scene = scenes[i];
+    tour.dataset.play = scene.id;
+    tabs.forEach((tab, n) => { tab.classList.toggle("is-on", n === i); tab.setAttribute("aria-selected", String(n === i)); tab.style.setProperty("--tp", n < i ? "1" : "0"); });
+    $$("[data-nav]").forEach((n) => n.classList.toggle("is-on", n.dataset.nav === (scene.id === "mobile" ? "meet" : scene.id)));
+    toast.classList.remove("is-in");
+    scene.reset();
+    for (const [at, beat] of scene.beats) timers.push(setTimeout(beat, at));
+    if (i < last) timers.push(setTimeout(() => { if (visible) advance(i + 1); }, scene.ms));
+    const start = performance.now();
+    const tick = (now) => { tabs[i].style.setProperty("--tp", Math.min(1, (now - start) / scene.ms).toFixed(3)); raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+  }
+  // where the track is, as 0..1 of its scroll; a scene's share starts at i / 5
+  function span() {
+    const head = header.offsetHeight, box = track.getBoundingClientRect();
+    return { top: scrollY + box.top - head, length: box.height - (innerHeight - head), at: (head - box.top) / (box.height - (innerHeight - head)) };
+  }
+  const fifthOf = (at) => Math.floor(Math.min(.9999, Math.max(0, at)) * scenes.length);
+  // the film moves on by itself; while it is stuck to the window, the scroll follows it (only ever forwards)
+  function advance(n) {
+    play(n);
+    const s = span();
+    if (s.at < 0 || s.at > 1) return;
+    const target = Math.round(s.top + s.length * (n + .02) / scenes.length);
+    if (target <= scrollY) return;
+    scrolled = n;
+    lastY = target;
+    scrollTo({ top: target, behavior: "instant" });
+  }
+  let queued = false;
+  function frame() {
+    queued = false;
+    const box = track.getBoundingClientRect();
+    if (box.bottom < 0 || box.top > innerHeight) { if (visible) { visible = false; stop(); } return; }   // off screen: rest
+    const i = fifthOf(span().at);
+    const down = scrollY >= lastY;
+    lastY = scrollY;
+    if (!visible) { visible = true; scrolled = i; play(i); return; }   // on screen again: from above the first scene, from below the last
+    if (i === scrolled) return;
+    scrolled = i;
+    if (down ? i > index : i < index) play(i);   // the scroll moved past the film's scene in its own direction
+  }
+  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(frame); } }, { passive: true });
+  addEventListener("resize", frame);
+  tabs.forEach((tab, n) => tab.addEventListener("click", () => {
+    play(n);
+    const { top, length } = span();
+    scrollTo({ top: top + length * (n + .08) / scenes.length });
+  }));
+  frame();
+})();
+</script>
+<script>
+/* Pricing: the size picker. The license is written once, in the price tile's list (without this script that list is what
+   the visitor reads); the script builds the picker from it - under 50 people, or the license - and fills the tiles for the
+   choice. It is not motion, so it also runs when reduced motion is asked for. */
+(() => {
+  const band = document.querySelector("[data-pricing]");
+  if (!band) return;
+  const $ = (s) => band.querySelector(s);
+  const seg = $("[data-pr-seg]");
+  const num = $("[data-pr-num]");
+  const cta = $("[data-pr-cta]");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const money = (n) => "$" + Number(n).toLocaleString("en-US");
+  const cents = (n) => "$" + n.toFixed(2);
+  const license = { ...$("[data-pr-bands] li").dataset };
+  const price = Number(license.price);
+  const people50 = Number(license.min);
+  const trial = `the first ${license.freeMonths} months free`;
+  // The bill: per-user tools at the smallest company of the choice against Arvord's price. The per-person figure is
+  // written once, on the bill tile (data-per-user).
+  const perUser = Number($("[data-pr-bill]").dataset.perUser);
+  const sizes = [{ size: "Under 50", free: true }, license];
+
+  function show(i) {
+    const free = !!sizes[i].free;
+    seg.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+    band.classList.toggle("is-free", free);    // under 50 the add-ons fade (user, 2026-11-03)
+    $("[data-pr-tag]").textContent = free ? "Free" : "License";
+    $("[data-pr-for]").textContent = free ? "Under 50 people" : `For ${license.size} people`;
+    num.textContent = free ? "$0" : money(price);
+    if (!still) num.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 280, easing: "ease-out" });
+    $("[data-pr-per]").textContent = free
+      ? "For companies under 50 people and under $5M a year in revenue. Trying it is free at any size."
+      : `One yearly price for everyone in the company, whatever its size: ${cents(price / 12 / people50)} a person a month at ${people50} people, less as it grows.`;
+    $("[data-pr-lic]").hidden = free;
+    $("[data-pr-next]").textContent = free
+      ? `When you pass 50 people: ${money(price)} a year for the whole company, ${trial}.`
+      : `The first ${license.freeMonths} months are free. Under 50 people and $5M a year: free.`;
+    cta.textContent = free ? "Download free" : "Talk to us";
+    cta.href = free ? "https://github.com/utkuberberoglu/arvord/releases/latest/download/Arvord-setup.zip" : "mailto:utkuberberoglu91@gmail.com?subject=Arvord%20license";
+    const people = free ? 49 : people50;
+    const them = people * perUser * 12;
+    const us = free ? 0 : price;
+    $("[data-pr-bill-for]").textContent = `For a company of ${people.toLocaleString("en-US")} people`;
+    $("[data-pr-them]").textContent = `${money(them)} / year`;
+    $("[data-pr-us]").textContent = `${money(us)} / year`;
+    $("[data-pr-us-bar]").style.setProperty("--w", `${Math.max(2, (us / them) * 100)}%`);
+    $("[data-pr-keep]").textContent = money(them - us);
+    $("[data-pr-trial]").hidden = free;
+  }
+
+  sizes.forEach((s, i) => {
+    const b = Object.assign(document.createElement("button"), { type: "button", textContent: s.size });
+    b.addEventListener("click", () => show(i));
+    seg.append(b);
+  });
+  band.classList.add("pr-on");
+  show(0);                                    // Under 50 opens first (user, 2026-11-03)
+})();
+</script>
+</body>
+</html>

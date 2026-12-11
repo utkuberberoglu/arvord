@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.page Designer">BPM · Page designer</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/designer.css">
+  <link rel="stylesheet" href="css/flow.css">
+  <link rel="stylesheet" href="css/page-designer.css">
+</head>
+<body class="shell" data-screen="page-designer">
+  <bpm-sidebar class="sidebar" active="design"></bpm-sidebar>
+
+  <div class="content">
+    <!-- The process's code that does not run as saved (development machine) -->
+    <bpm-code-state id="code-state" class="code-pending" hidden></bpm-code-state>
+    <!-- Same three zones as the flow designer: who (left), which view (centre), open + save (right), at the product's normal
+         sizes and on one line: the Flow | Pages switch stays where the flow designer has it (Sally, 2026-12-01). Preview is
+         in the page bar, beside the step it previews. -->
+    <header class="topbar designer-toolbar">
+      <div class="toolbar-left">
+        <h1 id="process-name" class="designer-title">…</h1>
+        <span id="process-state" class="design-state"></span>
+      </div>
+      <bpm-design-tabs id="design-tabs" active="pages"></bpm-design-tabs>
+      <div class="toolbar-right">
+        <!-- One menu for every file that opens in the editor - the page's (HTML, CSS, JS) and the process's code (Form data,
+             Process class; owner's request 2026-12-01: the same kind of thing, so together) - and for which editor -->
+        <button type="button" class="btn-secondary" id="open-file" aria-haspopup="menu" data-i18n="pageDesigner.openFile" hidden>Open file ▾</button>
+        <!-- What last happened; it takes the room between, so nothing beside it moves -->
+        <span id="save-status" class="save-status" role="status" aria-live="polite"></span>
+        <!-- The layout is a draft until it is saved (the code runs by itself as it is written) -->
+        <span id="unsaved-mark" class="unsaved-mark" title="The page's layout changed and is not in page.html yet" data-i18n="pageDesigner.layoutNotSaved" data-i18n-attr="title:pageDesigner.unsavedHint" hidden>Layout not saved</span>
+        <button type="button" class="btn-primary" id="save-page" data-i18n="pageDesigner.savePage">Save page</button>
+        <!-- The design as it is now becomes a version (an administrator chooses it for new processes) -->
+        <bpm-save-version id="save-version" button-class="btn-secondary"></bpm-save-version>
+      </div>
+    </header>
+
+    <main id="app" class="page-designer">
+      <p id="error" class="error designer-error" role="alert" hidden></p>
+      <p id="unknown-fields" class="page-note is-warning" hidden></p>
+      <!-- After a field was deleted: the lines of the process code that still name it (the developer's to change) -->
+      <p id="code-to-fix" class="page-note is-warning" hidden></p>
+      <p id="dev-only" class="page-note" data-i18n="pageDesigner.devOnly" hidden>Pages can be designed only on a development machine; this page is shown read-only.</p>
+
+      <!-- Palette: the process's fields and the layout pieces; drag them onto the page (folds away where it is) -->
+      <bpm-side-panel side="left" label="Add · Fields · Tables" data-i18n-attr="label:pageDesigner.leftPanel">
+      <aside class="page-palette">
+        <!-- Everything that goes on the page, in one list. Dropping one opens one box that decides it all:
+             its label, a backend field, reading from a table (pieces and layout go on at once). -->
+        <section>
+          <h2 class="design-panel-heading" data-i18n="common.add">Add</h2>
+          <input id="add-search" class="add-search" type="search" placeholder="Search…" aria-label="Search the list" data-i18n-attr="placeholder:pageDesigner.searchPlaceholder aria-label:pageDesigner.searchList">
+          <ul id="add-list" class="palette-list palette-grid">
+            <li class="palette-item" draggable="true" data-input="Text" title="A text box" data-i18n="pageDesigner.addTextBox" data-i18n-attr="title:pageDesigner.addTextBoxHint">✎ Text box</li>
+            <li class="palette-item" draggable="true" data-input="Number" title="A whole number" data-i18n="pageDesigner.addNumber" data-i18n-attr="title:pageDesigner.addNumberHint">＃ Number</li>
+            <li class="palette-item" draggable="true" data-input="Decimal" title="A number with decimals" data-i18n="pageDesigner.addDecimal" data-i18n-attr="title:pageDesigner.addDecimalHint">0.0 Decimal</li>
+            <li class="palette-item" draggable="true" data-input="Date" title="A date" data-i18n="pageDesigner.addDate" data-i18n-attr="title:pageDesigner.addDateHint">▦ Date</li>
+            <li class="palette-item" draggable="true" data-input="DateTime" title="A date and a time, in each person's own clock (an hourly leave)" data-i18n="pageDesigner.addDateTime" data-i18n-attr="title:pageDesigner.addDateTimeHint">◷ Date &amp; time</li>
+            <li class="palette-item" draggable="true" data-input="Bool" title="A checkbox (yes / no)" data-i18n="pageDesigner.addCheckbox" data-i18n-attr="title:pageDesigner.addCheckboxHint">☑ Checkbox</li>
+            <li class="palette-item" draggable="true" data-data="pick" title="Choose one record of a table" data-i18n="pageDesigner.addDropdown" data-i18n-attr="title:pageDesigner.addDropdownHint">▾ Dropdown</li>
+            <!-- The person pieces (2026-12-02, Sally): a read-only field that shows a person's name and keeps their Id; data-search: more words the search finds them by -->
+            <li class="palette-item" draggable="true" data-person="Initiator" data-search="person initiator who started starter" title="The person who started the process: their name shows, their Id is kept. Set at the start, the same on every step" data-i18n="pageDesigner.addStartedBy" data-i18n-attr="title:pageDesigner.addStartedByHint">👤 Started by</li>
+            <li class="palette-item" draggable="true" data-person="Actor" data-search="person actor who acts approver user" title="The person acting on the step: their name shows, their Id is kept. Each step saves who took its action" data-i18n="pageDesigner.addActingPerson" data-i18n-attr="title:pageDesigner.addActingPersonHint">👤 Acting person</li>
+            <li class="palette-item" draggable="true" data-input="Files" title="Files people upload: any file but programs and scripts; a picture shows, any other file downloads; the first is the main one" data-i18n="pageDesigner.addFiles" data-i18n-attr="title:pageDesigner.addFilesHint">📎 Files</li>
+            <li class="palette-item" draggable="true" data-input="Table" title="Rows the user adds; its columns are set after it is made" data-i18n="pageDesigner.addGrid" data-i18n-attr="title:pageDesigner.addGridHint">▤ Grid</li>
+            <li class="palette-item" draggable="true" data-data="list" title="The rows of a table, shown as a list" data-i18n="pageDesigner.addList" data-i18n-attr="title:pageDesigner.addListHint">☰ List</li>
+            <li class="palette-item" draggable="true" data-new="text" title="A paragraph of text, or a value from a table" data-i18n="pageDesigner.addText" data-i18n-attr="title:pageDesigner.addTextHint">¶ Text</li>
+            <li class="palette-item" draggable="true" data-new="heading" title="A heading" data-i18n="pageDesigner.addHeading" data-i18n-attr="title:pageDesigner.addHeadingHint">H Heading</li>
+            <li class="palette-item" draggable="true" data-new="note" title="A coloured note: info, warning, success or error" data-i18n="pageDesigner.addNote" data-i18n-attr="title:pageDesigner.addNoteHint">ⓘ Note</li>
+            <li class="palette-item" draggable="true" data-new="image" title="An image from an address" data-i18n="pageDesigner.addImage" data-i18n-attr="title:pageDesigner.addImageHint">▣ Image</li>
+            <li class="palette-item" draggable="true" data-new="link" title="A link that opens an address" data-i18n="pageDesigner.addLink" data-i18n-attr="title:pageDesigner.addLinkHint">↗ Link</li>
+            <li class="palette-item" draggable="true" data-new="section" title="A titled block with a grid of columns" data-i18n="pageDesigner.addSection" data-i18n-attr="title:pageDesigner.addSectionHint">▭ Section</li>
+            <li class="palette-item" draggable="true" data-new="tabs" title="Sections shown one at a time, as tabs" data-i18n="pageDesigner.addTabs" data-i18n-attr="title:pageDesigner.addTabsHint">⧉ Tabs</li>
+            <li class="palette-item" draggable="true" data-new="row" title="Columns side by side inside a section" data-i18n="pageDesigner.addRow" data-i18n-attr="title:pageDesigner.addRowHint">▥ Row</li>
+            <li class="palette-item" draggable="true" data-new="spacer" title="Empty space" data-i18n="pageDesigner.addSpacer" data-i18n-attr="title:pageDesigner.addSpacerHint">␣ Spacer</li>
+            <li class="palette-item" draggable="true" data-new="divider" title="A horizontal line" data-i18n="pageDesigner.addDivider" data-i18n-attr="title:pageDesigner.addDividerHint">— Divider</li>
+          </ul>
+        </section>
+        <!-- The form's fields (all of them, also those a step hides): find, edit, delete. Closed by default. -->
+        <details id="fields-panel" class="palette-section">
+          <summary>
+            <span class="palette-section-title" data-i18n="pageDesigner.fieldsOnForm">Fields on this form</span>
+            <span id="field-count" class="palette-type"></span>
+            <button type="button" class="btn-link palette-section-action" id="add-field" data-i18n="pageDesigner.addShort">+ Add</button>
+          </summary>
+          <ul id="field-list" class="palette-list"></ul>
+        </details>
+        <!-- The tables a page can read (user decision 2026-11-09: every table but the chat's): the process's own (C# classes;
+             the API makes them), the other processes' (2026-12-06), the shared modules', the product's -->
+        <details id="tables-panel" class="palette-section" hidden>
+          <summary>
+            <span class="palette-section-title" title="The tables this process's pages can read" data-i18n="pageDesigner.tables" data-i18n-attr="title:pageDesigner.tablesHint">Tables</span>
+            <span id="data-count" class="palette-type"></span>
+            <button type="button" class="btn-link palette-section-action" id="add-table" data-i18n="pageDesigner.newTable">+ New table</button>
+          </summary>
+          <details class="palette-section table-group" open>
+            <summary>
+              <span class="palette-section-title" data-i18n="pageDesigner.thisProcess">This process</span>
+              <span id="own-tables-count" class="palette-type"></span>
+            </summary>
+            <!-- What the process's own data could not do at the last start or compile (a migration that failed) -->
+            <ul id="data-warnings" class="palette-list" hidden></ul>
+            <ul id="process-tables" class="palette-list"></ul>
+          </details>
+          <details id="other-tables-group" class="palette-section table-group" hidden>
+            <summary>
+              <span class="palette-section-title" title="Other processes' tables: this process reads and writes them, they stay theirs" data-i18n="pageDesigner.otherProcesses" data-i18n-attr="title:pageDesigner.otherProcessesHint">Other processes</span>
+              <span id="other-tables-count" class="palette-type"></span>
+            </summary>
+            <ul id="other-tables" class="palette-list"></ul>
+          </details>
+          <details id="shared-tables-group" class="palette-section table-group" hidden>
+            <summary>
+              <span class="palette-section-title" title="The shared modules' tables: every process reads them" data-i18n="pageDesigner.sharedTables" data-i18n-attr="title:pageDesigner.sharedTablesHint">Shared tables</span>
+              <span id="shared-tables-count" class="palette-type"></span>
+            </summary>
+            <ul id="shared-tables" class="palette-list"></ul>
+          </details>
+          <details class="palette-section table-group">
+            <summary>
+              <span class="palette-section-title" title="The product's own tables, read only (not the chat's)" data-i18n="pageDesigner.productTables" data-i18n-attr="title:pageDesigner.productTablesHint">Product tables</span>
+              <span id="product-tables-count" class="palette-type"></span>
+            </summary>
+            <ul id="product-tables" class="palette-list"></ul>
+          </details>
+        </details>
+        <!-- The process's named commands (the form and process classes open from the toolbar); no commands: no section -->
+        <section id="code-panel" hidden>
+          <h2 class="design-panel-heading" data-i18n="designer.code">Code</h2>
+          <h3 class="code-group" title="C# methods page.js calls with page.command(name)" data-i18n="pageDesigner.commands" data-i18n-attr="title:pageDesigner.commandsHint">Commands</h3>
+          <ul id="code-commands" class="palette-list"></ul>
+        </section>
+      </aside>
+      </bpm-side-panel>
+
+      <!-- The page, for one scope: All steps (the shared page) or one step, chosen on the process's
+           flow (Select step opens it above the page). The strip says where changes go; the frame
+           takes the scope's colour. -->
+      <div id="stage" class="page-stage">
+        <!-- The page bar: which step the page is edited for, and Preview of it (the page as people on that step see it) -->
+        <div class="page-stage-head">
+          <div class="page-scope" role="group" aria-label="Which step the page is edited for" data-i18n-attr="aria-label:pageDesigner.scopeGroup">
+            <button type="button" class="scope-choice is-all" id="scope-all" aria-pressed="true" title="The page every step shares: changes here apply to all steps" data-i18n="pageDesigner.allSteps" data-i18n-attr="title:pageDesigner.allStepsHint">All steps</button>
+            <button type="button" class="scope-choice is-step" id="scope-pick" aria-pressed="false" aria-expanded="false" aria-controls="step-picker"></button>
+          </div>
+          <button type="button" class="btn-secondary" id="preview-toggle" aria-pressed="false" title="See the page as people will see it" data-i18n="pageDesigner.preview" data-i18n-attr="title:pageDesigner.previewHint">Preview</button>
+        </div>
+        <div id="step-picker" class="step-picker" hidden>
+          <p id="step-picker-hint" class="page-hint"></p>
+          <div class="step-picker-flow">
+            <bpm-flow id="step-flow" mode="pick"></bpm-flow>
+          </div>
+        </div>
+        <div id="scope-note" class="scope-note" role="status"></div>
+        <!-- The page (its page.html) drawn as people get it - its sections and grid, the real fields, page.css through
+             #canvas-styles (kept to the canvas) - with the designer's marks over it; everything can be dragged. -->
+        <section id="canvas" class="page-canvas" aria-label="Page" data-i18n-attr="aria-label:pageDesigner.page"></section>
+        <style id="canvas-styles"></style>
+        <!-- Preview: the page as people on the chosen step will see it (the draft HTML and CSS, drawn by <bpm-page>) -->
+        <section id="preview" class="page-preview" aria-label="Preview" data-i18n-attr="aria-label:pageDesigner.preview" hidden></section>
+      </div>
+
+      <!-- Settings of the selected element (or of the page when nothing is selected) -->
+      <bpm-side-panel side="right" label="Settings" data-i18n-attr="label:common.settings">
+        <aside id="inspector" class="page-inspector" aria-label="Settings" data-i18n-attr="aria-label:common.settings"></aside>
+      </bpm-side-panel>
+    </main>
+  </div>
+
+  <div id="page-menu" class="context-menu" role="menu" hidden></div>
+
+
+  <dialog id="field-dialog" class="dialog" aria-labelledby="field-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="field-dialog-title" data-title data-i18n="pageDesigner.field">Field</h3>
+      <label class="field"><span data-i18n="pageDesigner.label">Label</span><input name="label" maxlength="200" autocomplete="off" required></label>
+      <p class="page-hint" data-code hidden><span data-i18n="pageDesigner.inCode">In code:</span> <code data-code-name></code> <span data-i18n="pageDesigner.codeNeverChanges">(made from the label when the field was added; it never changes)</span></p>
+      <label class="field"><span data-i18n="pageDesigner.dataType">Data type</span><select name="dataType"></select></label>
+      <p class="page-hint" data-in-use data-i18n="pageDesigner.inUse" hidden>Processes have stored values for this field: its data type cannot change.</p>
+      <!-- A table's columns (only for a saved Table field) -->
+      <div class="table-columns" data-columns hidden>
+        <h4 class="design-panel-heading" data-i18n="pageDesigner.columns">Columns</h4>
+        <ul class="palette-list" data-column-list></ul>
+        <div class="table-column-add">
+          <input data-column-label placeholder="Column label" aria-label="Column label" maxlength="200" data-i18n-attr="placeholder:pageDesigner.columnLabel aria-label:pageDesigner.columnLabel">
+          <select data-column-type aria-label="Column data type" data-i18n-attr="aria-label:pageDesigner.columnDataType"></select>
+          <button type="button" class="btn-secondary" data-column-save data-i18n="pageDesigner.addColumn">Add column</button>
+        </div>
+        <!-- A new Dropdown column: whose records and what a record is shown by, as the Dropdown dialog asks -->
+        <div data-column-pick hidden>
+          <label class="field"><span data-i18n="pageDesigner.recordsFrom">Records from</span><select data-column-table></select></label>
+          <h4 class="design-panel-heading" data-i18n="pageDesigner.shownBy">Shown by</h4>
+          <ul class="data-options" data-column-text></ul>
+        </div>
+      </div>
+      <p class="error" data-error hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-delete data-i18n="pageDesigner.deleteField" hidden>Delete field</button>
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-primary" data-i18n="common.save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- A layout change on a step that shares the page: for every step, or a copy for this step only -->
+  <dialog id="layout-dialog" class="dialog" aria-labelledby="layout-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="layout-dialog-title" data-title data-i18n="pageDesigner.layoutTitle">Change the layout for…</h3>
+      <p class="form-text" data-text></p>
+      <div class="layout-choices">
+        <button type="button" class="layout-choice is-all" data-choice="shared">
+          <strong data-i18n="pageDesigner.allSteps">All steps</strong>
+          <span data-i18n="pageDesigner.layoutAllHint">Change the page every step shares. Other steps get this change too.</span>
+        </button>
+        <button type="button" class="layout-choice is-step" data-choice="own">
+          <strong data-own-title data-i18n="pageDesigner.onlyThisStep">Only this step</strong>
+          <span data-i18n="pageDesigner.layoutOwnHint">Copy the page for this step and change the copy. Other steps keep the shared page.</span>
+        </button>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Deleting a field (from its right-click menu or its edit dialog) asks first -->
+  <dialog id="confirm-dialog" class="dialog" aria-labelledby="confirm-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="confirm-dialog-title" data-title></h3>
+      <p class="form-text" data-text></p>
+      <p class="error" data-error role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-danger" data-i18n="common.delete">Delete</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- A new table of the process: its name and columns; the C# class is written once, then it is the developer's -->
+  <dialog id="table-dialog" class="dialog table-dialog" aria-labelledby="table-dialog-title">
+    <form class="form" novalidate>
+      <!-- One dialog for "+ New table" and a table's "Edit table…" (its name fixed, its columns as rows); the texts of each are page-designer.ts's. -->
+      <h3 id="table-dialog-title" data-i18n="pageDesigner.addTable">Add table</h3>
+      <label class="field" data-name><span data-i18n="pageDesigner.tableName">Name (singular, e.g. Leave)</span><input name="name" maxlength="100" autocomplete="off" required></label>
+      <p class="page-hint" data-i18n="pageDesigner.tableIdHint">Every table has an Id. A reference column holds the Id of a row of another table (a real foreign key).</p>
+      <div class="table-columns-head" aria-hidden="true">
+        <span data-i18n="pageDesigner.column">Column</span><span data-i18n="common.type">Type</span><span data-i18n="pageDesigner.pointsTo">Points to</span><span data-i18n="pageDesigner.length">Length</span><span data-i18n="common.required">Required</span><span></span>
+      </div>
+      <ul class="table-column-rows" data-rows></ul>
+      <button type="button" class="btn-link" data-add-column data-i18n="pageDesigner.addColumnLink">+ Add column</button>
+      <p class="page-hint" data-hint></p>
+      <p class="error" data-error hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-primary" data-submit data-i18n="pageDesigner.addTable">Add table</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Another step (or All steps) chosen while the page has unsaved changes -->
+  <dialog id="unsaved-dialog" class="dialog" aria-labelledby="unsaved-dialog-title">
+    <form class="form" method="dialog" novalidate>
+      <h3 id="unsaved-dialog-title" data-i18n="pageDesigner.unsavedTitle">The page has unsaved changes</h3>
+      <p class="form-text" data-text></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-choice="cancel" data-i18n="common.cancel">Cancel</button>
+        <button type="button" class="btn-secondary" data-choice="discard" data-i18n="pageDesigner.discardSwitch">Discard and switch</button>
+        <button type="button" class="btn-primary" data-choice="save" data-i18n="pageDesigner.saveSwitch">Save and switch</button>
+      </div>
+    </form>
+  </dialog>
+
+
+  <!-- An item dropped on the page: one box decides it all (only the rows that fit the item show) -->
+  <dialog id="add-dialog" class="dialog add-dialog" aria-labelledby="add-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="add-dialog-title" data-title data-i18n="common.add">Add</h3>
+      <label class="field" data-row="label"><span data-label-name data-i18n="pageDesigner.label">Label</span><input name="label" maxlength="200" autocomplete="off"></label>
+      <!-- A person piece (Started by, Acting person): what the field holds, in one line -->
+      <p class="form-text" data-row="person" hidden></p>
+      <label class="field" data-row="type"><span data-i18n="common.type">Type</span><select name="type"></select></label>
+      <!-- Where the value lives: exactly one of these (store) -->
+      <label class="add-option" data-row="page">
+        <input type="radio" name="store" value="page">
+        <span><strong data-page-title data-i18n="pageDesigner.onlyOnPage">Only on this page</strong> <small data-page-hint data-i18n="pageDesigner.onlyOnPageHint">not saved; page.js reads it</small></span>
+      </label>
+      <label class="add-option" data-row="backend">
+        <input type="radio" name="store" value="backend">
+        <span><strong data-i18n="pageDesigner.backendField">Backend field</strong> <small data-backend-hint data-i18n="pageDesigner.backendHint">saved with the process</small></span>
+      </label>
+      <div class="add-option" data-row="read">
+        <label>
+          <input type="radio" name="store" value="read">
+          <span><strong data-read-title data-i18n="pageDesigner.readFromTable">Read from a table</strong> <small data-i18n="pageDesigner.readHint">shown read-only, the server fills it</small></span>
+        </label>
+        <div class="add-sub" data-read-sub hidden>
+          <div class="add-sub-row">
+            <select name="readTable" aria-label="Table" data-i18n-attr="aria-label:pageDesigner.table"></select>
+            <select name="readColumn" aria-label="Column" data-i18n-attr="aria-label:pageDesigner.column"></select>
+          </div>
+          <div class="add-sub-row" data-read-filter>
+            <select name="readFilterColumn" aria-label="Find the row by" data-i18n-attr="aria-label:pageDesigner.findRowBy"></select>
+            <select name="readFilterBy" aria-label="Equal to" data-i18n-attr="aria-label:pageDesigner.equalTo"></select>
+          </div>
+          <label class="add-sub-check" data-read-refresh><input type="checkbox" name="readRefresh"> <span data-i18n="pageDesigner.readRefresh">again on every step (not only once)</span></label>
+        </div>
+      </div>
+      <div class="add-option" data-row="write" data-write></div>
+      <p class="error" data-error hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-primary" data-i18n="common.add">Add</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- A table dropped on the page: pick one record into a field, or show a list -->
+  <dialog id="data-dialog" class="dialog" aria-labelledby="data-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="data-dialog-title" data-title data-i18n="pageDesigner.pickFromList">Pick from a list</h3>
+      <!-- First: whose records. This process's tables first; the product's below -->
+      <label class="field"><span data-i18n="pageDesigner.recordsFrom">Records from</span><select name="table" required></select></label>
+      <div data-pick>
+        <label class="field"><span data-i18n="pageDesigner.fieldLabel">Field label</span><input name="label" maxlength="200" autocomplete="off"></label>
+        <h4 class="design-panel-heading" data-i18n="pageDesigner.shownBy">Shown by</h4>
+        <ul class="data-options" data-text></ul>
+        <h4 class="design-panel-heading" data-i18n="pageDesigner.alsoFill">When chosen, also fill</h4>
+        <ul class="data-options" data-fills></ul>
+        <div class="add-option" data-write></div>
+      </div>
+      <div data-list hidden>
+        <label class="field"><span data-i18n="pageDesigner.commandName">Name (page.command)</span><input name="name" maxlength="100" autocomplete="off"></label>
+        <h4 class="design-panel-heading" data-i18n="pageDesigner.columns">Columns</h4>
+        <ul class="data-options" data-columns></ul>
+        <div class="data-row">
+          <label class="field"><span data-i18n="pageDesigner.orderBy">Order by</span><select name="orderBy"></select></label>
+          <label class="data-check"><input type="checkbox" name="descending"> <span data-i18n="pageDesigner.descending">Newest / largest first</span></label>
+        </div>
+        <div class="data-row">
+          <label class="field"><span data-i18n="pageDesigner.onlyRowsWhose">Only rows whose</span><select name="filterColumn"></select></label>
+          <label class="field"><span data-i18n="pageDesigner.is">is</span><select name="filterBy"></select></label>
+        </div>
+      </div>
+      <p class="page-hint" data-i18n="pageDesigner.recordIdHint">The record's Id always comes along. The C# is written once; change it freely in the editor.</p>
+      <p class="error" data-error hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-primary" data-i18n="common.add">Add</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- "Write to a table": one block, used by the Add box and the Dropdown box (mountWrite). Which row (rowOptions): this
+       process's row, written in the Post-work of the steps ticked (the default, 2026-12-01), a new row on one action, or the
+       record chosen in a Dropdown that picks from the table (2026-12-05). -->
+  <template id="write-template">
+    <label>
+      <input type="checkbox" data-write-on>
+      <span><strong data-i18n="pageDesigner.writeToTable">Write to a table</strong> <small data-write-hint data-i18n="pageDesigner.writeHint">saves it into one of this process's tables</small></span>
+    </label>
+    <div class="add-sub" data-write-sub hidden>
+      <div class="add-sub-row">
+        <select data-write-table aria-label="Table" data-i18n-attr="aria-label:pageDesigner.table"></select>
+        <select data-write-column aria-label="Column" data-i18n-attr="aria-label:pageDesigner.column"></select>
+      </div>
+      <p class="page-hint" data-write-why hidden></p>
+      <div class="add-sub-row">
+        <select data-write-row aria-label="Which row" data-i18n-attr="aria-label:pageDesigner.whichRow"></select>
+        <select data-write-action aria-label="On which action" data-i18n-attr="aria-label:pageDesigner.onWhichAction"></select>
+      </div>
+      <div class="add-sub-row" data-write-steps role="group" aria-label="The steps whose Post-work writes it" data-i18n-attr="aria-label:pageDesigner.stepsWriteIt"></div>
+    </div>
+  </template>
+
+  <!-- A field already on the form written to a table (right click → Write to a table…): this process's row, or the record chosen
+       in a Dropdown (2026-12-05), in the Post-work of the steps ticked -->
+  <dialog id="write-dialog" class="dialog" aria-labelledby="write-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="write-dialog-title" data-title data-i18n="pageDesigner.writeToTable">Write to a table</h3>
+      <p class="form-text"><span data-i18n="pageDesigner.writeIntro">Saved into the row chosen below when a step ticked is done:</span> <code data-file>Saves/</code> <span data-i18n="pageDesigner.writeIntroRest">opens and saves the row, and each step's Post-work gets the field's line. The code is yours to change.</span></p>
+      <label class="field"><span data-i18n="pageDesigner.table">Table</span><select name="table"></select></label>
+      <label class="field"><span data-i18n="pageDesigner.column">Column</span><select name="column"></select></label>
+      <label class="field"><span data-i18n="pageDesigner.row">Row</span><select name="row"></select></label>
+      <p class="page-hint" data-why hidden></p>
+      <div class="field"><span data-i18n="pageDesigner.writtenOnSteps">Written on these steps</span><div class="add-sub-row" data-steps role="group" aria-label="Written on these steps" data-i18n-attr="aria-label:pageDesigner.writtenOnSteps"></div></div>
+      <p class="page-hint" data-hint hidden></p>
+      <p class="error" data-error hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-primary" data-i18n="pageDesigner.write">Write</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- A grid's rows written to a table, a row each (right click a grid → Write to a table…; SDK 1.18): the write dialog's
+       pieces, a column list per grid column -->
+  <dialog id="grid-dialog" class="dialog" aria-labelledby="grid-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="grid-dialog-title" data-title data-i18n="pageDesigner.writeGridTitle">Write a grid to a table</h3>
+      <p class="form-text"><span data-i18n="pageDesigner.gridIntro">Each row of the grid is saved as a row of the table when a step ticked is done - the table row's Id is the grid row's; a row taken out of the grid is taken out of the table.</span> <code data-file>Saves/</code> <span data-i18n="pageDesigner.gridIntroRest">opens, saves and takes out the rows, and each step's Post-work gets the loop. The code is yours to change.</span></p>
+      <label class="field"><span data-i18n="pageDesigner.table">Table</span><select name="table"></select></label>
+      <p class="page-hint" data-why hidden></p>
+      <div class="field"><span data-i18n="pageDesigner.columns">Columns</span><div data-columns></div></div>
+      <div class="field"><span data-i18n="pageDesigner.writtenOnSteps">Written on these steps</span><div class="add-sub-row" data-steps role="group" aria-label="Written on these steps" data-i18n-attr="aria-label:pageDesigner.writtenOnSteps"></div></div>
+      <p class="page-hint" data-hint hidden></p>
+      <p class="error" data-error hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-primary" data-i18n="pageDesigner.write">Write</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- A ready value written into a column of this process's row, without any field (a table's row → Write a ready value…):
+       the person who started, or now, in the Post-work of the steps ticked; the write dialog's pieces -->
+  <dialog id="value-dialog" class="dialog" aria-labelledby="value-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="value-dialog-title" data-title data-i18n="pageDesigner.writeReadyValue">Write a ready value</h3>
+      <p class="form-text"><span data-i18n="pageDesigner.valueIntro">Saved into this process's row of the table when a step ticked is done, without any field:</span> <code data-file>Saves/</code> <span data-i18n="pageDesigner.valueIntroRest">opens and saves the row, and each step's Post-work gets the line. The code is yours to change.</span></p>
+      <label class="field"><span data-i18n="pageDesigner.column">Column</span><select name="column"></select></label>
+      <label class="field"><span data-i18n="pageDesigner.value">Value</span><select name="value"></select></label>
+      <div class="field"><span data-i18n="pageDesigner.writtenOnSteps">Written on these steps</span><div class="add-sub-row" data-steps role="group" aria-label="Written on these steps" data-i18n-attr="aria-label:pageDesigner.writtenOnSteps"></div></div>
+      <p class="page-hint" data-hint hidden></p>
+      <p class="error" data-error hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-primary" data-i18n="pageDesigner.write">Write</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- A button that starts another process (2026-12-05): on each row of a list ([RowAction] on its command) or on the page
+       ([StartButton] on the process class) - the process, the button's words, and what the started form is filled with -->
+  <dialog id="button-dialog" class="dialog" aria-labelledby="button-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="button-dialog-title" data-title data-i18n="pageDesigner.addRowButtonTitle">Add a row button</h3>
+      <p class="form-text" data-text></p>
+      <label class="field"><span data-i18n="common.process">Process</span><select name="process"></select></label>
+      <label class="field"><span data-i18n="pageDesigner.label">Label</span><input name="label" maxlength="100" autocomplete="off"></label>
+      <h4 class="design-panel-heading" data-i18n="pageDesigner.fillStartForm">Fill its start form</h4>
+      <ul class="data-options" data-fills></ul>
+      <p class="error" data-error hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-primary" data-i18n="common.add">Add</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- "Add New / Edit / Delete…" on a list (2026-12-06): the process the designer makes for its records -->
+  <dialog id="record-dialog" class="dialog" aria-labelledby="record-dialog-title">
+    <form class="form" novalidate>
+      <h3 id="record-dialog-title" data-i18n="pageDesigner.recordTitle">Add New / Edit / Delete</h3>
+      <p class="form-text" data-text></p>
+      <label class="field"><span data-i18n="pageDesigner.processName">Process name</span><input name="name" maxlength="200" autocomplete="off"></label>
+      <p class="error" data-error hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn-primary" data-i18n="pageDesigner.make">Make</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

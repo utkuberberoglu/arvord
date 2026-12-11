@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BPM Mobile Mockup</title>
+<style>
+:root{
+  color-scheme: light;
+  --brand:#1E3A8A; --brand-pressed:#172554; --brand-6:#F2F3F8; --brand-10:#E8EBF3; --brand-14:#DFE3EF;
+  --canvas:#F8FAFC; --surface:#FFFFFF; --hair:#E2E8F0; --contour:#CBD5E1; --fill:#F1F5F9;
+  --ink:#0F172A; --body:#334155; --muted:#5A6B82; --faint:#94A3B8;
+  --amber:#F59E0B; --amber-ink:#B45309; --amber-bg:#FEF3C7;
+  --red:#DC2626; --red-ink:#B91C1C; --red-bg:#FEE2E2;
+  --teal-ink:#0F766E; --teal-bg:#CCFBF1; --info-ink:#1E3A8A; --info-bg:#DCE1FF; --grey-ink:#475569; --grey-bg:#F1F5F9;
+  --green:#10B981; --mention-row:#FFFBEB;
+  --l1:0 1px 3px 0 rgba(15,23,42,.04),0 1px 2px -1px rgba(15,23,42,.02);
+  --l3:0 12px 24px -4px rgba(15,23,42,.08),0 4px 6px -2px rgba(15,23,42,.04);
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:light;background:#EAEEF4}
+body{background:#EAEEF4;color:var(--ink);font-family:var(--font);font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased;line-height:1.4}
+button{font:inherit;color:inherit;background:none;border:0;cursor:default;text-align:inherit}
+b,strong{font-weight:600}
+
+/* ---------- page around the phones ---------- */
+.doc{max-width:1360px;margin:0 auto;padding:40px 24px 8px}
+.doc h1{font-size:28px;line-height:36px;font-weight:700;letter-spacing:-.02em}
+.doc p{margin-top:6px;font-size:14px;color:var(--body);max-width:880px}
+.legend{display:flex;flex-wrap:wrap;gap:16px 28px;margin-top:20px;padding:16px;background:#fff;border:1px solid var(--hair);border-radius:8px;box-shadow:var(--l1)}
+.lg-g{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:600;color:var(--muted)}
+.sw{width:18px;height:18px;border-radius:4px;border:1px solid rgba(15,23,42,.08)}
+.gallery{display:flex;flex-wrap:wrap;justify-content:center;gap:64px 48px;padding:40px 24px 96px;max-width:1800px;margin:0 auto}
+.shot{width:390px;display:flex;flex-direction:column;gap:22px}
+.shot figcaption{font-size:13px;line-height:19px;color:var(--body)}
+.shot figcaption b{display:block;font-size:14px;color:var(--ink);margin-bottom:3px}
+
+/* ---------- phone ---------- */
+.phone{position:relative;width:390px;height:844px;border-radius:48px;background:var(--canvas);overflow:hidden;isolation:isolate;
+  box-shadow:0 0 0 10px #fff,0 0 0 11px var(--contour),0 32px 64px -24px rgba(15,23,42,.28)}
+.scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding-top:var(--top,108px);padding-bottom:var(--bottom,94px)}
+.scroll::-webkit-scrollbar{display:none}
+.top{position:absolute;top:0;left:0;right:0;z-index:10;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--hair)}
+.sb{height:47px;display:flex;align-items:center;justify-content:space-between;padding:6px 26px 0 38px;font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.sbi{width:70px;height:12px;fill:currentColor}
+.hi{position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--ink);opacity:.85;z-index:40}
+
+/* icons */
+.ic{width:24px;height:24px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.i20{width:20px;height:20px}.i18{width:18px;height:18px}.i16{width:16px;height:16px}.i14{width:14px;height:14px}.i12{width:12px;height:12px}
+.ib{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;color:var(--body)}
+
+/* top bars */
+.bar-root{height:60px;display:flex;align-items:center;gap:0;padding:0 8px 4px 16px}
+.titles{flex:1;min-width:0}
+.eyebrow{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-screen{font-size:24px;line-height:32px;font-weight:700;letter-spacing:-.02em}
+.bar-push{min-height:56px;display:flex;align-items:center;gap:4px;padding:4px 6px 4px 2px}
+.t-push{font-size:18px;line-height:24px;font-weight:600;letter-spacing:-.01em}
+.t-sub{font-size:13px;line-height:18px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me{position:relative;width:44px;height:44px;display:grid;place-items:center;flex:none}
+
+/* avatars + presence */
+.av{position:relative;flex:none;display:inline-grid;place-items:center;border-radius:50%;background:var(--brand-14);color:var(--brand);font-weight:600;letter-spacing:0;line-height:1}
+.a20{width:20px;height:20px;font-size:8px}.a24{width:24px;height:24px;font-size:9.5px}.a32{width:32px;height:32px;font-size:12px}.a40{width:40px;height:40px;font-size:14px}.a56{width:56px;height:56px;font-size:19px}.a72{width:72px;height:72px;font-size:24px}
+.ent{border-radius:8px;background:var(--brand-10);color:var(--brand)}
+.ent.sm{border-radius:4px}
+.ent.neu{background:var(--fill);color:var(--grey-ink)}
+.pd{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;border:1.5px solid #fff;background:var(--green)}
+.pd.s{width:10px;height:10px;right:-2px;bottom:-2px}
+.pd.l{width:17px;height:17px;right:0;bottom:0;border-width:2px}
+.pd.busy{background:var(--red)}
+.pd.busy::after{content:"";position:absolute;left:50%;top:50%;width:55%;height:1.5px;border-radius:1px;background:#fff;transform:translate(-50%,-50%)}
+.pd.away{background:var(--amber)}
+.pd.off{background:#fff;box-shadow:inset 0 0 0 1.5px var(--faint)}
+.stackav{display:flex}
+.stackav .av{box-shadow:0 0 0 1.5px #fff}
+.stackav .av+.av{margin-left:-6px}
+
+/* tab bar */
+.tabs{position:absolute;left:0;right:0;bottom:0;z-index:10;height:94px;padding:0 4px 34px;display:flex;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--hair)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;line-height:16px;font-weight:600;letter-spacing:.01em;color:var(--muted)}
+.tab-ic{position:relative;width:56px;height:30px;border-radius:15px;display:grid;place-items:center}
+.tab.on{color:var(--brand)}
+.tab.on .tab-ic{background:var(--brand-10)}
+.tab.on .ic{stroke-width:2.3}
+.bdg{position:absolute;top:-4px;left:31px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:18px;font-weight:700;text-align:center;box-shadow:0 0 0 2px #fff;letter-spacing:0}
+.bdg.dot{min-width:0;width:8px;height:8px;padding:0;top:2px;left:36px}
+
+/* generic */
+.card{background:#fff;border:1px solid var(--hair);border-radius:8px;box-shadow:var(--l1)}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;padding:22px 16px 10px}
+.sec-h h2{font-size:16px;line-height:22px;font-weight:600;letter-spacing:-.01em}
+.cnt{color:var(--muted);font-weight:600;margin-left:4px}
+.link{font-size:12px;line-height:16px;font-weight:600;color:var(--brand);letter-spacing:.01em;white-space:nowrap}
+.lh{display:flex;align-items:center;justify-content:space-between;padding:20px 16px 8px;font-size:11px;line-height:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:8px;padding:0 16px}
+.muted{color:var(--muted)}
+.one{white-space:nowrap}
+.sep{color:var(--faint)}
+
+/* pills + chips */
+.pill{display:inline-flex;align-items:center;gap:6px;height:20px;padding:0 8px;border-radius:999px;font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;flex:none}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.p-run{background:var(--info-bg);color:var(--info-ink)}
+.p-pend{background:var(--amber-bg);color:var(--amber-ink)}
+.p-stuck{background:var(--red-bg);color:var(--red-ink)}
+.p-done{background:var(--teal-bg);color:var(--teal-ink)}
+.p-canc{background:var(--grey-bg);color:var(--grey-ink)}
+.tchip{flex:none;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-size:11px;line-height:14px;font-weight:600;letter-spacing:.02em;background:var(--amber-bg);color:var(--amber-ink);white-space:nowrap}
+.tchip.danger{background:var(--red-bg);color:var(--red-ink)}
+.tag{display:inline-block;font-size:11px;line-height:16px;font-weight:600;padding:0 6px;border-radius:4px;background:var(--fill);color:var(--grey-ink);letter-spacing:.02em;white-space:nowrap}
+.fchips{display:flex;gap:8px;padding:12px 16px 4px;overflow-x:auto;scrollbar-width:none}
+.fchips::-webkit-scrollbar{display:none}
+.fchip{flex:none;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--contour);background:#fff;font-size:13px;font-weight:600;color:var(--body);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.fchip .n{color:var(--muted);font-weight:600}
+.fchip.on{background:var(--brand-10);border-color:var(--brand);color:var(--brand)}
+.fchip.on .n{color:var(--brand)}
+
+/* buttons */
+.btn{height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;border-radius:4px;font-size:14px;line-height:20px;font-weight:600;border:1px solid transparent;white-space:nowrap;text-align:center}
+.btn-p{background:var(--brand);color:#fff}
+.btn-s{background:#fff;border-color:var(--contour);color:var(--ink)}
+.btn-r{background:#fff;border-color:var(--red);color:var(--red-ink)}
+.btn-c{height:36px;padding:0 12px;font-size:13px}
+.btn-w{width:100%}
+.abar{position:absolute;left:0;right:0;bottom:0;z-index:10;padding:12px 16px 34px;display:flex;gap:12px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--hair)}
+.abar .btn{flex:1}
+.fab{position:absolute;right:16px;bottom:110px;z-index:9;height:48px;display:flex;align-items:center;gap:8px;padding:0 18px 0 14px;border-radius:8px;background:var(--brand);color:#fff;font-size:14px;font-weight:600;box-shadow:0 8px 16px -4px rgba(30,58,138,.35),0 2px 4px rgba(15,23,42,.08)}
+
+/* rows */
+.group{margin:0 16px;background:#fff;border:1px solid var(--hair);border-radius:8px;box-shadow:var(--l1);overflow:hidden}
+.row{position:relative;display:flex;align-items:center;gap:12px;padding:10px 12px;min-height:56px}
+.row+.row::before{content:"";position:absolute;top:0;right:0;left:var(--inset,12px);height:1px;background:var(--hair)}
+.row-main{flex:1;min-width:0}
+.row-t{font-size:14px;line-height:20px;font-weight:600}
+.row-s{font-size:13px;line-height:18px;color:var(--muted)}
+.row-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.chev{color:var(--faint)}
+
+/* ---------- 1 sign in ---------- */
+.si{padding:110px 16px 0}
+.si-logo{width:56px;height:56px;border-radius:8px;background:var(--brand);display:grid;place-items:center;color:#fff;box-shadow:0 6px 14px -6px rgba(30,58,138,.45)}
+.si-name{margin-top:24px;font-size:32px;line-height:40px;font-weight:700;letter-spacing:-.03em}
+.si-sub{margin-top:4px;font-size:15px;line-height:22px;color:var(--muted)}
+.fld{display:block;margin-top:20px}
+.fld+.fld{margin-top:16px}
+.fld-l{display:block;font-size:12px;line-height:16px;font-weight:600;margin-bottom:6px;color:var(--ink);letter-spacing:.01em}
+.inp{height:48px;display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;background:#fff;border:1px solid var(--contour);border-radius:4px;font-size:15px;color:var(--ink)}
+.inp.focus{border-color:var(--brand);box-shadow:0 0 0 .5px var(--brand)}
+.inp .grow{flex:1}
+.pw{letter-spacing:.12em}
+.caret{display:inline-block;width:1.5px;height:20px;background:var(--brand);margin-left:1px;vertical-align:middle}
+.si-btn{margin-top:28px}
+.si-help{margin-top:16px;font-size:13px;line-height:18px;color:var(--muted);text-align:center;padding:0 12px}
+.si-foot{position:absolute;left:0;right:0;bottom:44px;text-align:center;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.01em}
+
+/* ---------- 2 home ---------- */
+.greet{padding:18px 16px 14px}
+.greet h2{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.015em}
+.greet p{font-size:13px;line-height:18px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px}
+.stat{padding:10px 12px 12px}
+.stat-n{font-size:24px;line-height:32px;font-weight:700;letter-spacing:-.02em}
+.stat-l{display:flex;align-items:flex-start;gap:6px;font-size:12px;line-height:16px;font-weight:600;color:var(--muted)}
+.stat-l i{flex:none;width:6px;height:6px;border-radius:50%;margin-top:5px}
+.note{margin:12px 16px 0;display:flex;align-items:center;gap:10px;padding:10px 8px 10px 12px;border-radius:8px;background:var(--brand-6);border:1px solid var(--brand-14);font-size:13px;line-height:18px;color:var(--body)}
+.note .ic{color:var(--brand)}
+.task{padding:12px}
+.task-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.task-proc{font-size:12px;line-height:16px;font-weight:600;color:var(--muted);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task-step{margin-top:6px;font-size:16px;line-height:22px;font-weight:600;letter-spacing:-.01em}
+.task-foot{margin-top:8px;display:flex;align-items:center;gap:6px;font-size:13px;line-height:18px;color:var(--body)}
+
+/* ---------- process page ---------- */
+.pp-start{padding:12px 16px 0}
+.pp-info{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 10px}
+
+/* ---------- 5 timeline ---------- */
+.hcard{margin:12px 16px 0;padding:16px}
+.hcard h2{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.015em}
+.hc-pills{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;font-weight:600;color:var(--muted)}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--hair)}
+.dl dt{font-size:12px;line-height:16px;font-weight:600;color:var(--muted)}
+.dl dd{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:14px;line-height:20px;color:var(--body)}
+.fam{margin:8px 16px 0;padding:4px 0}
+.fam-h{padding:8px 12px 4px;font-size:11px;line-height:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fam-r{display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:13px;line-height:18px}
+.fam-r.cur{background:var(--brand-6);box-shadow:inset 3px 0 0 var(--brand)}
+.fam-r.sub{padding-left:28px}
+.fam-k{flex:none;width:78px;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.fam-n{flex:1;min-width:0}
+.fam-n a{color:var(--brand);font-weight:600;text-decoration:none}
+.tl-sec{padding:20px 16px 8px;font-size:11px;line-height:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tl{padding:0 16px}
+.ti{position:relative;display:flex;gap:12px;padding-bottom:18px}
+.ti::before{content:"";position:absolute;left:11px;top:27px;bottom:3px;width:2px;border-radius:1px;background:var(--hair)}
+.ti:last-child{padding-bottom:4px}
+.ti:last-child::before{display:none}
+.node{position:relative;z-index:1;flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:#fff}
+.node.wait{background:#fff;box-shadow:inset 0 0 0 2px var(--amber)}
+.node.wait::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--amber)}
+.node.stuck{background:#fff;box-shadow:inset 0 0 0 2px var(--red);color:var(--red-ink);font-size:13px;font-weight:700}
+.ti-body{flex:1;min-width:0}
+.ti-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.ti-step{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:16px;line-height:22px;font-weight:600;letter-spacing:-.01em}
+.ti-time{font-size:12px;line-height:22px;font-weight:600;color:var(--muted);white-space:nowrap}
+.ti-line{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:13px;line-height:18px;color:var(--body)}
+.ti-line.m{color:var(--muted)}
+.ti-line.err{color:var(--red-ink);align-items:flex-start}
+.ti-line.att{color:var(--amber-ink)}
+.ti-btns{display:flex;gap:8px;margin-top:10px}
+.par{margin:0 16px;padding:0 12px 4px}
+.par-cap{display:flex;align-items:center;gap:8px;margin:0 -12px 14px;padding:10px 12px;border-bottom:1px solid var(--hair);font-size:12px;line-height:16px;color:var(--muted);font-weight:600}
+.par-cap b{color:var(--ink)}
+.par-cap .ic{color:var(--brand)}
+
+/* ---------- 6 form (web view) ---------- */
+.web{padding:12px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.w-strip{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:8px;background:var(--amber-bg);color:var(--amber-ink);font-size:13px;line-height:18px;font-weight:600}
+.w-sec{padding:14px 14px 16px}
+.w-h{font-size:15px;line-height:22px;font-weight:600;letter-spacing:-.01em;margin-bottom:10px}
+.w-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.w-f{display:flex;flex-direction:column;gap:5px;min-width:0}
+.w-f.full{grid-column:1 / -1}
+.w-l{font-size:12px;line-height:16px;font-weight:600;color:var(--muted)}
+.w-v{min-height:40px;display:flex;align-items:center;padding:0 12px;border-radius:4px;background:var(--fill);font-size:14px;color:var(--body)}
+.w-ta{min-height:76px;padding:10px 12px;border:1.5px solid var(--brand);border-radius:4px;background:#fff;font-size:14px;line-height:20px;color:var(--ink)}
+.w-help{font-size:12px;color:var(--muted)}
+
+/* ---------- chat ---------- */
+.jump{margin:12px 16px 4px;height:40px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px;background:var(--fill);font-size:14px;color:var(--muted)}
+.quick{display:flex;gap:8px;padding:8px 16px 0}
+.quick .q{flex:1;height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#fff;border:1px solid var(--hair);border-radius:8px;box-shadow:var(--l1);font-size:14px;font-weight:600}
+.quick .q .ic{color:var(--muted)}
+.cnt-b{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;font-size:11px;line-height:20px;font-weight:700;text-align:center;color:#fff;background:var(--brand)}
+.cnt-b.red{background:var(--red)}
+.crow{position:relative;display:flex;align-items:center;gap:12px;padding:8px 12px;min-height:56px}
+.crow+.crow::before{content:"";position:absolute;top:0;right:0;left:64px;height:1px;background:var(--hair)}
+.crow-main{flex:1;min-width:0}
+.crow-t{display:flex;align-items:baseline;gap:8px}
+.crow-n{flex:1;min-width:0;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow-n.unread{font-weight:700}
+.crow-w{font-size:12px;font-weight:600;color:var(--muted);margin-left:4px}
+.crow-w.away{color:var(--amber-ink)}
+.crow-time{flex:none;font-size:12px;line-height:16px;font-weight:600;color:var(--muted);white-space:nowrap}
+.crow-time.unread{color:var(--brand)}
+.crow-s{display:flex;align-items:center;gap:8px;font-size:13px;line-height:18px;color:var(--muted)}
+.crow-s span:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow.muted-c{opacity:.6}
+.crow .cnt-b{margin-left:0}
+.lh .ic{color:var(--muted)}
+
+/* conversation */
+.conv{padding:4px 12px 12px}
+.day{position:relative;display:flex;justify-content:center;margin:14px 0 6px}
+.day::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--hair)}
+.day span{position:relative;padding:2px 10px;border:1px solid var(--hair);border-radius:999px;background:#fff;font-size:12px;line-height:16px;font-weight:600;color:var(--muted)}
+.msg{display:flex;gap:10px;padding:8px 0}
+.msg.cont{padding-top:0;padding-left:42px}
+.msg-b{flex:1;min-width:0}
+.msg-h{display:flex;align-items:baseline;gap:8px}
+.msg-h b{font-size:14px;line-height:20px;font-weight:600}
+.msg-h time{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.msg p{font-size:15px;line-height:22px;color:var(--body);letter-spacing:-.005em}
+.msg.me-row{margin:0 -12px;padding:8px 12px;background:var(--mention-row);box-shadow:inset 3px 0 0 var(--amber)}
+.mention{padding:0 3px;border-radius:4px;background:var(--brand-10);color:var(--brand);font-weight:600}
+.mention.mine{background:var(--amber-bg);color:var(--amber-ink)}
+.edited{font-size:12px;font-weight:600;color:var(--muted)}
+.reacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.rp{height:28px;display:inline-flex;align-items:center;gap:5px;padding:0 9px;border-radius:999px;background:var(--fill);font-size:14px;border:1px solid transparent}
+.rp b{font-size:11px;font-weight:700;color:var(--body)}
+.rp.mine{background:var(--brand-14);border-color:var(--brand)}
+.rp.mine b{color:var(--brand)}
+.rp.add{color:var(--muted);padding:0 7px}
+.replies{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;font-weight:600}
+.replies .link{font-size:12px}
+.newline{position:relative;height:1px;background:var(--red);margin:14px 0 4px}
+.newline span{position:absolute;right:0;top:-8px;padding-left:6px;background:var(--canvas);font-size:11px;line-height:16px;font-weight:700;color:var(--red-ink);letter-spacing:.04em;text-transform:uppercase}
+.file{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 10px;max-width:290px}
+.file-n{font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-s{font-size:12px;color:var(--muted)}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;max-width:290px}
+.img{height:112px;border-radius:8px;overflow:hidden;border:1px solid var(--hair)}
+.img svg{display:block;width:100%;height:100%}
+.mcard{margin-top:8px;max-width:300px;padding:12px;background:var(--brand-6)}
+.mcard-t{display:flex;align-items:center;gap:10px}
+.mcard-f{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.typing{position:absolute;left:0;right:0;bottom:91px;z-index:9;padding:0 12px 4px;font-size:13px;line-height:18px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dots{display:inline-flex;gap:3px}.dots i{width:4px;height:4px;border-radius:50%;background:var(--faint)}
+.composer{position:absolute;left:0;right:0;bottom:0;z-index:10;padding:8px 8px 34px;display:flex;align-items:flex-end;gap:4px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--hair)}
+.cfield{flex:1;min-height:40px;display:flex;align-items:center;padding:0 12px;border-radius:8px;background:#fff;border:1px solid var(--contour);font-size:15px;color:var(--muted)}
+.send{color:var(--faint)}
+.send.on{color:var(--brand)}
+.jumppill{position:absolute;left:50%;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:#fff;border:1px solid var(--contour);box-shadow:var(--l3);font-size:12px;font-weight:600;color:var(--brand);white-space:nowrap}
+.uploads{display:flex;gap:8px;padding:0 0 8px 48px}
+.up{position:relative;width:56px;height:56px;border-radius:4px;overflow:hidden;border:1px solid var(--hair)}
+.up svg.ph{width:100%;height:100%;display:block}
+.up .ring{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.55)}
+.up .x{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:#fff;border:1px solid var(--contour);display:grid;place-items:center;color:var(--body)}
+.fail{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;font-weight:600;color:var(--red-ink)}
+.fail .link{color:var(--red-ink);text-decoration:underline}
+.thread-div{display:flex;align-items:center;gap:10px;margin:4px 0 6px;font-size:12px;font-weight:600;color:var(--muted)}
+.thread-div::after{content:"";flex:1;height:1px;background:var(--hair)}
+
+/* ---------- notifications ---------- */
+.nrow{position:relative;display:flex;gap:12px;padding:12px 16px}
+.nrow+.nrow::before{content:"";position:absolute;top:0;left:60px;right:0;height:1px;background:var(--hair)}
+.nrow.new{background:var(--brand-6);box-shadow:inset 3px 0 0 var(--brand)}
+.nrow p{flex:1;min-width:0;font-size:14px;line-height:20px;color:var(--body)}
+.nrow p b{color:var(--ink)}
+.nrow q{display:block;margin-top:2px;color:var(--muted);font-size:13px;line-height:18px;quotes:"\201C" "\201D"}
+.nrow time{flex:none;font-size:12px;line-height:20px;font-weight:600;color:var(--muted);white-space:nowrap}
+.nlist{background:#fff;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+
+/* ---------- ticket ---------- */
+.tk-head{padding:14px 16px 0}
+.tk-key{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted)}
+.tk-key .ic{color:var(--red-ink)}
+.tk-title{margin-top:4px;font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.015em}
+.tk-pills{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;font-weight:600;color:var(--body)}
+.prio{display:inline-flex;align-items:center;gap:4px}
+.prio .ic{color:var(--amber-ink)}
+.fields{margin:14px 16px 0}
+.frow{position:relative;display:flex;align-items:center;gap:10px;padding:0 8px 0 12px;min-height:48px}
+.frow+.frow::before{content:"";position:absolute;top:0;left:12px;right:0;height:1px;background:var(--hair)}
+.frow dt{width:104px;flex:none;font-size:12px;font-weight:600;color:var(--muted)}
+.frow dd{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:14px;color:var(--body)}
+.tk-sec{margin:20px 16px 0}
+.tk-sec h3{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.desc{padding:12px 14px;font-size:15px;line-height:22px;color:var(--body)}
+.thumbs{display:flex;gap:8px}
+.thumb{width:96px;height:72px;border-radius:8px;overflow:hidden;border:1px solid var(--hair)}
+.thumb svg{display:block;width:100%;height:100%}
+.thumb.add{display:grid;place-items:center;border:1px dashed var(--contour);color:var(--muted);background:#fff}
+
+/* ---------- meeting ---------- */
+.stage{position:absolute;left:0;right:0;top:104px;bottom:128px;padding:12px 12px 0;display:flex;flex-direction:column;gap:10px}
+.bigtile{position:relative;flex:1;border-radius:8px;overflow:hidden;background:#D9E2EE;box-shadow:0 0 0 2px var(--teal-ink)}
+.bigtile svg.person{position:absolute;inset:0;width:100%;height:100%}
+.nametag{position:absolute;left:10px;bottom:10px;display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.92);border:1px solid var(--hair);font-size:12px;font-weight:600;box-shadow:var(--l1)}
+.bars{display:inline-flex;align-items:flex-end;gap:2px;height:12px}
+.bars i{width:3px;border-radius:1px;background:var(--teal-ink)}
+.bars i:nth-child(1){height:5px}.bars i:nth-child(2){height:8px}.bars i:nth-child(3){height:12px}
+.bars.poor i{background:var(--amber)}.bars.poor i:nth-child(3){background:var(--contour)}
+.qtag{position:absolute;right:10px;top:10px;height:24px;display:flex;align-items:center;padding:0 8px;border-radius:999px;background:rgba(255,255,255,.92);border:1px solid var(--hair)}
+.strip{display:flex;gap:8px;overflow:hidden;flex:none}
+.stile{position:relative;flex:none;width:140px;height:79px;border-radius:8px;overflow:hidden;background:var(--brand-10);display:grid;place-items:center}
+.stile .nm{position:absolute;left:6px;bottom:5px;display:flex;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--ink);background:rgba(255,255,255,.9);border-radius:999px;padding:1px 7px}
+.stile .hand{position:absolute;top:6px;left:6px;width:24px;height:24px;border-radius:50%;background:var(--amber-bg);color:var(--amber-ink);display:grid;place-items:center;box-shadow:0 0 0 1.5px #fff}
+.stile .mute{color:var(--red-ink)}
+.float-r{position:absolute;right:28px;bottom:44px;font-size:34px;filter:drop-shadow(0 4px 6px rgba(15,23,42,.15))}
+.float-r.b{right:64px;bottom:96px;font-size:26px;opacity:.7}
+.mctrl{position:absolute;left:0;right:0;bottom:0;z-index:10;padding:10px 12px 34px;display:flex;justify-content:space-between;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--hair)}
+.mb{width:56px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;line-height:14px;font-weight:600;color:var(--body)}
+.mb span{position:relative;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--contour);color:var(--ink)}
+.mb.off span{background:var(--red-bg);border-color:var(--red-bg);color:var(--red-ink)}
+.mb.leave span{background:var(--red);border-color:var(--red);color:#fff}
+.mb.leave{color:var(--red-ink)}
+.mtop-btn{position:relative;height:36px;display:flex;align-items:center;gap:6px;padding:0 10px;border-radius:999px;border:1px solid var(--contour);background:#fff;font-size:13px;font-weight:600}
+.reddot{position:absolute;top:4px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 1.5px #fff}
+
+/* ---------- me sheet ---------- */
+.scrim{position:absolute;inset:0;z-index:20;background:rgba(15,23,42,.24)}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:62px;z-index:30;background:#fff;border-radius:8px 8px 0 0;border:1px solid var(--contour);border-bottom:0;box-shadow:var(--l3);overflow:hidden}
+.handle{width:32px;height:4px;border-radius:2px;background:var(--contour);margin:8px auto 0}
+.sheet-in{position:absolute;inset:12px 0 0;overflow-y:auto;scrollbar-width:none;padding-bottom:40px}
+.sheet-in::-webkit-scrollbar{display:none}
+.me-head{display:flex;gap:14px;align-items:center;padding:12px 16px 4px}
+.me-head h2{font-size:18px;line-height:24px;font-weight:600;letter-spacing:-.01em}
+.me-head p{font-size:13px;line-height:18px;color:var(--muted)}
+.adm{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;margin-top:6px;border-radius:999px;background:var(--grey-bg);color:var(--grey-ink);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.seg{display:flex;margin:14px 16px 0;padding:3px;border-radius:999px;background:var(--fill);gap:3px}
+.seg div{flex:1;height:38px;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:999px;font-size:13px;font-weight:600;color:var(--body);border:1px solid transparent}
+.seg div.on{background:var(--brand-10);border-color:var(--brand);color:var(--brand)}
+.seg i{width:8px;height:8px;border-radius:50%}
+.seg-help{padding:6px 16px 0;font-size:12px;color:var(--muted)}
+.mrow{position:relative;display:flex;align-items:center;gap:14px;min-height:52px;padding:6px 12px 6px 16px}
+.mrow+.mrow::before{content:"";position:absolute;top:0;left:54px;right:0;height:1px;background:var(--hair)}
+.mrow .ic{color:var(--muted)}
+.mrow-t{flex:1;min-width:0;font-size:15px;line-height:20px;color:var(--ink)}
+.mrow-t small{display:block;font-size:12px;line-height:16px;color:var(--muted)}
+.mrow-v{font-size:13px;color:var(--muted);font-weight:600}
+.mrow.red .mrow-t,.mrow.red .ic{color:var(--red-ink)}
+.switch{width:44px;height:26px;border-radius:13px;background:var(--brand);position:relative;flex:none}
+.switch::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.2)}
+.mgroup{margin:16px 16px 0;border:1px solid var(--hair);border-radius:8px;overflow:hidden}
+.ver{padding:18px 16px 0;font-size:12px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+
+<!-- icon set: one place, used with <use> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="sb" viewBox="0 0 70 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.7" y="5.5" width="3" height="6.5" rx="1"/><rect x="9.4" y="3" width="3" height="9" rx="1"/><rect x="14.1" y="0" width="3" height="12" rx="1"/><path d="M30 11.6l2.1-2.5a3.2 3.2 0 0 0-4.2 0z"/><path d="M30 5.8a5.8 5.8 0 0 1 4 1.5l1.2-1.4A7.7 7.7 0 0 0 30 3.9a7.7 7.7 0 0 0-5.2 2l1.2 1.4A5.8 5.8 0 0 1 30 5.8z"/><path d="M30 1.9a9.7 9.7 0 0 1 6.6 2.5L37.7 3A11.6 11.6 0 0 0 30 0a11.6 11.6 0 0 0-7.7 3l1.1 1.4A9.7 9.7 0 0 1 30 1.9z"/><rect x="43.5" y=".5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="45" y="2" width="18" height="8" rx="2"/><rect x="68" y="4" width="1.6" height="4" rx=".8" opacity=".5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9v11h5v-5.5h3V20h5V9"/></symbol>
+    <symbol id="i-flow" viewBox="0 0 24 24"><rect x="3" y="3.5" width="7" height="6" rx="1.5"/><rect x="14" y="14.5" width="7" height="6" rx="1.5"/><path d="M6.5 9.5v4a1.5 1.5 0 0 0 1.5 1.5h6"/><path d="M10 6.5h5a2 2 0 0 1 2 2v6"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-5 4v-4.2A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+    <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.4" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4.5 19.5h4l10-10-4-4-10 10z"/><path d="M12.5 7.5l4 4"/></symbol>
+    <symbol id="i-at" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M15.8 12v1.4a2.6 2.6 0 0 0 5.2 0V12a9 9 0 1 0-3.6 7.2"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 11.5l16-7.5-6.5 16-2.6-6.4z"/><path d="M10.9 13.6L20 4"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l1.8-2.5h6.4L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+    <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M15 10V6a3 3 0 0 0-5.8-1M9 9v2a3 3 0 0 0 5 2.2"/><path d="M5.5 11a6.5 6.5 0 0 0 10.6 5M18.5 11a6.4 6.4 0 0 1-.6 2.7M12 17.5V21M4 4l16 16"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3z"/></symbol>
+    <symbol id="i-video-off" viewBox="0 0 24 24"><path d="M10 6h4a2 2 0 0 1 2 2v4M16 16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2"/><path d="M16 10.5l5-3v9l-3.5-2.1M3.5 3.5l17 17"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5.5M11 5a1.5 1.5 0 0 1 3 0v6.5M14 6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.6 7-6.4 7-2.4 0-3.9-1.2-5.2-3.2L3.8 15a1.5 1.5 0 0 1 2.5-1.6L8 15.5"/></symbol>
+    <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14a4 4 0 0 0 7 0"/><path d="M9 9.8h.01M15 9.8h.01" stroke-width="2.4"/></symbol>
+    <symbol id="i-leave" viewBox="0 0 24 24"><path d="M2.8 14.2c5.1-4.6 13.3-4.6 18.4 0l-1.9 2.9-3.6-1.2v-2.7a10.6 10.6 0 0 0-7.4 0v2.7l-3.6 1.2z"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5a3.5 3.5 0 0 1 0 7M18 14.5a6 6 0 0 1 3 5.5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8h.01" stroke-width="2.2"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5.5 12.5l4 4L18.5 7.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.2h.01" stroke-width="2.2"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24"><path d="M5 9h15M4 15h15M10 3.5L8 20.5M16 3.5l-2 17"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 11a7.5 7.5 0 1 0-2.2 5.3"/><path d="M20 4.5V11h-6.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8.5-8.5M16.5 6.5l3 3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v6c0 4.6-3.2 7.8-7.5 9-4.3-1.2-7.5-4.4-7.5-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+    <symbol id="i-face" viewBox="0 0 24 24"><path d="M4 8.5V5.5a1.5 1.5 0 0 1 1.5-1.5h3M15.5 4h3A1.5 1.5 0 0 1 20 5.5v3M20 15.5v3a1.5 1.5 0 0 1-1.5 1.5h-3M8.5 20h-3A1.5 1.5 0 0 1 4 18.5v-3"/><path d="M9 9.5v1.5M15 9.5v1.5M12 9.5v3.5h-1M9.5 16a3.6 3.6 0 0 0 5 0"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14.5 4H19a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4.5"/><path d="M10 8l-4 4 4 4M6 12h10.5"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 4.5v15"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V11M10.5 20V5M16 20v-6M3 20.5h18"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-reply" viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5"/><path d="M4 12h10a6 6 0 0 1 6 6"/></symbol>
+    <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2"/><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="8.5" r="2"/><path d="M6 7.5v9M18 10.5c0 4-6 3.5-11 7"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5.5M6.5 11L12 5.5 17.5 11"/></symbol>
+    <symbol id="i-bug" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sub" viewBox="0 0 24 24"><path d="M6.5 3.5v10a3 3 0 0 0 3 3h9"/><path d="M15.5 13.5l3 3-3 3"/></symbol>
+    <symbol id="i-user-plus" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M19 8v6M16 11h6"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 8h3l1.8-2.5h6.4L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><path d="M9 13.5a3 3 0 0 1 5.2-2M15 13.5a3 3 0 0 1-5.2 2M14.5 9.8v1.9h-1.9M9.5 17.2v-1.9h1.9"/></symbol>
+    <symbol id="i-min" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+  </defs>
+</svg>
+
+<header class="doc">
+  <h1>BPM Mobile — main screens</h1>
+  <p>Phase M0 mock-up (Sally, 2026-10-28). Light theme only, Plus Jakarta Sans (system font if it is not installed), cobalt as the default company brand. Sample data is invented. The phones scroll inside. Companion files: <b>DESIGN.md</b> (tokens and components, mapped to Flutter) and <b>EXPERIENCE.md</b> (every screen, state and push text).</p>
+  <div class="legend">
+    <div class="lg-g"><span class="sw" style="background:#1E3A8A"></span>Brand #1E3A8A<span class="sw" style="background:#172554"></span>Pressed<span class="sw" style="background:#F8FAFC"></span>Canvas<span class="sw" style="background:#E2E8F0"></span>Hairline<span class="sw" style="background:#F59E0B"></span>Attention<span class="sw" style="background:#DC2626"></span>Error</div>
+    <div class="lg-g"><span class="pill p-run">Running</span><span class="pill p-pend">Pending</span><span class="pill p-stuck">Stuck</span><span class="pill p-done">Completed</span><span class="pill p-canc">Cancelled</span></div>
+    <div class="lg-g"><span class="av a24">AK<span class="pd s"></span></span>Available <span class="av a24">MD<span class="pd s busy"></span></span>Busy <span class="av a24">CY<span class="pd s away"></span></span>Away <span class="av a24">EO<span class="pd s off"></span></span>Offline</div>
+  </div>
+</header>
+
+<main class="gallery">
+
+<!-- ===================== 1 SIGN IN ===================== -->
+<figure class="shot">
+<div class="phone">
+  <div class="sb"><span>9:41</span><svg class="sbi"><use href="#sb"/></svg></div>
+  <div class="si">
+    <div class="si-logo"><svg class="ic" style="width:30px;height:30px;stroke-width:2"><use href="#i-flow"/></svg></div>
+    <h1 class="si-name">Acme Holding</h1>
+    <p class="si-sub">Sign in with your work e-mail.</p>
+    <div class="fld"><span class="fld-l">Work e-mail</span><div class="inp"><span class="grow">gul.mudur@example.com</span></div></div>
+    <div class="fld"><span class="fld-l">Password</span><div class="inp focus"><span class="grow"><span class="pw">••••••••••</span><span class="caret"></span></span><span class="ib" style="width:40px;height:40px;color:var(--muted)"><svg class="ic i20"><use href="#i-eye"/></svg></span></div></div>
+    <button class="btn btn-p btn-w si-btn">Sign in</button>
+    <p class="si-help">Forgot your password? Ask your administrator for a sign-in link.</p>
+  </div>
+  <div class="si-foot">Acme Holding · App 1.0.0</div>
+  <div class="hi"></div>
+</div>
+<figcaption><b>1 · Sign in</b>E-mail and password, then the two-step code (6 digits, submits by itself) or a recovery code. Wrong password, temporary lock, stopped account and “no password yet” appear as the server's sentence in a red banner above Sign in.</figcaption>
+</figure>
+
+<!-- ===================== 2 HOME ===================== -->
+<figure class="shot">
+<div class="phone">
+  <header class="top">
+    <div class="sb"><span>9:41</span><svg class="sbi"><use href="#sb"/></svg></div>
+    <div class="bar-root">
+      <div class="titles"><div class="eyebrow">Acme Holding</div><div class="t-screen">Home</div></div>
+      <span class="ib"><svg class="ic"><use href="#i-search"/></svg></span>
+      <span class="me"><span class="av a32">GM<span class="pd"></span></span></span>
+    </div>
+  </header>
+  <div class="scroll">
+    <div class="greet"><h2>Good morning, Gul</h2><p>Tuesday, 28 October</p></div>
+    <div class="stats">
+      <div class="card stat"><div class="stat-n">4</div><div class="stat-l"><i style="background:var(--amber)"></i>Waiting for me</div></div>
+      <div class="card stat"><div class="stat-n">3</div><div class="stat-l"><i style="background:var(--info-ink)"></i>Running</div></div>
+      <div class="card stat"><div class="stat-n">12</div><div class="stat-l"><i style="background:var(--teal-ink)"></i>Completed this month</div></div>
+    </div>
+    <div class="note"><svg class="ic i20"><use href="#i-people"/></svg><span style="flex:1">Ayse Kaya covers your tasks until <b class="one">31 Oct</b>.</span><svg class="ic i18 chev"><use href="#i-chev-r"/></svg></div>
+
+    <div class="sec-h"><h2>Waiting for me<span class="cnt">4</span></h2></div>
+    <div class="stack">
+      <article class="card task">
+        <div class="task-top"><span class="task-proc">Leave request · No. 1042</span><span class="tchip"><svg class="ic i14"><use href="#i-clock"/></svg>Approve 09:00</span></div>
+        <div class="task-step">Manager approval</div>
+        <div class="task-foot"><span class="av a20">AK</span><span>Ayse Kaya</span><span class="sep">·</span><span class="muted one">waiting 3h</span></div>
+      </article>
+      <article class="card task">
+        <div class="task-top"><span class="task-proc">Purchase request · No. 1038</span></div>
+        <div class="task-step">Director approval for laptops and monitors</div>
+        <div class="task-foot"><span class="av a20">MD</span><span>Mehmet Demir</span><span class="sep">·</span><span class="muted one">waiting 1d</span></div>
+      </article>
+      <article class="card task">
+        <div class="task-top"><span class="task-proc">Expense claim · No. 1035</span><span class="tchip danger"><svg class="ic i14"><use href="#i-clock"/></svg>Timer could not act</span></div>
+        <div class="task-step">Final approval</div>
+        <div class="task-foot"><span class="av a20">CY</span><span>Can Yilmaz</span><span class="sep">·</span><span class="muted one">waiting 2d</span></div>
+      </article>
+      <article class="card task">
+        <div class="task-top"><span class="task-proc">Overtime · No. 1033</span></div>
+        <div class="task-step">Manager approval</div>
+        <div class="task-foot"><span class="av a20">BS</span><span>Burak Sahin</span><span class="sep">·</span><span class="muted one">waiting 2d</span></div>
+      </article>
+    </div>
+
+    <div class="sec-h"><h2>You can watch<span class="cnt">1</span></h2></div>
+    <div class="group">
+      <div class="row"><span class="av a40 ent"><svg class="ic i20"><use href="#i-flow"/></svg></span>
+        <div class="row-main"><div class="row-top"><span class="row-t">Employee onboarding</span><span class="pill p-stuck">Stuck</span></div><div class="row-s">No. 1031 · Payroll setup · Selin Arslan</div></div></div>
+    </div>
+
+    <div class="sec-h"><h2>My processes</h2><span class="link">See all</span></div>
+    <div class="group" style="--inset:64px">
+      <div class="row"><span class="av a40 ent"><svg class="ic i20"><use href="#i-flow"/></svg></span>
+        <div class="row-main"><div class="row-top"><span class="row-t">Travel request</span><span class="pill p-run">Running</span></div><div class="row-s">No. 1041 · Finance review · 27 Oct</div></div></div>
+      <div class="row"><span class="av a40 ent"><svg class="ic i20"><use href="#i-flow"/></svg></span>
+        <div class="row-main"><div class="row-top"><span class="row-t">Budget change</span><span class="pill p-done">Completed</span></div><div class="row-s">No. 1027 · 20 Oct</div></div></div>
+    </div>
+    <div style="height:72px"></div>
+  </div>
+  <div class="fab"><svg class="ic i20" style="stroke-width:2.2"><use href="#i-plus"/></svg>Start new process</div>
+  <nav class="tabs">
+    <div class="tab on"><span class="tab-ic"><svg class="ic"><use href="#i-home"/></svg><span class="bdg">4</span></span>Home</div>
+    <div class="tab"><span class="tab-ic"><svg class="ic"><use href="#i-flow"/></svg></span>Processes</div>
+    <div class="tab"><span class="tab-ic"><svg class="ic"><use href="#i-chat"/></svg><span class="bdg">3</span></span>Chat</div>
+    <div class="tab"><span class="tab-ic"><svg class="ic"><use href="#i-bell"/></svg><span class="bdg">2</span></span>Notifications</div>
+  </nav>
+  <div class="hi"></div>
+</div>
+<figcaption><b>2 · Home</b>Three numbers, the running delegation, then Waiting for me (tap opens the form), You can watch and My processes. Live with task news; pull to refresh. The FAB opens the grouped, searchable Start new process sheet and shrinks while scrolling.</figcaption>
+</figure>
+
+<!-- ===================== 3 PROCESSES (root) ===================== -->
+<figure class="shot">
+<div class="phone">
+  <header class="top">
+    <div class="sb"><span>9:41</span><svg class="sbi"><use href="#sb"/></svg></div>
+    <div class="bar-root">
+      <div class="titles"><div class="eyebrow">Acme Holding</div><div class="t-screen">Processes</div></div>
+      <span class="ib"><svg class="ic"><use href="#i-search"/></svg></span>
+      <span class="me"><span class="av a32">GM<span class="pd"></span></span></span>
+    </div>
+  </header>
+  <div class="scroll">
+    <div class="lh">Human Resources</div>
+    <div class="group" style="--inset:64px">
+      <div class="row"><span class="av a40 ent"><svg class="ic i20"><use href="#i-flow"/></svg></span><div class="row-main"><div class="row-t">Leave request</div><div class="row-s">Process</div></div><svg class="ic i18 chev"><use href="#i-chev-r"/></svg></div>
+      <div class="row"><span class="av a40 ent"><svg class="ic i20"><use href="#i-flow"/></svg></span><div class="row-main"><div class="row-t">Overtime</div><div class="row-s">Process</div></div><svg class="ic i18 chev"><use href="#i-chev-r"/></svg></div>
+      <div class="row"><span class="av a40 ent"><svg class="ic i20"><use href="#i-flow"/></svg></span><div class="row-main"><div class="row-t">Employee onboarding</div><div class="row-s">Process</div></div><svg class="ic i18 chev"><use href="#i-chev-r"/></svg></div>
+      <div class="row"><span class="av a40 ent"><svg class="ic i20"><use href="#i-chart"/></svg></span><div class="row-main"><div class="row-t">Leave balances</div><div class="row-s">Report</div></div><svg class="ic i18 chev"><use href="#i-chev-r"/></svg></div>
+      <div class="row"><span class="av a40 ent"><svg class="ic i20"><use href="#i-table"/></svg></span><div class="row-main"><div class="row-t">Public holidays</div><div class="row-s">Data list</div></div><svg class="ic i18 chev"><use href="#i-chev-r"/></svg></div>
+    </div>
+    <div class="lh">Finance</div>
+    <div class="group" style="--inset:64px">
+      <div class="row"><span class="av a40 ent"><svg class="ic i20"><use href="#i-flow"/></svg></span><div class="row-main"><div class="row-t">Purchase request</div><div class="row-s">Process</div></div><svg class="ic i18 chev"><use href="#i-chev-r"/></svg></div>
+      <div class="row"><span class="av a40 ent"><svg class="ic i20"><use href="#i-flow"/></svg></span><div class="row-main"><div class="row-t">Expense claim</div><div class="row-s">Process</div></div><svg class="ic i18 chev"><use href="#i-chev-r"/></svg></div>
+      <div class="row"><span class="av a40 ent"><svg class="ic i20"><use href="#i-chart"/></svg></span><div class="row-main"><div class="row-t">Monthly spending</div><div class="row-s">Report</div></div><svg class="ic i18 chev"><use href="#i-chev-r"/></svg></div>
+    </div>
+    <div class="lh">Software</div>
+    <div class="group" style="--inset:64px">
+      <div class="row"><span class="av a40 ent"><svg class="ic i20"><use href="#i-flow"/></svg></span><div class="row-main"><div class="row-t">Access request</div><div class="row-s">Process</div></div><svg class="ic i18 chev"><use href="#i-chev-r"/></svg></div>
+      <div class="row"><span class="av a40 ent"><svg class="ic i20"><use href="#i-table"/></svg></span><div class="row-main"><div class="row-t">Laptop inventory</div><div class="row-s">Data list</div></div><svg class="ic i18 chev"><use href="#i-chev-r"/></svg></div>
+    </div>
+    <div style="height:16px"></div>
+  </div>
+  <nav class="tabs">
+    <div class="tab"><span class="tab-ic"><svg class="ic"><use href="#i-home"/></svg><span class="bdg">4</span></span>Home</div>
+    <div class="tab on"><span class="tab-ic"><svg class="ic"><use href="#i-flow"/></svg></span>Processes</div>
+    <div class="tab"><span class="tab-ic"><svg class="ic"><use href="#i-chat"/></svg><span class="bdg">3</span></span>Chat</div>
+    <div class="tab"><span class="tab-ic"><svg class="ic"><use href="#i-bell"/></svg><span class="bdg">2</span></span>Notifications</div>
+  </nav>
+  <div class="hi"></div>
+</div>
+<figcaption><b>3 · Processes</b>The web menu's groups: processes, reports and data lists, each with its kind. Search (top) finds a process by number or by a field value.</figcaption>
+</figure>
+
+<!-- ===================== 4 PROCESS PAGE ===================== -->
+<figure class="shot">
+<div class="phone" style="--top:104px">
+  <header class="top">
+    <div class="sb"><span>9:41</span><svg class="sbi"><use href="#sb"/></svg></div>
+    <div class="bar-push">
+      <span class="ib"><svg class="ic"><use href="#i-back"/></svg></span>
+      <div class="titles"><div class="t-push">Leave request</div><div class="t-sub">Human Resources</div></div>
+      <span class="ib"><svg class="ic"><use href="#i-search"/></svg></span>
+    </div>
+  </header>
+  <div class="scroll">
+    <div class="pp-start"><button class="btn btn-p btn-w"><svg class="ic i20" style="stroke-width:2.2"><use href="#i-plus"/></svg>Start</button></div>
+    <div class="fchips">
+      <span class="fchip on">All <span class="n">342</span></span>
+      <span class="fchip">Running <span class="n">14</span></span>
+      <span class="fchip">Stuck <span class="n">2</span></span>
+      <span class="fchip">Completed <span class="n">311</span></span>
+      <span class="fchip">Cancelled <span class="n">15</span></span>
+    </div>
+    <div class="pp-info"><span class="fchip"><svg class="ic i16"><use href="#i-people"/></svg>Person<svg class="ic i16"><use href="#i-chev-d"/></svg></span><span class="row-s">Newest first</span></div>
+    <div class="group" style="--inset:56px">
+      <div class="row"><span class="av a32">AK</span><div class="row-main"><div class="row-top"><span class="row-t">No. 1042 · Ayse Kaya</span><span class="pill p-run">Running</span></div><div class="row-s">Manager approval · 27 Oct</div></div></div>
+      <div class="row"><span class="av a32">CY</span><div class="row-main"><div class="row-top"><span class="row-t">No. 1039 · Can Yilmaz</span><span class="pill p-stuck">Stuck</span></div><div class="row-s">HR review · 26 Oct</div></div></div>
+      <div class="row"><span class="av a32">SA</span><div class="row-main"><div class="row-top"><span class="row-t">No. 1037 · Selin Arslan</span><span class="pill p-done">Completed</span></div><div class="row-s">Completed 25 Oct</div></div></div>
+      <div class="row"><span class="av a32">BS</span><div class="row-main"><div class="row-top"><span class="row-t">No. 1036 · Burak Sahin</span><span class="pill p-pend">Pending</span></div><div class="row-s">Waits for its sub-process · 24 Oct</div></div></div>
+      <div class="row"><span class="av a32">EO</span><div class="row-main"><div class="row-top"><span class="row-t">No. 1031 · Elif Ozturk</span><span class="pill p-canc">Cancelled</span></div><div class="row-s">Cancelled 22 Oct</div></div></div>
+      <div class="row"><span class="av a32">MD</span><div class="row-main"><div class="row-top"><span class="row-t">No. 1029 · Mehmet Demir</span><span class="pill p-done">Completed</span></div><div class="row-s">Completed 21 Oct</div></div></div>
+      <div class="row"><span class="av a32">ZC</span><div class="row-main"><div class="row-top"><span class="row-t">No. 1024 · Zeynep Celik</span><span class="pill p-run">Running</span></div><div class="row-s">HR review · 19 Oct</div></div></div>
+    </div>
+    <p class="row-s" style="text-align:center;padding:16px 24px 24px">Showing 100 of 342. The web app shows the rest.</p>
+  </div>
+  <nav class="tabs">
+    <div class="tab"><span class="tab-ic"><svg class="ic"><use href="#i-home"/></svg><span class="bdg">4</span></span>Home</div>
+    <div class="tab on"><span class="tab-ic"><svg class="ic"><use href="#i-flow"/></svg></span>Processes</div>
+    <div class="tab"><span class="tab-ic"><svg class="ic"><use href="#i-chat"/></svg><span class="bdg">3</span></span>Chat</div>
+    <div class="tab"><span class="tab-ic"><svg class="ic"><use href="#i-bell"/></svg><span class="bdg">2</span></span>Notifications</div>
+  </nav>
+  <div class="hi"></div>
+</div>
+<figcaption><b>4 · Process page</b>Start (only if you may), view chips with counts, a Person filter (started by or waiting for). First 100, newest first; a row opens the flow.</figcaption>
+</figure>
+
+<!-- ===================== 5 FLOW TIMELINE ===================== -->
+<figure class="shot">
+<div class="phone" style="--top:104px;--bottom:40px">
+  <header class="top">
+    <div class="sb"><span>9:41</span><svg class="sbi"><use href="#sb"/></svg></div>
+    <div class="bar-push">
+      <span class="ib"><svg class="ic"><use href="#i-back"/></svg></span>
+      <div class="titles"><div class="t-push">Employee onboarding</div><div class="t-sub">No. 1031</div></div>
+      <span class="ib"><svg class="ic"><use href="#i-more"/></svg></span>
+    </div>
+  </header>
+  <div class="scroll">
+    <section class="card hcard">
+      <h2>Employee onboarding</h2>
+      <div class="hc-pills"><span class="pill p-stuck">Stuck</span><span>No. 1031</span><span class="sep">·</span><span>Version 3</span></div>
+      <dl class="dl">
+        <div><dt>Started by</dt><dd><span class="av a20">SA</span>Selin Arslan</dd></div>
+        <div><dt>Started</dt><dd class="one">20 Oct 09:12</dd></div>
+      </dl>
+    </section>
+    <section class="card fam">
+      <div class="fam-h">Process family</div>
+      <div class="fam-r cur"><span class="fam-k">This process</span><span class="fam-n"><b>Employee onboarding</b> · No. 1031</span></div>
+      <div class="fam-r sub"><span class="fam-k">Sub-process</span><span class="fam-n"><a>Laptop request · No. 1050</a><br><span class="muted">from IT setup</span></span><span class="pill p-run">Running</span></div>
+    </section>
+
+    <div class="tl-sec">Open now · 3</div>
+    <section class="card par">
+      <div class="par-cap"><svg class="ic i18"><use href="#i-branch"/></svg><span>Opened together by <b>Approve</b> on HR review · 21 Oct</span></div>
+      <div class="ti">
+        <span class="node stuck">!</span>
+        <div class="ti-body">
+          <div class="ti-head"><span class="ti-step">Payroll setup <span class="pill p-stuck">Stuck</span></span></div>
+          <div class="ti-line err"><svg class="ic i16" style="margin-top:1px"><use href="#i-alert"/></svg><span>Nobody can act: the position Payroll Specialist has nobody in it.</span></div>
+          <div class="ti-btns"><button class="btn btn-s btn-c"><svg class="ic i16"><use href="#i-user-plus"/></svg>Who can act</button></div>
+        </div>
+      </div>
+      <div class="ti">
+        <span class="node wait"></span>
+        <div class="ti-body">
+          <div class="ti-head"><span class="ti-step">Manager welcome <span class="pill p-pend">Pending</span></span></div>
+          <div class="ti-line"><span class="av a20">MD<span class="pd s busy"></span></span>Waiting for Mehmet Demir <span class="muted">+ 1 delegated</span></div>
+          <div class="ti-line att"><svg class="ic i16"><use href="#i-clock"/></svg>Escalate at 29 Oct 09:00</div>
+          <div class="ti-line m">Opened 21 Oct 10:22 · waiting 7d</div>
+          <div class="ti-btns"><button class="btn btn-s btn-c"><svg class="ic i16"><use href="#i-people"/></svg>Who can act</button></div>
+        </div>
+      </div>
+      <div class="ti">
+        <span class="node wait"></span>
+        <div class="ti-body">
+          <div class="ti-head"><span class="ti-step">IT setup <span class="pill p-pend">Pending</span></span></div>
+          <div class="ti-line att"><svg class="ic i16"><use href="#i-sub"/></svg>Waits for its sub-process: Laptop request No. 1050</div>
+          <div class="ti-line m">Burak Sahin can act when it finishes</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="tl-sec">History</div>
+    <ol class="tl" style="list-style:none">
+      <li class="ti"><span class="node"><svg class="ic i14" style="stroke-width:2.6"><use href="#i-check"/></svg></span>
+        <div class="ti-body"><div class="ti-head"><span class="ti-step">HR review <span class="tag">Again</span></span><span class="ti-time">21 Oct 10:22</span></div>
+        <div class="ti-line"><span class="av a20">GM</span>Gul Mudur took <b>Approve</b></div></div></li>
+      <li class="ti"><span class="node"><svg class="ic i14" style="stroke-width:2.6"><use href="#i-check"/></svg></span>
+        <div class="ti-body"><div class="ti-head"><span class="ti-step">Start <span class="tag">Again</span></span><span class="ti-time">20 Oct 14:05</span></div>
+        <div class="ti-line"><span class="av a20">SA</span>Selin Arslan took <b>Resubmit</b></div>
+        <div class="ti-line m"><svg class="ic i16"><use href="#i-reply"/></svg>via Send back on HR review</div></div></li>
+      <li class="ti"><span class="node"><svg class="ic i14" style="stroke-width:2.6"><use href="#i-check"/></svg></span>
+        <div class="ti-body"><div class="ti-head"><span class="ti-step">HR review</span><span class="ti-time">20 Oct 11:40</span></div>
+        <div class="ti-line"><span class="av a20">GM</span>Gul Mudur took <b>Send back</b></div></div></li>
+      <li class="ti"><span class="node"><svg class="ic i14" style="stroke-width:2.6"><use href="#i-check"/></svg></span>
+        <div class="ti-body"><div class="ti-head"><span class="ti-step">Start</span><span class="ti-time">20 Oct 09:12</span></div>
+        <div class="ti-line"><span class="av a20">SA</span>Selin Arslan took <b>Submit</b></div></div></li>
+    </ol>
+    <div style="height:24px"></div>
+  </div>
+  <div class="hi"></div>
+</div>
+<figcaption><b>5 · Process flow</b>Native timeline, newest first. “Open now” shows the parallel branch one action opened, who it waits for, timers, why nobody can act and a sub-process wait. History marks revisits (“Again”, “via Send back”). Who can act opens the step-delegation sheet.</figcaption>
+</figure>
+
+<!-- ===================== 6 FORM ===================== -->
+<figure class="shot">
+<div class="phone" style="--top:104px;--bottom:110px">
+  <header class="top">
+    <div class="sb"><span>9:41</span><svg class="sbi"><use href="#sb"/></svg></div>
+    <div class="bar-push">
+      <span class="ib"><svg class="ic"><use href="#i-back"/></svg></span>
+      <div class="titles"><div class="t-push">Manager approval</div><div class="t-sub">Leave request · No. 1042</div></div>
+      <span class="ib"><svg class="ic"><use href="#i-flow"/></svg></span>
+    </div>
+  </header>
+  <div class="scroll">
+    <div class="web">
+      <div class="w-strip"><svg class="ic i18"><use href="#i-clock"/></svg>The timer approves at 29 Oct 09:00</div>
+      <section class="card w-sec">
+        <div class="w-h">Employee</div>
+        <div class="w-grid">
+          <div class="w-f full"><span class="w-l">Name</span><span class="w-v">Ayse Kaya</span></div>
+          <div class="w-f"><span class="w-l">Position</span><span class="w-v">HR Specialist</span></div>
+          <div class="w-f"><span class="w-l">Department</span><span class="w-v">Human Resources</span></div>
+        </div>
+      </section>
+      <section class="card w-sec">
+        <div class="w-h">Leave</div>
+        <div class="w-grid">
+          <div class="w-f full"><span class="w-l">Leave type</span><span class="w-v">Annual leave</span></div>
+          <div class="w-f"><span class="w-l">From</span><span class="w-v">3 Nov 2026</span></div>
+          <div class="w-f"><span class="w-l">To</span><span class="w-v">7 Nov 2026</span></div>
+          <div class="w-f"><span class="w-l">Working days</span><span class="w-v">5</span></div>
+          <div class="w-f"><span class="w-l">Left after this</span><span class="w-v">9</span></div>
+          <div class="w-f full"><span class="w-l">Reason</span><span class="w-v">Family visit in Izmir.</span></div>
+        </div>
+      </section>
+      <section class="card w-sec">
+        <div class="w-h">Manager note</div>
+        <div class="w-f"><div class="w-ta">Fine by me. Please hand the payroll checks to Selin<span class="caret"></span></div><span class="w-help">Shown to HR on the next step.</span></div>
+      </section>
+    </div>
+  </div>
+  <div class="abar">
+    <button class="btn btn-r">Reject</button>
+    <button class="btn btn-p">Approve</button>
+  </div>
+  <div class="hi"></div>
+</div>
+<figcaption><b>6 · Form</b>The web page (WebView, same font and brand colour through the bridge) between a native top bar and a native action bar. First action primary; a rejecting action outlined red once the backend marks it. Done, 409 “someone else acted first” and “waits for sub-processes” are native.</figcaption>
+</figure>
+
+<!-- ===================== 7 CHAT LIST ===================== -->
+<figure class="shot">
+<div class="phone">
+  <header class="top">
+    <div class="sb"><span>9:41</span><svg class="sbi"><use href="#sb"/></svg></div>
+    <div class="bar-root">
+      <div class="titles"><div class="eyebrow">Acme Holding</div><div class="t-screen">Chat</div></div>
+      <span class="ib"><svg class="ic"><use href="#i-search"/></svg></span>
+      <span class="me"><span class="av a32">GM<span class="pd"></span></span></span>
+    </div>
+  </header>
+  <div class="scroll">
+    <div class="jump"><svg class="ic i18"><use href="#i-search"/></svg>Jump to a channel or person</div>
+    <div class="quick">
+      <div class="q"><svg class="ic i18"><use href="#i-at"/></svg>Mentions<span class="cnt-b red">2</span></div>
+      <div class="q"><svg class="ic i18"><use href="#i-search"/></svg>Search messages</div>
+    </div>
+    <div class="lh"><span style="display:flex;align-items:center;gap:4px"><svg class="ic i14"><use href="#i-chev-d"/></svg>Channels</span><svg class="ic i18"><use href="#i-plus"/></svg></div>
+    <div class="group">
+      <div class="crow"><span class="av a40 ent neu"><svg class="ic i18"><use href="#i-hash"/></svg></span><div class="crow-main"><div class="crow-t"><span class="crow-n unread">hr-team</span><span class="cnt-b red">@1</span><span class="cnt-b">5</span></div></div></div>
+      <div class="crow"><span class="av a40 ent neu"><svg class="ic i18"><use href="#i-hash"/></svg></span><div class="crow-main"><div class="crow-t"><span class="crow-n">general</span></div></div></div>
+      <div class="crow"><span class="av a40 ent neu"><svg class="ic i18"><use href="#i-lock"/></svg></span><div class="crow-main"><div class="crow-t"><span class="crow-n">management</span></div></div></div>
+      <div class="crow muted-c"><span class="av a40 ent neu"><svg class="ic i18"><use href="#i-hash"/></svg></span><div class="crow-main"><div class="crow-t"><span class="crow-n">it-help</span></div></div></div>
+    </div>
+    <div class="lh"><span style="display:flex;align-items:center;gap:4px"><svg class="ic i14"><use href="#i-chev-d"/></svg>Direct messages</span></div>
+    <div class="group">
+      <div class="crow"><span class="av a40">MD<span class="pd busy"></span></span><div class="crow-main"><div class="crow-t"><span class="crow-n unread">Mehmet Demir<span class="crow-w">Busy</span></span><span class="crow-time unread">09:15</span></div><div class="crow-s"><span>Can we go over the budget at 3?</span><span class="cnt-b">2</span></div></div></div>
+      <div class="crow"><span class="av a40">AK<span class="pd"></span></span><div class="crow-main"><div class="crow-t"><span class="crow-n">Ayse Kaya</span><span class="crow-time">08:52</span></div><div class="crow-s"><span>You: Thanks, I will approve it today.</span></div></div></div>
+      <div class="crow"><span class="av a40">CY<span class="pd away"></span></span><div class="crow-main"><div class="crow-t"><span class="crow-n">Can Yilmaz<span class="crow-w away">Away</span></span><span class="crow-time">Yesterday</span></div><div class="crow-s"><span>Sent a file</span></div></div></div>
+      <div class="crow"><span class="av a40">SA<span class="pd off"></span></span><div class="crow-main"><div class="crow-t"><span class="crow-n">Selin Arslan</span><span class="crow-time">Mon</span></div><div class="crow-s"><span>The onboarding checklist is updated.</span></div></div></div>
+    </div>
+    <div class="lh"><span style="display:flex;align-items:center;gap:4px"><svg class="ic i14"><use href="#i-chev-d"/></svg>People</span></div>
+    <div class="group">
+      <div class="crow"><span class="av a40">BS<span class="pd"></span></span><div class="crow-main"><div class="crow-t"><span class="crow-n">Burak Sahin</span></div><div class="crow-s"><span>Software Developer</span></div></div></div>
+      <div class="crow"><span class="av a40">ZC<span class="pd"></span></span><div class="crow-main"><div class="crow-t"><span class="crow-n">Zeynep Celik</span></div><div class="crow-s"><span>Accountant</span></div></div></div>
+      <div class="crow"><span class="av a40">EO<span class="pd off"></span></span><div class="crow-main"><div class="crow-t"><span class="crow-n">Elif Ozturk</span></div><div class="crow-s"><span>Payroll Specialist</span></div></div></div>
+    </div>
+    <div style="height:72px"></div>
+  </div>
+  <div class="fab" style="padding:0 16px 0 14px"><svg class="ic i20"><use href="#i-pencil"/></svg>New message</div>
+  <nav class="tabs">
+    <div class="tab"><span class="tab-ic"><svg class="ic"><use href="#i-home"/></svg><span class="bdg">4</span></span>Home</div>
+    <div class="tab"><span class="tab-ic"><svg class="ic"><use href="#i-flow"/></svg></span>Processes</div>
+    <div class="tab on"><span class="tab-ic"><svg class="ic"><use href="#i-chat"/></svg><span class="bdg">3</span></span>Chat</div>
+    <div class="tab"><span class="tab-ic"><svg class="ic"><use href="#i-bell"/></svg><span class="bdg">2</span></span>Notifications</div>
+  </nav>
+  <div class="hi"></div>
+</div>
+<figcaption><b>7 · Chat</b>Jump to, Mentions (count) and Search on top; folding Channels (unread count, red @N, muted faded), Direct messages (presence, Busy / Away word, time on one line, “You: …”) and People, online first.</figcaption>
+</figure>
+
+<!-- ===================== 8 CONVERSATION ===================== -->
+<figure class="shot">
+<div class="phone" style="--top:104px;--bottom:116px">
+  <header class="top">
+    <div class="sb"><span>9:41</span><svg class="sbi"><use href="#sb"/></svg></div>
+    <div class="bar-push">
+      <span class="ib"><svg class="ic"><use href="#i-back"/></svg></span>
+      <span class="av a32 ent neu" style="margin-right:6px"><svg class="ic i16"><use href="#i-hash"/></svg></span>
+      <div class="titles"><div class="t-push">hr-team</div><div class="t-sub">14 members · Leave and payroll questions</div></div>
+      <span class="ib"><svg class="ic"><use href="#i-video"/></svg></span>
+      <span class="ib"><svg class="ic"><use href="#i-info"/></svg></span>
+    </div>
+  </header>
+  <div class="scroll">
+    <div class="conv">
+      <div class="day"><span>Yesterday</span></div>
+      <div class="msg"><span class="av a32">SA</span><div class="msg-b">
+        <div class="msg-h"><b>Selin Arslan</b><time>16:20</time></div>
+        <p>The updated leave policy starts on 1 November. The PDF is attached.</p>
+        <div class="card file"><span class="av a40 ent sm" style="border-radius:8px"><svg class="ic i20"><use href="#i-file"/></svg></span><div style="min-width:0;flex:1"><div class="file-n">Leave-policy-2026.pdf</div><div class="file-s">240 KB</div></div><svg class="ic i20 muted"><use href="#i-download"/></svg></div>
+        <div class="reacts"><span class="rp mine">👍<b>4</b></span><span class="rp">✅<b>2</b></span><span class="rp add"><svg class="ic i16"><use href="#i-smile"/></svg></span></div>
+      </div></div>
+      <div class="day"><span>Today</span></div>
+      <div class="msg me-row"><span class="av a32">MD</span><div class="msg-b">
+        <div class="msg-h"><b>Mehmet Demir</b><time>09:12</time></div>
+        <p><span class="mention mine">@Gul Mudur</span> can we approve the year-end leave in one go? <span class="edited">(edited)</span></p>
+        <div class="replies"><span class="stackav"><span class="av a20">SA</span><span class="av a20">AK</span></span><span class="link">2 replies</span><span class="muted">Last reply 09:40</span></div>
+      </div></div>
+      <div class="newline"><span>New</span></div>
+      <div class="msg"><span class="av a32">AK</span><div class="msg-b">
+        <div class="msg-h"><b>Ayse Kaya</b><time>10:05</time></div>
+        <p>Photos from the onboarding day</p>
+        <div class="imgs">
+          <div class="img"><svg viewBox="0 0 140 112" preserveAspectRatio="xMidYMid slice"><rect width="140" height="112" fill="#DCE6F2"/><circle cx="104" cy="30" r="12" fill="#F5D58A"/><path d="M0 92l38-40 30 30 22-18 50 40V112H0z" fill="#B9C8DD"/><path d="M0 112l46-34 40 34z" fill="#A3B5CD"/></svg></div>
+          <div class="img"><svg viewBox="0 0 140 112" preserveAspectRatio="xMidYMid slice"><rect width="140" height="112" fill="#E3EBE4"/><circle cx="40" cy="40" r="14" fill="#C4D4C6"/><circle cx="76" cy="44" r="12" fill="#B3C7B6"/><circle cx="106" cy="40" r="13" fill="#C4D4C6"/><path d="M14 112c4-30 48-30 52 0zM54 112c4-28 44-28 48 0zM84 112c4-30 46-30 50 0z" fill="#A9BFAD"/></svg></div>
+        </div>
+      </div></div>
+      <div class="msg cont"><div class="msg-b"><p>Welcome to the team, <span class="mention">@Burak Sahin</span>!</p></div></div>
+      <div class="msg"><span class="av a32">AK</span><div class="msg-b">
+        <div class="msg-h"><b>Ayse Kaya</b><time>10:30</time></div>
+        <div class="card mcard">
+          <div class="mcard-t"><span class="av a40 ent"><svg class="ic i20"><use href="#i-video"/></svg></span><div><div class="row-t">Meeting</div><div class="row-s">Started by Ayse Kaya · 12 min</div></div></div>
+          <div class="mcard-f"><span class="stackav"><span class="av a24">AK</span><span class="av a24">SA</span><span class="av a24">CY</span><span class="av a24" style="background:var(--fill);color:var(--grey-ink)">+2</span></span><button class="btn btn-p btn-c">Join</button></div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+  <div class="typing"><span class="dots"><i></i><i></i><i></i></span>Selin Arslan is typing…</div>
+  <div class="composer">
+    <span class="ib"><svg class="ic"><use href="#i-plus"/></svg></span>
+    <div class="cfield">Message #hr-team</div>
+    <span class="ib send"><svg class="ic"><use href="#i-send"/></svg></span>
+  </div>
+  <div class="hi"></div>
+</div>
+<figcaption><b>8 · Conversation</b>Flat Slack-like cells at a 12 px edge: day separators, the red “New” line, a message mentioning me (amber), (edited), reactions (mine outlined), “2 replies”, file and image attachments, a meeting card with Join, typing. Long press opens reactions + Reply in thread / Copy / Pin / Edit / Delete.</figcaption>
+</figure>
+
+<!-- ===================== 9 THREAD ===================== -->
+<figure class="shot">
+<div class="phone" style="--top:104px;--bottom:170px">
+  <header class="top">
+    <div class="sb"><span>9:41</span><svg class="sbi"><use href="#sb"/></svg></div>
+    <div class="bar-push">
+      <span class="ib"><svg class="ic"><use href="#i-back"/></svg></span>
+      <div class="titles"><div class="t-push">Thread</div><div class="t-sub">#hr-team</div></div>
+    </div>
+  </header>
+  <div class="scroll">
+    <div class="conv">
+      <div class="msg"><span class="av a32">MD</span><div class="msg-b">
+        <div class="msg-h"><b>Mehmet Demir</b><time>09:12</time></div>
+        <p><span class="mention mine">@Gul Mudur</span> can we approve the year-end leave in one go? <span class="edited">(edited)</span></p>
+        <div class="reacts"><span class="rp">👀<b>1</b></span></div>
+      </div></div>
+      <div class="thread-div">2 replies</div>
+      <div class="msg"><span class="av a32">SA</span><div class="msg-b">
+        <div class="msg-h"><b>Selin Arslan</b><time>09:31</time></div>
+        <p>Each one still needs its own approval in the process, but you can open them one after the other from Home.</p>
+      </div></div>
+      <div class="msg"><span class="av a32">AK</span><div class="msg-b">
+        <div class="msg-h"><b>Ayse Kaya</b><time>09:40</time></div>
+        <p>I made a list of the 11 open ones.</p>
+        <div class="card file"><span class="av a40 ent" style="border-radius:8px"><svg class="ic i20"><use href="#i-table"/></svg></span><div style="min-width:0;flex:1"><div class="file-n">Year-end-leave-list.xlsx</div><div class="file-s">38 KB</div></div><svg class="ic i20 muted"><use href="#i-download"/></svg></div>
+      </div></div>
+      <div class="msg"><span class="av a32">GM</span><div class="msg-b">
+        <div class="msg-h"><b>Gul Mudur</b><time>09:44</time></div>
+        <p>Great, I will go through them before lunch.</p>
+        <div class="fail"><svg class="ic i14"><use href="#i-alert"/></svg>Not sent · <span class="link">Retry</span></div>
+      </div></div>
+    </div>
+  </div>
+  <div class="composer" style="flex-direction:column;align-items:stretch;gap:0;padding-top:10px">
+    <div class="uploads">
+      <div class="up"><svg class="ph" viewBox="0 0 56 56"><rect width="56" height="56" fill="#DCE6F2"/><path d="M0 46l16-16 12 12 9-7 19 15v6H0z" fill="#B9C8DD"/></svg><span class="ring"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="none" stroke="#E2E8F0" stroke-width="3"/><circle cx="13" cy="13" r="10" fill="none" stroke="#1E3A8A" stroke-width="3" stroke-dasharray="62.8" stroke-dashoffset="22" transform="rotate(-90 13 13)" stroke-linecap="round"/></svg></span><span class="x"><svg class="ic i12"><use href="#i-x"/></svg></span></div>
+      <div class="up" style="border-color:var(--red)"><svg class="ph" viewBox="0 0 56 56"><rect width="56" height="56" fill="#F1F5F9"/><path d="M18 14h14l7 7v21H18z" fill="none" stroke="#94A3B8" stroke-width="2"/></svg><span class="ring" style="background:rgba(254,226,226,.75);color:var(--red-ink)"><svg class="ic i20"><use href="#i-refresh"/></svg></span><span class="x"><svg class="ic i12"><use href="#i-x"/></svg></span></div>
+    </div>
+    <div style="display:flex;align-items:flex-end;gap:4px">
+      <span class="ib"><svg class="ic"><use href="#i-plus"/></svg></span>
+      <div class="cfield" style="color:var(--ink)">Here is the signed form<span class="caret"></span></div>
+      <span class="ib send"><svg class="ic"><use href="#i-send"/></svg></span>
+    </div>
+  </div>
+  <div class="hi"></div>
+</div>
+<figcaption><b>9 · Thread</b>The root on top, then its replies. A reply that failed shows “Not sent · Retry” (never retried by itself). Uploads sit above the box with progress and ×; a failed one has a red edge and Retry, and Send waits until it is removed or retried.</figcaption>
+</figure>
+
+<!-- ===================== 10 NOTIFICATIONS ===================== -->
+<figure class="shot">
+<div class="phone">
+  <header class="top">
+    <div class="sb"><span>9:41</span><svg class="sbi"><use href="#sb"/></svg></div>
+    <div class="bar-root">
+      <div class="titles"><div class="eyebrow">Acme Holding</div><div class="t-screen">Notifications</div></div>
+      <span class="me"><span class="av a32">GM<span class="pd"></span></span></span>
+    </div>
+  </header>
+  <div class="scroll">
+    <div class="lh">New</div>
+    <div class="nlist">
+      <div class="nrow new"><span class="av a40">AK</span><p><b>Ayse Kaya</b> assigned you <b>ERP-142</b> · Leave balance rounds part-time days wrongly</p><time>10m</time></div>
+      <div class="nrow new"><span class="av a40">MD</span><p><b>Mehmet Demir</b> mentioned you in <b>ERP-139</b><q>@Gul Mudur can you confirm the half-day rule before we ship?</q></p><time>1h</time></div>
+    </div>
+    <div class="lh">Earlier</div>
+    <div class="nlist">
+      <div class="nrow"><span class="av a40">BS</span><p><b>Burak Sahin</b> commented on <b>ERP-142</b><q>Found it, the export rounds before summing. The fix is in review.</q></p><time>Yesterday</time></div>
+      <div class="nrow"><span class="av a40">SA</span><p><b>Selin Arslan</b> commented on <b>ERP-131</b><q>Payroll export columns are final.</q></p><time>Mon</time></div>
+      <div class="nrow"><span class="av a40">ZC</span><p><b>Zeynep Celik</b> assigned you <b>ERP-128</b> · Add cost centre to expense export</p><time>23 Oct</time></div>
+      <div class="nrow"><span class="av a40">CY</span><p><b>Can Yilmaz</b> mentioned you in <b>ERP-120</b><q>@Gul Mudur approved by finance.</q></p><time>21 Oct</time></div>
+    </div>
+    <div style="padding:16px"><button class="btn btn-s btn-w">Show older</button></div>
+  </div>
+  <nav class="tabs">
+    <div class="tab"><span class="tab-ic"><svg class="ic"><use href="#i-home"/></svg><span class="bdg">4</span></span>Home</div>
+    <div class="tab"><span class="tab-ic"><svg class="ic"><use href="#i-flow"/></svg></span>Processes</div>
+    <div class="tab"><span class="tab-ic"><svg class="ic"><use href="#i-chat"/></svg><span class="bdg">3</span></span>Chat</div>
+    <div class="tab on"><span class="tab-ic"><svg class="ic"><use href="#i-bell"/></svg></span>Notifications</div>
+  </nav>
+  <div class="hi"></div>
+</div>
+<figcaption><b>10 · Notifications</b>Ticket notices only (tasks are on Home). Opening the tab reads them and clears the badge; the new ones stay tinted until the next visit. Tap opens the ticket at the comment. The tab exists only for people with projects.</figcaption>
+</figure>
+
+<!-- ===================== 11 TICKET ===================== -->
+<figure class="shot">
+<div class="phone" style="--top:104px;--bottom:110px">
+  <header class="top">
+    <div class="sb"><span>9:41</span><svg class="sbi"><use href="#sb"/></svg></div>
+    <div class="bar-push">
+      <span class="ib"><svg class="ic"><use href="#i-back"/></svg></span>
+      <div class="titles"><div class="t-push">ERP-142</div><div class="t-sub">ERP · Sprint 14</div></div>
+      <span class="ib" style="color:var(--brand)"><svg class="ic" style="stroke-width:2.2"><use href="#i-eye"/></svg></span>
+      <span class="ib"><svg class="ic"><use href="#i-more"/></svg></span>
+    </div>
+  </header>
+  <div class="scroll">
+    <div class="tk-head">
+      <div class="tk-key"><svg class="ic i16"><use href="#i-bug"/></svg>Bug · ERP-142</div>
+      <div class="tk-title">Leave balance rounds part-time days wrongly</div>
+      <div class="tk-pills"><span class="pill p-run">In progress</span><span class="prio"><svg class="ic i16"><use href="#i-arrow-up"/></svg>High</span></div>
+    </div>
+    <dl class="card fields">
+      <div class="frow"><dt>Assignee</dt><dd><span class="av a24">GM</span>Gul Mudur</dd><svg class="ic i18 chev"><use href="#i-chev-r"/></svg></div>
+      <div class="frow"><dt>Reporter</dt><dd><span class="av a24">AK</span>Ayse Kaya</dd></div>
+      <div class="frow"><dt>Due date</dt><dd>31 Oct 2026</dd><svg class="ic i18 chev"><use href="#i-chev-r"/></svg></div>
+      <div class="frow"><dt>Points</dt><dd>3</dd><svg class="ic i18 chev"><use href="#i-chev-r"/></svg></div>
+    </dl>
+    <div class="tk-sec"><h3>Description</h3>
+      <div class="card desc">Part-time staff get a half day rounded up to a full day in the balance. <span class="mention">@Burak Sahin</span> can you check the rounding in the payroll export?</div>
+    </div>
+    <div class="tk-sec"><h3>Sub-tickets · 2</h3>
+      <div class="card" style="margin:0">
+        <div class="row" style="min-height:48px"><span class="av a24 ent sm"><svg class="ic i14"><use href="#i-check"/></svg></span><div class="row-main"><div class="row-t" style="font-weight:500">ERP-143 · Fix rounding in the balance query</div></div><span class="pill p-done">Done</span></div>
+        <div class="row" style="min-height:48px"><span class="av a24 ent sm"><svg class="ic i14"><use href="#i-check"/></svg></span><div class="row-main"><div class="row-t" style="font-weight:500">ERP-144 · Test half days</div></div><span class="pill p-canc">To do</span></div>
+      </div>
+    </div>
+    <div class="tk-sec"><h3>Attachments · 2</h3>
+      <div class="thumbs">
+        <div class="thumb"><svg viewBox="0 0 96 72" preserveAspectRatio="xMidYMid slice"><rect width="96" height="72" fill="#fff"/><rect x="8" y="8" width="80" height="8" rx="2" fill="#E2E8F0"/><rect x="8" y="22" width="56" height="6" rx="2" fill="#E2E8F0"/><rect x="8" y="34" width="70" height="6" rx="2" fill="#E2E8F0"/><rect x="8" y="46" width="40" height="6" rx="2" fill="#FEE2E2"/></svg></div>
+        <div class="thumb"><svg viewBox="0 0 96 72" preserveAspectRatio="xMidYMid slice"><rect width="96" height="72" fill="#F8FAFC"/><path d="M10 60V40M26 60V24M42 60V34M58 60V16M74 60V30" stroke="#B9C8DD" stroke-width="8"/></svg></div>
+        <div class="thumb add"><svg class="ic"><use href="#i-plus"/></svg></div>
+      </div>
+    </div>
+    <div class="tk-sec"><h3>Comments · 1</h3>
+      <div class="card" style="padding:4px 12px">
+        <div class="msg"><span class="av a32">BS</span><div class="msg-b"><div class="msg-h"><b>Burak Sahin</b><time>Yesterday</time></div><p style="font-size:14px;line-height:20px">Found it, the export rounds before summing. The fix is in review.</p></div></div>
+      </div>
+      <div class="inp" style="margin-top:8px;color:var(--muted)">Add a comment…</div>
+    </div>
+    <div class="tk-sec" style="margin-bottom:20px"><h3 style="display:flex;align-items:center;justify-content:space-between;margin:0">History · 12<svg class="ic i18"><use href="#i-chev-d"/></svg></h3></div>
+  </div>
+  <div class="abar">
+    <button class="btn btn-s">Move to…</button>
+    <button class="btn btn-p">Done</button>
+  </div>
+  <div class="hi"></div>
+</div>
+<figcaption><b>11 · Ticket</b>Native. Fields edit in sheets (Assignee, Priority, Due date, Points), description and comments with mentions, sub-tickets, image attachments, collapsed history. Transitions sit in the action bar: the move into a Done-category status is primary, the rest under “Move to…”. The eye is Watch.</figcaption>
+</figure>
+
+<!-- ===================== 12 MEETING ===================== -->
+<figure class="shot">
+<div class="phone">
+  <header class="top">
+    <div class="sb"><span>9:41</span><svg class="sbi"><use href="#sb"/></svg></div>
+    <div class="bar-push" style="padding-right:10px">
+      <span class="ib"><svg class="ic"><use href="#i-min"/></svg></span>
+      <div class="titles"><div class="t-push" style="font-size:16px;line-height:22px">Meeting · #hr-team</div><div class="t-sub" style="display:flex;align-items:center;gap:6px">12:41<span class="bars"><i></i><i></i><i></i></span></div></div>
+      <span class="mtop-btn" style="padding:0 8px"><svg class="ic i20"><use href="#i-chat"/></svg><span class="reddot" style="top:3px;right:3px"></span></span>
+      <span class="mtop-btn" style="margin-left:6px"><svg class="ic i20"><use href="#i-people"/></svg>5</span>
+    </div>
+  </header>
+  <div class="stage">
+    <div class="bigtile">
+      <svg class="person" viewBox="0 0 366 480" preserveAspectRatio="xMidYMid slice"><rect width="366" height="480" fill="#D9E2EE"/><rect x="0" y="0" width="366" height="300" fill="#E4EAF3"/><rect x="236" y="70" width="90" height="120" rx="6" fill="#CBD6E4"/><circle cx="183" cy="208" r="62" fill="#AFC0D6"/><path d="M58 480c8-118 66-170 125-170s117 52 125 170z" fill="#9FB3CD"/></svg>
+      <span class="qtag"><span class="bars"><i></i><i></i><i></i></span></span>
+      <span class="nametag"><svg class="ic i14" style="color:var(--teal-ink)"><use href="#i-mic"/></svg>Ayse Kaya</span>
+      <span class="float-r">🎉</span><span class="float-r b">👍</span>
+    </div>
+    <div class="strip">
+      <div class="stile"><span class="av a40" style="background:#fff">GM</span><span class="nm"><svg class="ic i12 mute"><use href="#i-mic-off"/></svg>You</span></div>
+      <div class="stile" style="background:#D9E2EE"><svg viewBox="0 0 140 79" width="140" height="79" style="position:absolute;inset:0"><circle cx="70" cy="36" r="15" fill="#AFC0D6"/><path d="M38 79c3-20 16-28 32-28s29 8 32 28z" fill="#9FB3CD"/></svg><span class="hand"><svg class="ic i14"><use href="#i-hand"/></svg></span><span class="nm">Mehmet Demir</span></div>
+      <div class="stile"><span class="av a40" style="background:#fff">SA</span><span class="nm"><svg class="ic i12 mute"><use href="#i-mic-off"/></svg>Selin Arslan</span></div>
+    </div>
+  </div>
+  <div class="mctrl">
+    <div class="mb"><span><svg class="ic"><use href="#i-mic"/></svg></span>Mute</div>
+    <div class="mb off"><span><svg class="ic"><use href="#i-video-off"/></svg></span>Start video</div>
+    <div class="mb"><span><svg class="ic"><use href="#i-hand"/></svg></span>Raise</div>
+    <div class="mb"><span><svg class="ic"><use href="#i-smile"/></svg></span>React</div>
+    <div class="mb"><span><svg class="ic"><use href="#i-more"/></svg></span>More</div>
+    <div class="mb leave"><span><svg class="ic"><use href="#i-leave"/></svg></span>Leave</div>
+  </div>
+  <div class="hi"></div>
+</div>
+<figcaption><b>12 · Meeting</b>A light stage: the speaker large with a teal ring, small tiles below (raised hand in amber, muted mics in red), reactions rising. Top: minimise to picture-in-picture, time and my connection, Chat (the card's thread) and People 5 (host controls, the door). Buttons say what they do.</figcaption>
+</figure>
+
+<!-- ===================== 13 ME SHEET ===================== -->
+<figure class="shot">
+<div class="phone">
+  <header class="top">
+    <div class="sb"><span>9:41</span><svg class="sbi"><use href="#sb"/></svg></div>
+    <div class="bar-root">
+      <div class="titles"><div class="eyebrow">Acme Holding</div><div class="t-screen">Home</div></div>
+      <span class="ib"><svg class="ic"><use href="#i-search"/></svg></span>
+      <span class="me"><span class="av a32">GM<span class="pd"></span></span></span>
+    </div>
+  </header>
+  <div class="scroll">
+    <div class="greet"><h2>Good morning, Gul</h2><p>Tuesday, 28 October</p></div>
+    <div class="stats">
+      <div class="card stat"><div class="stat-n">4</div><div class="stat-l">Waiting for me</div></div>
+      <div class="card stat"><div class="stat-n">3</div><div class="stat-l">Running</div></div>
+      <div class="card stat"><div class="stat-n">12</div><div class="stat-l">Completed this month</div></div>
+    </div>
+  </div>
+  <div class="scrim"></div>
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="sheet-in">
+      <div class="me-head">
+        <span class="av a56">GM<span class="pd l"></span></span>
+        <div style="min-width:0">
+          <h2>Gul Mudur</h2>
+          <p>gul.mudur@example.com</p>
+          <p>General Manager · Management</p>
+          <span class="adm">Administrator</span>
+        </div>
+      </div>
+      <div class="seg">
+        <div class="on"><i style="background:var(--green)"></i>Available</div>
+        <div><i style="background:var(--red)"></i>Busy</div>
+        <div><i style="background:var(--amber)"></i>Away</div>
+      </div>
+      <p class="seg-help">Busy still gets notifications.</p>
+      <div class="mgroup">
+        <div class="mrow"><svg class="ic i20"><use href="#i-calendar"/></svg><span class="mrow-t">My delegations<small>Ayse Kaya covers you until 31 Oct</small></span><span class="pill p-run">Running</span><svg class="ic i18 chev"><use href="#i-chev-r"/></svg></div>
+        <div class="mrow"><svg class="ic i20"><use href="#i-key"/></svg><span class="mrow-t">Change password</span><svg class="ic i18 chev"><use href="#i-chev-r"/></svg></div>
+        <div class="mrow"><svg class="ic i20"><use href="#i-shield"/></svg><span class="mrow-t">Two-step sign-in</span><span class="mrow-v">On</span><svg class="ic i18 chev"><use href="#i-chev-r"/></svg></div>
+        <div class="mrow"><svg class="ic i20"><use href="#i-bell"/></svg><span class="mrow-t">Notifications<small>Send me a test notification</small></span><span class="mrow-v">On</span><svg class="ic i18 chev"><use href="#i-chev-r"/></svg></div>
+        <div class="mrow"><svg class="ic i20"><use href="#i-face"/></svg><span class="mrow-t">Unlock with Face ID</span><span class="switch"></span></div>
+        <div class="mrow"><svg class="ic i20"><use href="#i-info"/></svg><span class="mrow-t">About<small>Server, versions, open-source licences, privacy</small></span><svg class="ic i18 chev"><use href="#i-chev-r"/></svg></div>
+      </div>
+      <div class="mgroup">
+        <div class="mrow red"><svg class="ic i20"><use href="#i-logout"/></svg><span class="mrow-t">Sign out</span></div>
+        <div class="mrow red"><svg class="ic i20"><use href="#i-logout"/></svg><span class="mrow-t">Sign out everywhere</span></div>
+      </div>
+      <p class="ver">Acme Holding · App 1.0.0 (12) · Server 2.4.0</p>
+    </div>
+  </div>
+  <div class="hi"></div>
+</div>
+<figcaption><b>13 · Me</b>Opens from the avatar as a sheet over any screen. Status (Available / Busy / Away), My delegations, Change password, Two-step sign-in (QR + Open in authenticator + key, recovery codes once), notifications and a test, Face ID lock, About, and the two sign-outs in red.</figcaption>
+</figure>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title.company Settings">BPM · Administration · Company settings</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<!-- Administration → Company settings (2026-12-06): the company's settings - the language every screen shows. An administrator
+     chooses it; everybody's screens follow it from their next page. -->
+<body class="shell" data-screen="company-settings">
+  <bpm-sidebar class="sidebar" active="company-settings"></bpm-sidebar>
+
+  <div class="content">
+    <main id="app" class="page">
+      <div class="page-header">
+        <h1 data-i18n="companySettings.title">Company settings</h1>
+      </div>
+
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <section class="card" aria-labelledby="language-title">
+        <header class="card-header"><h2 id="language-title" data-i18n="companySettings.language">Language</h2></header>
+        <form class="form" id="language-form" novalidate>
+          <p class="form-text" data-i18n="companySettings.languageHint">The language every screen is shown in, for everybody. Names and texts people type stay as they are.</p>
+          <label class="field"><span data-i18n="companySettings.language">Language</span><select id="language" name="language"></select></label>
+          <div class="form-actions">
+            <span class="form-text" id="language-status" role="status"></span>
+            <button type="submit" class="btn-primary" data-i18n="common.save">Save</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- The code host (2026-12-10): which one, then where its hooks go and the secret they are signed with -->
+      <section class="card" aria-labelledby="code-host-title">
+        <header class="card-header"><h2 id="code-host-title" data-i18n="companySettings.codeHost">Code host</h2></header>
+        <form class="form" id="code-host-form" novalidate>
+          <p class="form-text" data-i18n="companySettings.codeHostHint">Where the company's code is kept. Its commits, branches and pull / merge requests that name a ticket by its key (ERP-12) show on the ticket.</p>
+          <label class="field"><span data-i18n="companySettings.codeHost">Code host</span><select id="code-host" name="kind"></select></label>
+          <div class="form-actions">
+            <span class="form-text" id="code-host-status" role="status"></span>
+            <button type="submit" class="btn-primary" data-i18n="common.save">Save</button>
+          </div>
+        </form>
+        <div class="form" id="code-host-setup" hidden>
+          <p class="form-text" id="code-host-steps"></p>
+          <label class="field"><span data-i18n="companySettings.hookAddress">Address</span><input id="hook-address" readonly></label>
+          <p class="error" id="hook-address-problem" hidden></p>
+          <label class="field"><span data-i18n="companySettings.secret">Secret</span><input id="hook-secret" readonly></label>
+          <p class="error" id="hook-secret-problem" hidden></p>
+          <div class="form-actions" id="code-host-actions">
+            <button type="button" class="btn-secondary" id="copy-address" data-i18n="companySettings.copyAddress">Copy address</button>
+            <button type="button" class="btn-secondary" id="copy-secret" data-i18n="companySettings.copySecret">Copy secret</button>
+            <button type="button" class="btn-secondary" id="new-secret" data-i18n="companySettings.newSecret">Make a new secret</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

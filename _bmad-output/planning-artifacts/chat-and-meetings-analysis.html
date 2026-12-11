@@ -1,0 +1,1133 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sohbet ve toplantı analizi</title>
+<style>
+  :root { color-scheme: light; --navy:#0e1f3d; --cobalt:#1e40af; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; --bg:#f4f6fa; --surface:#fff; --ok:#047857; --ok-bg:#ecfdf5; --warn:#b45309; --warn-bg:#fef3c7; --bad:#b91c1c; --bad-bg:#fef2f2; --pick:#eef2ff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, "Segoe UI", sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { color: var(--navy); margin: 0 0 4px; font-size: 26px; }
+  h2 { color: var(--navy); margin: 36px 0 8px; font-size: 20px; border-bottom: 2px solid var(--border); padding-bottom: 4px; }
+  h3 { color: var(--navy); margin: 20px 0 6px; font-size: 16px; }
+  p { margin: 8px 0; }
+  .meta { color: var(--muted); margin: 0 0 16px; }
+  .small { color: var(--muted); font-size: 13px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin: 10px 0; }
+  .verdict { border-left: 4px solid var(--cobalt); }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); margin: 8px 0; font-size: 14px; }
+  th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f8fafc; color: var(--navy); }
+  .ok { color: var(--ok); background: var(--ok-bg); }
+  .warn { color: var(--warn); background: var(--warn-bg); }
+  .bad { color: var(--bad); background: var(--bad-bg); }
+  .pick { background: var(--pick); }
+  .tag { display: inline-block; padding: 0 8px; border-radius: 10px; background: var(--cobalt); color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  code, pre { font-family: Consolas, monospace; font-size: 13px; }
+  pre { background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 10px; overflow-x: auto; line-height: 1.35; }
+  ul, ol { margin: 6px 0; }
+  a { color: var(--cobalt); }
+  nav.toc { columns: 2; font-size: 14px; }
+  nav.toc a { display: block; padding: 1px 0; text-decoration: none; }
+  .ozet { background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--cobalt); border-radius: 8px; padding: 6px 18px 14px; margin: 12px 0 20px; }
+  .ozet h2 { margin-top: 12px; }
+  @media (max-width: 700px) { nav.toc { columns: 1; } }
+  @media print { body { background: #fff; } .ozet { break-after: page; border: 0; padding: 0; } nav.toc { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Sohbet ve toplantı (Slack ve Google Meet benzeri): analiz ve öneri</h1>
+<p class="meta">BPM · 2026-10-14 · Analiz; kod ve tablo yok. 13–14 Ekim'de parça parça eklenen bölümler bu sürümde konu konu birleştirildi: her konu
+tek yerde ve son haliyle duruyor; önerinin yol boyunca nasıl değiştiği bölüm 16'da. Araştırma web aramasıyla yapıldı; lisanslar ve ücretsiz sürüm
+sınırları sık değişiyor, karar anında ilgili sayfaya yeniden bakılmalı.</p>
+
+<section class="ozet" id="ozet">
+<h2>Özet</h2>
+<p><b>İstenen:</b> şirketlerin kendi sunucusuna kurduğu, Slack benzeri yazışma ve Google Meet benzeri toplantı. <b>Şartlar:</b> parayla satılacak;
+üstünde her geliştirmeyi yapabilmeliyiz; kod bizde olacak; kimseye lisans ya da kullanıcı başına ücret ödenmeyecek.</p>
+<p><b>Sonuç:</b> ikisi de aynı platformun bir modülü olarak ve neredeyse tamamı kendi kodumuzla yapılır. Hazır alınan tek parça, ses ve görüntüyü
+dağıtan açık kaynak sunucudur (kaynağı bizde, ücretsiz). Para olarak maliyet sıfır; bedeli geliştirme emeği ile müşterinin bir sunucusu ve ağ hattı.</p>
+
+<h3>Ne, nasıl yapılır</h3>
+<table>
+<tr><th>Konu</th><th>Sonuç</th><th>Kimin kodu</th><th>Ücret</th><th>İş büyüklüğü</th></tr>
+<tr><td>Ürün yapısı</td><td>Aynı platformun açılıp kapanan modülü; aynı veritabanı</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Giriş ve oturum</td><td>Şimdilik giriş yapılmış sayılır (bugünkü kimlik noktası); gerçek giriş sonra</td><td>Bizim</td><td>Yok</td><td>Sonra: orta</td></tr>
+<tr><td>Gerçek zamanlı kanal</td><td>Düz WebSocket; yazma hep API'den</td><td>Bizim</td><td>Yok</td><td>Küçük–orta</td></tr>
+<tr><td>Sohbet</td><td>Kanal, doğrudan mesaj, okunmamış, mention, thread, dosya, arama, bildirim</td><td>Bizim</td><td>Yok</td><td>Üstteki ikisiyle birlikte iş takibinin tamamından biraz büyük</td></tr>
+<tr><td>Toplantı ekranı ve kuralları</td><td>Tarayıcıda, kurulumsuz; bağlantıyla katılım, misafir, ekran paylaşımı</td><td>Bizim</td><td>Yok</td><td>Büyük + orta</td></tr>
+<tr><td>Ses ve görüntü dağıtımı</td><td>Hazır medya sunucusu; aday LiveKit</td><td>Hazır; kaynağı bizde (Apache 2.0)</td><td>Yok</td><td>Orta (pakete alma, kurulum kılavuzu)</td></tr>
+<tr><td>Veritabanı</td><td>Bugün SQL Server, ileride PostgreSQL; yeni kod ikisine uyar</td><td>—</td><td>Express ücretsiz ama sınırlı</td><td>—</td></tr>
+<tr><td>Masaüstü</td><td>Ürün tarayıcıdan "uygulama olarak" kurulur: ayrı pencere, kendi simgesi, açıkken bildirim. İstenirse sonradan ayrıca kurulan bir masaüstü programı (kabuk)</td><td>Bizim</td><td>Yok. Yalnız kabuğun kurulum dosyası imzalatılırsa sertifika ücretli; imza zorunlu değil</td><td>Küçük</td></tr>
+<tr><td>Mobil</td><td>Mağazadan kurulan küçük uygulama (kabuk); içinde aynı web arayüzü açılır. Yayınlayan kendi hesabıyla yükler</td><td>Bizim</td><td>Yok (mağaza hesapları mevcut)</td><td>Orta</td></tr>
+</table>
+<p class="small"><b>Kabuk:</b> ürünün web arayüzünü kendi penceresinde açan, bilgisayara ya da telefona kurulan küçük program. Kendi ekranı yoktur; içinde
+tarayıcıdakiyle aynı sayfalar çalışır (Slack'in masaüstü uygulaması böyledir). Kazandırdığı: masaüstünde pencere kapalıyken de bildirim; telefonda mağazadan
+kurulan bir uygulama olmak ve bildirim almak. Kabuğun kendisi ücretsizdir (kodu bizim). Ücret yalnız masaüstü kabuğun kurulum dosyası imzalatılırsa doğar;
+imzasız dosyayı Windows "bilinmeyen yayımcı" uyarısıyla açar. Ayrıntı bölüm 10.</p>
+
+<h3>Toplantı: kaç kişi, ne ister <span class="small">(hesap; ölçülmedi)</span></h3>
+<table>
+<tr><th>Soru</th><th>Cevap</th></tr>
+<tr><td>Tek toplantıda hedef</td><td><b>50 kişi</b>; az konuşmacılı sunumda 100; bir ekranda aynı anda 9 görüntü (konuşan büyük + 8 küçük). İlk öneri 100 / 300 / 16 idi; fazla bulundu (14 Ekim)</td></tr>
+<tr><td>Medya sunucusu olmadan</td><td>~4 kişi; 50 kişi için de sunucu şart</td></tr>
+<tr><td>50 kişilik toplantı ne ister</td><td>Sunucudan ~135 Mbit/sn çıkış ve 1–2 çekirdek; katılımcı başına ~2,7 Mbit/sn indirme. Biri ekran paylaşırken ~105 Mbit/sn</td></tr>
+<tr><td>Kıyas</td><td>25 kişi ~70 Mbit/sn · 50 kişi ~135 · 100 kişi (16 kare) ~375 Mbit/sn ve 4 çekirdek · 100 kişilik sunum ~210</td></tr>
+<tr><td>Müşterideki sunucu</td><td>2 çekirdek: aynı anda ~80 görüntülü katılımcı; 4 çekirdek: ~165 (temkinli hesap). 1 Gbit ağ</td></tr>
+<tr><td>Bu bilgisayarda deneme (15 Ekim)</td><td>LiveKit Windows'ta çalıştı. 50 kişi: sunucudan 136–186 Mbit/sn (düzene göre), ~1 çekirdek, 0,5–0,65 GB bellek; hesaplar tuttu. Windows'ta yük koruması kapalı</td></tr>
+<tr><td>Dışarıdan katılan</td><td>Kişi başına şirketin internet çıkışından ~3 Mbit/sn</td></tr>
+<tr><td>1.000 kişilik şirket</td><td>Olağan günde 10–40, yoğun saatte 100–200 kişi toplantıda olur: 4–8 çekirdekli tek sunucu</td></tr>
+<tr><td>Google Meet'te</td><td>Plana göre 100 / 150 / 500 / 1.000 kişi; kullanıcı başına ücretli</td></tr>
+</table>
+
+<h3>Satış şartına uymayanlar</h3>
+<table>
+<tr><th>Bileşen</th><th>Neden</th></tr>
+<tr><td>Mattermost</td><td>Kaynak AGPLv3; ücretsiz sürüm sınırlı; ücretlisi kullanıcı başına</td></tr>
+<tr><td>Rocket.Chat (olduğu gibi)</td><td>Kullanıcı sınırı; kurumsal kısmı ticari lisanslı</td></tr>
+<tr><td>Matrix / Element, Nextcloud Talk</td><td>AGPLv3: değişiklik açılır</td></tr>
+<tr><td>Janus, BigBlueButton</td><td>GPLv3, LGPL: değişiklik açılır</td></tr>
+<tr><td>Zulip'in mobil bildirim servisi, OpenVidu PRO</td><td>Ücretli</td></tr>
+<tr><td>Redis</td><td>Kısıtlı lisans ya da AGPL; yerine Valkey</td></tr>
+<tr><td>SQL Server (Express dışı)</td><td>Çekirdek ya da kullanıcı başına lisans; ödeyen müşteri</td></tr>
+<tr><td>Masaüstü kabuğun imzalı kurulum dosyası</td><td>İmza sertifikası ücretli (yılda ~130–400 $). Zorunlu değil: kabuk yapılmazsa ya da imzasız dağıtılırsa ücret doğmaz</td></tr>
+</table>
+<p class="small"><b>Uyanlar:</b> kendi yazdıklarımız; LiveKit, Jitsi, Galène, mediasoup, coturn, Valkey, Electron, PostgreSQL.</p>
+
+<h3>Kararlar</h3>
+<table>
+<tr><th>Verilen kararlar</th><th>Tarih</th></tr>
+<tr><td>Satış şartı: kod bizde, kimseye ücret yok; kullanıcı başına ücret alan uymaz</td><td>13 Ekim</td></tr>
+<tr><td>Veritabanı: şimdi SQL Server, ileride PostgreSQL; yeni kod iki veritabanına uyar</td><td>13 Ekim</td></tr>
+<tr><td>Toplantı Google Meet gibi kalabalık olabilmeli (~4 kişi yetmez)</td><td>13 Ekim</td></tr>
+<tr><td>Mağaza hesapları mevcut; mobil isteyen müşteri kendi uygulamasını yükler, bizim de uygulamamız olur</td><td>14 Ekim</td></tr>
+<tr><td>Aynı platform: backend ve veritabanı kesinlikle aynı. Masaüstü ve mobil uygulama ileride; tasarım onları desteklesin</td><td>15 Ekim</td></tr>
+<tr><td>Sohbet ve toplantı aynı sürümde gelir; plan fazlı: önce sohbet, sonra toplantı</td><td>15 Ekim</td></tr>
+<tr><td>Giriş yapılmış sayılır (bugünkü kimlik noktası); gerçek giriş sonra</td><td>15 Ekim</td></tr>
+<tr><td>Kişi sınırı yok: sınırı müşterinin sunucusu belirler, yetmezse sunucu büyütülür</td><td>15 Ekim</td></tr>
+<tr><td>Medya sunucusu LiveKit; toplantı sayfasına onun tek kitaplığı girer; önce bu bilgisayarda denenir</td><td>15 Ekim</td></tr>
+<tr><td>Yan konuşma Slack gibi yanıt dizisi (thread)</td><td>15 Ekim</td></tr>
+<tr><td>Mesaj düzenlenir ve silinir; eski hali saklanır</td><td>15 Ekim</td></tr>
+<tr><td>Yönetici başkalarının yazışmalarına erişemez</td><td>15 Ekim</td></tr>
+</table>
+<p class="small"><b>Sonraya kalanlar:</b> misafir (dış katılımcı), toplantı kaydı, yöneticinin dışa aktarımı, gerçek giriş, masaüstü ve mobil uygulama.
+Tabloların yeri ve arayüz kelimeleri planın veritabanı ve ekran adımında konuşulur.</p>
+<p><b>Sıra:</b> 0 ön koşullar (gerçek zamanlı kanal, genel dosya türleri) → 1 kanallar ve mesajlar → 2 thread, tepki, dosya, arama → 3 bildirim
+ve durum → 4 toplantı → 5 süreç ve iş takibiyle bağ. Masaüstü ve mobil uygulama sonra.</p>
+<p class="small"><b>Dayanak:</b> LiveKit bu bilgisayarda denendi (bölüm 8); geri kalanı belgelerin ve kaynakların okunmasına dayanıyor, rakamların bir kısmı hesap
+(bölüm 17). Hukuki görüş değildir; satıştan önce kullanılan bileşenlerin lisans listesi bir hukukçuya gösterilmeli.</p>
+</section>
+
+<nav class="toc card">
+  <a href="#ozet">Özet</a>
+  <a href="#istek">1. İstek, şartlar ve varsayımlar</a>
+  <a href="#slack">2. Slack'in parçaları ve nasıl çalıştığı</a>
+  <a href="#varyok">3. Bugünkü üründe ne var, ne yok</a>
+  <a href="#urun">4. Ürün yapısı: ayrı ürün mü, modül mü</a>
+  <a href="#satis">5. Satış şartı ve lisanslar</a>
+  <a href="#sohbet">6. Sohbet</a>
+  <a href="#kanal">7. Gerçek zamanlı kanal</a>
+  <a href="#toplanti">8. Toplantı</a>
+  <a href="#vt">9. Veritabanı</a>
+  <a href="#app">10. Uygulama ve bildirim: masaüstü, mobil</a>
+  <a href="#mimari">11. Mimari taslak</a>
+  <a href="#kurallar">12. Ürünün kurallarıyla sürtüşen noktalar</a>
+  <a href="#sira">13. Sıra</a>
+  <a href="#risk">14. Riskler</a>
+  <a href="#kararlar">15. Kararlar</a>
+  <a href="#gecmis">16. Öneri nasıl değişti</a>
+  <a href="#tahmin">17. Doğrulanmayanlar ve tahminler</a>
+  <a href="#kaynak">18. Kaynaklar</a>
+</nav>
+
+<h2 id="istek">1. İstek, şartlar ve varsayımlar</h2>
+<table>
+<tr><th>Tarih</th><th>Söylenen</th><th>Nerede ele alındı</th></tr>
+<tr><td>13 Ekim</td><td>Slack benzeri bir yapı; şirketler kendi sunucularına kuracak; backend yine bu ürün; toplantı yapılabilecek, istenirse bir URL paylaşılarak
+    toplantı başlatılacak; bir uygulama ve backend gerekiyor; ayrı ürün mü olsun, bu ürüne bağlı mı</td><td>Bölüm 2–4, 6, 8, 10</td></tr>
+<tr><td>13 Ekim</td><td>"Parayla satacağım; üstünde geliştirme dahil her şeyi yapabilmeliyim. Kendi ürünüm olmalı ya da bütün kod bende olmalı. Hiçbir yere ek ücret
+    ödeyemem." Uymayanların yanına açıkça yazılsın</td><td>Bölüm 5 ve her konunun tablosu</td></tr>
+<tr><td>13 Ekim</td><td>Kullanıcı başına ücret alanlar da uymaz; tamamen kendi yazdığımız durumlar da incelensin</td><td>Bölüm 5, 6, 8</td></tr>
+<tr><td>13 Ekim</td><td>Şu anda SQL Server, ileride PostgreSQL. "İki veritabanına uyacak şekilde olsun; ileride geçeceğiz, şimdi geçmeyeceğiz"</td><td>Bölüm 9</td></tr>
+<tr><td>13 Ekim</td><td>"Google Meet tarayıcıda toplantı yapabiliyor; bizim de yapmamız gerek. Maliyeti nedir, kaç kişi desteklenir"</td><td>Bölüm 8</td></tr>
+<tr><td>14 Ekim</td><td>Google ve Apple hesaplarımız var sayılsın. "Müşteri de mobil uygulamasını istiyorsa o da yüklemeli; bizim kendi ürünümüz de olacak"</td><td>Bölüm 10</td></tr>
+</table>
+<p><b>Varsayımlarım</b> (yanlış olan varsa rapor ona göre değişir):</p>
+<ul>
+  <li>Bir kurulum bir şirkettir. Slack'teki "workspace" kavramına gerek yok; şirket = kurulum.</li>
+  <li>Sohbetin kullanıcıları ürünün kişileridir (<code>Users</code>, pozisyon, departman).</li>
+  <li>Müşteri sunucuları çoğunlukla Windows + SQL Server; bir kısmının ağı internete kapalı.</li>
+  <li>Toplantıya şirket dışından biri de bağlantıyla girebilmeli (misafir).</li>
+  <li>Ölçek: onlarca ile birkaç bin kullanıcı arası şirketler; on binler değil.</li>
+</ul>
+
+<h2 id="slack">2. Slack'in parçaları ve nasıl çalıştığı</h2>
+<table>
+<tr><th>Parça</th><th>Ne işe yarar</th><th>Bizde ne zaman</th></tr>
+<tr><td>Kanal (açık / özel)</td><td>Konuya ya da ekibe göre sürekli sohbet odası</td><td>İlk sürüm</td></tr>
+<tr><td>Doğrudan mesaj (bire bir, küçük grup)</td><td>Kişiler arası yazışma</td><td>İlk sürüm</td></tr>
+<tr><td>Mesaj: yaz, düzenle, sil, bağlantı, satır sonu</td><td>Temel yazışma</td><td>İlk sürüm (düz metin; ürünün bugünkü kuralı)</td></tr>
+<tr><td>@mention, okunmamış sayısı, "nerede kalmıştım"</td><td>Kişiyi çağırma; neyi okumadığını bilme</td><td>İlk sürüm</td></tr>
+<tr><td>Thread (yanıt dizisi)</td><td>Bir mesajın altında yan konuşma</td><td>İkinci adım</td></tr>
+<tr><td>Tepki (emoji), sabitleme</td><td>Hızlı geri bildirim; önemli mesajı öne alma</td><td>İkinci adım</td></tr>
+<tr><td>Dosya paylaşımı</td><td>Her tür dosya, önizleme</td><td>İkinci adım (genel dosya türleri ön koşul)</td></tr>
+<tr><td>Arama</td><td>Mesajlarda kelimeyle arama</td><td>İkinci adım (mevcut tam metin altyapısı)</td></tr>
+<tr><td>Çevrimiçi durumu, "yazıyor…"</td><td>Karşıdaki orada mı</td><td>Üçüncü adım</td></tr>
+<tr><td>Bildirim (masaüstü, e-posta, mobil)</td><td>Uygulama kapalıyken haber verme</td><td>Üçüncü adım</td></tr>
+<tr><td>Kullanıcı grupları (@satis)</td><td>Bir grubu birden çağırma</td><td class="ok">Bizde hazır: pozisyon ve departman</td></tr>
+<tr><td>Huddle / arama (ses, görüntü, ekran)</td><td>Kanalda ya da doğrudan mesajda anında görüşme. Ücretsiz Slack'te 2 kişi; ücretlide 50 kişi, en çok 25'i görüntülü</td><td>Toplantı adımı</td></tr>
+<tr><td>Bağlantıyla toplantı, misafir</td><td>URL'yi alan katılır</td><td>Toplantı adımı</td></tr>
+<tr><td>Webhook, bot, slash komutu</td><td>Başka sistemlerin sohbete yazması; sohbetten iş başlatma</td><td>Sonra (bizde asıl değeri: süreç ve iş bildirimleri)</td></tr>
+<tr><td>Workflow Builder</td><td>Sohbetten basit iş akışı</td><td class="ok">Gerek yok: ürünün kendisi bu</td></tr>
+<tr><td>Şirketler arası kanal, canvas, klipler, yapay zekâ özetleri</td><td>—</td><td>Yok</td></tr>
+</table>
+<h3>Slack arka planda nasıl çalışıyor (kendi mühendislik yazısından)</h3>
+<ul>
+  <li>İstemci her işlemi (mesaj gönder, kanal aç) normal bir <b>API isteğiyle</b> yapar; kayıt veritabanına yazılır.</li>
+  <li>Her istemci sunucuya <b>tek bir kalıcı WebSocket</b> açar. Bu bağlantı yalnız haber taşır: "şu kanala mesaj geldi", "şu kişi yazıyor".</li>
+  <li>Bağlantıyı tutan, kanal başına dağıtımı yapan ve çevrimiçi durumunu bellekte tutan sunucular ayrı servislerdir. Slack bunu on milyonlarca
+      bağlantı için böyle böldü; bizim ölçeğimizde hepsi tek süreçte olur.</li>
+</ul>
+<p><b>Bize kalan dersler:</b> (1) yazma yolu hep API + veritabanı; (2) WebSocket yalnız haber verir, karar vermez; (3) bağlantı kopunca istemci kaldığı
+yerden API ile tamamlar; (4) çevrimiçi durumu saklanmaz, bellekte durur. Dördü de ürünün bugünkü kurallarıyla uyumlu.</p>
+
+<h2 id="varyok">3. Bugünkü üründe ne var, ne yok</h2>
+<table>
+<tr><th>Parça</th><th>Bugün</th><th>Sohbet ve toplantı için</th></tr>
+<tr><td>Kişi, pozisyon, departman</td><td class="ok">Var</td><td>Aynen kullanılır; kullanıcı ikinci kez tanımlanmaz</td></tr>
+<tr><td>"Kim" listeleri (<code>Assignments</code> / <code>Assignees</code>)</td><td class="ok">Var</td><td>Kanal üyeliği kişi / pozisyon / departmanla verilebilir: "Satış departmanındaki herkes bu kanalda". Slack'te olmayan bir üstünlük</td></tr>
+<tr><td>Aktörler (<code>Actors</code>)</td><td class="ok">Var</td><td>Mesajı yazan: kişi; ileride bot / webhook ve misafir yeni aktör türleri</td></tr>
+<tr><td>İzin kuralları (<code>Permissions</code>, kapsamlı)</td><td class="ok">Var</td><td>Kanal açma, toplantı başlatma, misafir bağlantısı verme</td></tr>
+<tr><td>Dosyalar (<code>Files</code> + <code>IFileStore</code>, imzalı bağlantı)</td><td class="warn">Var, yalnız görsel</td><td>Her tür dosya gerekir (README Yapılacaklar 17)</td></tr>
+<tr><td>Denetim kaydı (<code>AuditLogs</code>)</td><td class="ok">Var</td><td>Kanal ve ayar değişiklikleri; mesajlar kendi kaydıdır</td></tr>
+<tr><td>Tam metin arama</td><td class="ok">Var</td><td>Mesaj araması aynı altyapıyla</td></tr>
+<tr><td>Arka plan çalıştırıcı (<code>TimerRunner</code>)</td><td class="ok">Var</td><td>Saklama süresi dolan mesajların silinmesi, e-posta özetleri</td></tr>
+<tr><td>Kilit (<code>IAppLocks</code>)</td><td class="ok">Var</td><td>Kanal içi sıra numarası (işin <code>Number</code>'ı gibi)</td></tr>
+<tr><td>Güncelleme paketi, migration zinciri</td><td class="ok">Var</td><td>Modül aynı paketle gelir</td></tr>
+<tr><td>Giriş ve oturum</td><td class="bad">Yok (kullanıcı üstten seçiliyor)</td><td><b>Şart.</b> Kalıcı bağlantı, misafir bağlantısı ve bildirim kimliksiz olmaz</td></tr>
+<tr><td>Gerçek zamanlı kanal</td><td class="bad">Yok</td><td><b>Şart.</b> Çekirdeğe eklenir; ana sayfa ve pano da yararlanır</td></tr>
+<tr><td>Bildirim (tarayıcı, e-posta, mobil)</td><td class="bad">Yok</td><td>Şart; "Waiting for me" ve iş atamaları da aynı yoldan haber verir</td></tr>
+<tr><td>Müşteride HTTPS ve sertifika kurulum yolu</td><td class="warn">Geliştirmede var</td><td>Toplantı için şart: tarayıcı kamera ve mikrofonu yalnız güvenli bağlantıda açar</td></tr>
+<tr><td>Çok sunucuda çalışma</td><td class="warn">Kısmen düşünülmüş</td><td>Kalıcı bağlantıların sunucular arası dağıtımı sonra</td></tr>
+</table>
+
+<h2 id="urun">4. Ürün yapısı: ayrı ürün mü, modül mü</h2>
+<table>
+<tr><th>Ölçüt</th><th class="pick">A. Aynı platformun modülü, aynı veritabanı <span class="tag">öneri</span></th><th>B. Ayrı ürün, ayrı veritabanı</th><th>C. Aynı platform, sohbet tabloları ayrı veritabanında</th></tr>
+<tr><td>Kişi ve organizasyon</td><td class="pick">Tek kaynak; gerçek FK</td><td>İkinci kullanıcı dizini; eşitleme gerekir</td><td>Tek kaynak ama FK kurulamaz, kodla korunur</td></tr>
+<tr><td>Giriş, izin, dosya, denetim, yönetim ekranları</td><td class="pick">Bir kez yazılır</td><td class="bad">İki kez yazılır</td><td>Bir kez yazılır</td></tr>
+<tr><td>Kurulum ve güncelleme</td><td class="pick">Tek paket, tek migration zinciri</td><td>İki ürün, iki güncelleme, sürüm uyumu</td><td>Tek paket; iki bağlantı cümlesi, iki zincir</td></tr>
+<tr><td>Süreç ve iş takibiyle bağ</td><td class="pick">Doğrudan: iş atanınca mesaj, işin altında tartışma, işten toplantı</td><td>Yalnız API / webhook ile; gecikmeli ve kırılgan</td><td>Servis içinden olur; tek transaction olmaz</td></tr>
+<tr><td>Veri büyümesi</td><td class="pick warn">Aynı veritabanı büyür (bölüm 9)</td><td>Ayrı sınır</td><td>Ayrı sınır</td></tr>
+<tr><td>Yedek ve geri yükleme</td><td class="pick">Tek yedek, tutarlı</td><td>İki ayrı yedek</td><td>İki yedek; aynı ana ait olmaları gerekir</td></tr>
+<tr><td>Yalnız sohbet isteyen müşteri</td><td class="pick">Aynı paket, öteki modüller kapalı</td><td class="ok">Doğal</td><td>A ile aynı</td></tr>
+<tr><td>Bir modülün yükü ötekini etkiler mi</td><td class="pick warn">Aynı süreç ve veritabanı; büyük müşteride sohbet rolü ayrı sunucu örneğine alınabilir</td><td class="ok">Etkilemez</td><td>Kısmen</td></tr>
+<tr><td>Geliştirme maliyeti</td><td class="pick ok">En düşük</td><td class="bad">En yüksek</td><td>Orta</td></tr>
+</table>
+<p><b>Öneri A.</b> Gerekçe ürünün kendi kurallarında: bilgi tek yerde durur, kişi her yerde <code>UserId</code> ile bağlanır, müşteri tek paketi günceller.
+İş takibinde aynı soru soruldu ve "çekirdeğin üstüne, benim tablolarımla" kararı verildi. Satışta ayrı ürün gibi sunmak teknik ayrımı gerektirmez:
+modül bir ayarla açılır ya da kapanır (menüde çıkmaz, uçları kapalıdır); "yalnız sohbet", "yalnız süreç" ya da hepsi aynı kurulumdur.</p>
+<p><b>C'ye ne zaman dönülür:</b> bir müşteride mesaj hacmi veritabanı sınırını ya da yedek süresini zorlarsa. Bunu sonradan yapabilmek için bugün gereken
+tek şey sınırı temiz tutmak: sohbet tabloları çekirdeğe yalnız birkaç noktadan bağlanır (kişi, aktör, dosya, "kim" listesi) ve sohbet kodu kendi klasöründe durur.</p>
+
+<h2 id="satis">5. Satış şartı ve lisanslar</h2>
+<p class="small">Bu bölüm şartı ve lisans türlerini tanımlar. Tek tek bileşenlerin sonucu kendi konusunun tablosunda, bileşenin yanında yazıyor:
+sohbet ürünleri bölüm 6'da, medya sunucuları bölüm 8'de, veritabanı bölüm 9'da, uygulama ve bildirim bölüm 10'da.</p>
+<h3>Şart, dört maddeyle</h3>
+<ol>
+  <li><b>Satış:</b> ürünün parçası olarak, kendi adımla ve parayla müşteriye verebilmeliyim.</li>
+  <li><b>Kod bende:</b> ya kendi yazdığım kod, ya da kaynağının tamamı elimde olan ve değiştirebildiğim kod. Yalnız derlenmiş dosya ya da başkasının
+      sunucusunda çalışan servis bunu karşılamaz.</li>
+  <li><b>Kapalı tutabilirim:</b> yaptığım değişikliği ve kendi kodumu kimseye açmak zorunda değilim.</li>
+  <li><b>Ücret yok:</b> lisans ücreti, ücretli sürüme kilitli özellik ya da ücretli servis yok. Kullanıcı başına ücret alan her şey uymaz.</li>
+</ol>
+<h3>Lisans türleri bu şarta göre</h3>
+<table>
+<tr><th>Lisans</th><th>Satış</th><th>Kod bende</th><th>Kapalı tutabilirim</th><th>Sonuç</th></tr>
+<tr><td>MIT, ISC, BSD 3, PostgreSQL Lisansı</td><td>Evet</td><td>Evet</td><td>Evet</td><td class="ok"><b>UYAR.</b> Tek yükümlülük: telif bildirimi ve lisans metni ürün paketinde durur</td></tr>
+<tr><td>Apache 2.0</td><td>Evet</td><td>Evet</td><td>Evet</td><td class="ok"><b>UYAR.</b> Ek olarak: bileşenin NOTICE dosyası taşınır, değiştirilen dosyada değişiklik belirtilir. Ad ve logo izni vermez</td></tr>
+<tr><td>LGPL</td><td>Evet</td><td>Evet</td><td class="bad">Hayır</td><td class="bad"><b>UYMUYOR.</b> Bileşenin kendisinde yaptığın değişikliği aynı lisansla vermek zorundasın (ayrı duran kendi kodun kapalı kalır)</td></tr>
+<tr><td>GPL v3</td><td>Evet, kaynağıyla</td><td>Evet</td><td class="bad">Hayır</td><td class="bad"><b>UYMUYOR.</b> Değişiklik ve onunla tek program olan kod açılır</td></tr>
+<tr><td>AGPL v3</td><td>Evet, kaynağıyla</td><td>Evet</td><td class="bad">Hayır</td><td class="bad"><b>UYMUYOR.</b> GPL'e ek: ağ üzerinden kullandırınca da kaynağı vermek zorundasın</td></tr>
+<tr><td>Ticari lisans, ücretli sürüm, "kaynağı görülebilir" lisanslar (RSAL, SSPL)</td><td>Koşullu</td><td>Kısmen ya da hayır</td><td>Koşullu</td><td class="bad"><b>UYMUYOR.</b> Ücret ya da kullanım kısıtı</td></tr>
+</table>
+<h3>Kullanıcı başına ücret alanlar (hepsi UYMUYOR)</h3>
+<table>
+<tr><th>Ne</th><th>Ücret</th><th>Kim öder</th></tr>
+<tr><td>Zulip mobil bildirim servisi</td><td>10 kullanıcıdan sonra kullanıcı başına aylık 3,50 $ (Basic); Business 6,67–8 $</td><td>Kuran şirket</td></tr>
+<tr><td>Mattermost ve Rocket.Chat ücretli sürümleri</td><td>Kullanıcı başına abonelik (tutar bu araştırmada alınmadı)</td><td>Kuran şirket</td></tr>
+<tr><td>SQL Server (sunucu + erişim lisansı modeli)</td><td>Veritabanına dokunan her kullanıcı ya da cihaz için lisans; uygulama üzerinden dolaylı erişim de sayılır (bölüm 9)</td><td>Müşteri</td></tr>
+<tr><td>Hazır hizmetler (Slack, Teams, Google Meet)</td><td>Kullanıcı başına abonelik; karşılaştırma için</td><td>—</td></tr>
+</table>
+<p>Kendi yazdığımız her şeyde ve uyan hazır bileşenlerde kullanıcı başına hiçbir ücret yok: kaç kullanıcı olursa olsun bedel sıfır.</p>
+<h3>Konulara dağılmayan yardımcı bileşenler</h3>
+<table>
+<tr><th>Bileşen</th><th>Lisans</th><th>Sonuç</th></tr>
+<tr><td>.NET, ASP.NET Core, EF Core</td><td>MIT</td><td class="ok"><b>UYAR</b></td></tr>
+<tr><td>coturn (aktarma sunucusu)</td><td>BSD 3</td><td class="ok"><b>UYAR</b></td></tr>
+<tr><td>Valkey (Redis'in çatalı)</td><td>BSD 3</td><td class="ok"><b>UYAR.</b> Yalnız çok sunuculu kurulumda ya da LiveKit'in kayıt bileşeninde gerekir</td></tr>
+<tr><td>Redis (7.4 ve sonrası)</td><td>RSALv2 / SSPLv1; Redis 8'de ek seçenek AGPLv3</td><td class="bad"><b>UYMUYOR.</b> Yerine Valkey</td></tr>
+<tr><td>SIPSorcery (.NET için WebRTC kitaplığı)</td><td>BSD 3 + belirli kuruluşlara kullanımı yasaklayan ek madde</td><td class="bad"><b>UYMUYOR.</b> Standart dışı madde; kimin kullanacağını bilmeden müşteriye dağıtmak hukuki belirsizlik. Zaten gerekmiyor</td></tr>
+<tr><td>TLS sertifikası</td><td>—</td><td class="ok"><b>UYAR.</b> Let's Encrypt ya da şirketin kendi sertifika otoritesi; ücretsiz</td></tr>
+<tr><td>Windows Server (müşterinin)</td><td>Microsoft; kapalı kod</td><td class="warn">Harfiyen <b>UYMUYOR</b>; bize ücret çıkarmaz. Müşterinin mevcut lisansı; kullanıcı ya da cihaz başına erişim lisansı modeli var. .NET Linux'ta da çalışır</td></tr>
+</table>
+<h3>Satarken yükümlülükler (uyan lisanslar için; hiçbiri ücret ya da kod açma istemez)</h3>
+<ol>
+  <li>Kullanılan her bileşenin lisans metni ve telif bildirimi ürün paketine konur (tek bir "üçüncü taraf bildirimleri" dosyası; <code>release/</code> altında tutulur ve pakete girer).</li>
+  <li>Apache 2.0 bileşenlerde: NOTICE dosyası varsa içeriği taşınır; değiştirdiğimiz dosyada değiştirdiğimiz belirtilir.</li>
+  <li>Bileşenin adı ve logosu ürün adı gibi kullanılmaz. "… ile çalışır" demek serbest; kendi markamızla satarız.</li>
+  <li>Bileşenler garantisiz gelir; müşteriye karşı sorumluluk bizdedir.</li>
+</ol>
+<h3>Kodun gerçekten bizde olması için (hazır bir bileşen kullanılınca)</h3>
+<ol>
+  <li>Kullandığımız sürümün kaynağı, bağımlılıklarıyla birlikte kendi depomuza kopyalanır.</li>
+  <li>En az bir kez kaynaktan kendimiz derleriz; müşteriye bizim derlediğimiz dosya gider.</li>
+  <li>Sürüm sabitlenir; yükseltmeden önce lisans dosyasına bakılır.</li>
+  <li>Lisans ileride değişirse elimizdeki sürüm aynı lisansla kalır; kendi kopyamızla devam ederiz.</li>
+</ol>
+
+<h2 id="sohbet">6. Sohbet</h2>
+<h3>Hazır sohbet ürünleri</h3>
+<table>
+<tr><th>Ürün</th><th>Dil / veritabanı</th><th>Lisans</th><th>Ücretsiz sürümün durumu (2025–2026)</th><th>Toplantı</th><th>Satış şartı</th></tr>
+<tr><td><b>Mattermost</b></td><td>Go + React / PostgreSQL</td><td>Kaynak AGPLv3; derlenmiş Team Edition MIT; Entry ve ücretliler ticari lisans</td>
+    <td class="warn">Ekim 2025'te yeni ücretsiz sürüm "Entry": tüm kanallarda toplam 10.000 mesaj geçmişi, ayda 10.000 mobil bildirim, 40 dakikalık arama.
+    Team Edition duruyor ama "250 etkin kullanıcının altı" için; v11'de GitLab SSO çıkarıldı</td>
+    <td>Calls eklentisi: ücretsizde bire bir; grup araması ücretli; kayıt Enterprise</td>
+    <td class="bad"><b>UYMUYOR.</b> Kaynak AGPLv3: üstünde yaptığın değişikliği açmak zorundasın; MIT olan yalnız onların derlediği dosya. Ücretsiz sürüm sınırlı,
+    ücretlisi kullanıcı başına; adı izinsiz kullanılamaz</td></tr>
+<tr><td><b>Rocket.Chat</b></td><td>Node.js / MongoDB</td><td>Çekirdek MIT; <code>ee</code> klasörleri ticari</td>
+    <td class="warn">Starter en çok 50 kullanıcı. Community aynı anda 100 bağlı kullanıcı, ayda 10.000 mobil bildirim; kendi sayfası "kritik işlerde üretime uygun değil" diyor</td>
+    <td>Kendi medya sunucusu yok; Jitsi ya da BigBlueButton'a bağlanır</td>
+    <td class="bad"><b>UYMUYOR</b> (olduğu gibi). Kullanıcı sınırı var; kurumsal özellikler ticari lisanslı; ücretli planlar kullanıcı başına. Yalnız MIT kısmını çatallarsan
+    lisans engeli kalmaz; o zaman Node.js + MongoDB tabanlı bir ürünü tek başına sürdürürsün</td></tr>
+<tr><td><b>Zulip</b></td><td>Python (Django) / PostgreSQL</td><td>Apache 2.0</td>
+    <td class="ok">Kendi sunucunda ücretsiz plan "tüm özellikler" diyor</td>
+    <td>Kendi medya sunucusu yok; Jitsi / BigBlueButton / Zoom bağlantısı ekler</td>
+    <td class="warn">Yazılım <b>UYAR</b>. Mobil bildirim servisi <b>UYMUYOR</b> (kullanıcı başına ücret). Başka dil ve veritabanı: ürünün parçası olmaz, yanında ayrı bir ürün olur</td></tr>
+<tr><td><b>Matrix (Synapse) + Element</b></td><td>Python + Rust / PostgreSQL</td><td>Kasım 2023'te Apache 2.0'dan AGPLv3'e geçti; ücretli ticari lisans ayrı</td>
+    <td class="warn">Federasyon ve uçtan uca şifreleme için tasarlanmış; kurulumu ağır (topluluk dağıtımının Kubernetes istediği bildiriliyor)</td>
+    <td>Element Call: LiveKit üstünde</td>
+    <td class="bad"><b>UYMUYOR.</b> AGPLv3; kapalı tutmak için Element'in ücretli lisansı gerekir</td></tr>
+<tr><td><b>Nextcloud Talk</b></td><td>PHP / Nextcloud'un veritabanı</td><td>AGPLv3</td>
+    <td>Nextcloud'un parçası; tek başına kullanılmaz</td>
+    <td>Ek sunucu olmadan pratikte 4–5 kişi; ek medya sunucusuyla 30–50 ve üstü</td>
+    <td class="bad"><b>UYMUYOR.</b> AGPLv3</td></tr>
+<tr><td><b>Campfire</b> (37signals)</td><td>Ruby on Rails / SQLite</td><td>MIT (Ağustos 2025'te açıldı)</td>
+    <td class="ok">Sınırsız. Odalar, doğrudan mesaj, dosya, arama, mention, bot API; thread ve toplantı yok. Tek kapsayıcı</td>
+    <td>Yok</td>
+    <td class="ok"><b>UYAR.</b> Ama başka dil ve veritabanı</td></tr>
+</table>
+<p class="small">.NET tarafında hazır bir Slack benzeri bulunmadı; bilinen tek örnek JabbR (SignalR) yıllardır geliştirilmiyor, geri kalanlar öğretici örnekler.</p>
+<h3>Neden hazır almıyoruz</h3>
+<ul>
+  <li><b>İkinci yığın.</b> Hepsi başka bir dil ve başka bir veritabanı. Müşteri SQL Server'ın yanına ikinci bir veritabanı kurar; biz Go / Node / Python kodu bakmak zorunda kalırız.</li>
+  <li><b>İkinci kullanıcı dizini.</b> Kişi, pozisyon ve departman iki yerde durur; her değişiklik eşitlenmek zorunda.</li>
+  <li><b>Lisans ve sınır riski.</b> Mattermost ücretsiz sürümünü (Ekim 2025), Rocket.Chat kullanıcı sınırlarını, Element lisansını (Kasım 2023) tek kararla değiştirdi.</li>
+  <li><b>Görünüm ve bütünlük.</b> Arayüz onların; iş ve süreçle bağ yalnız webhook düzeyinde kalır.</li>
+</ul>
+<h3>Onlardan ne alırız</h3>
+<ul>
+  <li><b>Mattermost:</b> veri modeli (kanal, üye ve "nereye kadar okudu", mesaj ve thread, tepki, dosya) ve "API ile yaz, WebSocket ile haber al" biçimi.</li>
+  <li><b>Zulip:</b> her mesajın bir konusu olması. Thread'e alternatif; karar noktası (K9).</li>
+  <li><b>Campfire:</b> dar kapsamın yeterli olabildiğinin kanıtı; ilk sürüm için iyi bir sınır çizgisi.</li>
+  <li><b>Slack:</b> bağlantı mimarisi ve arayüz dili.</li>
+</ul>
+<h3>Kendimiz ne yazarız</h3>
+<p class="small">Büyüklük ölçüsü iş takibinden: Faz 2 (backlog ve sprint) = orta, Faz 1 (proje, pano, iş sayfası) = büyük. Yaslandığımız: .NET (MIT; WebSocket, çerezli
+oturum, parola özetleme, şifreleme, şirket dizinine ve tek oturuma bağlanma hazır), tarayıcı (müşterinin ortamı) ve veritabanı. Üçüncü taraf kitaplık girmez.</p>
+<table>
+<tr><th>Parça</th><th>İçinde ne var</th><th>Büyüklük</th><th>Zor yanı</th></tr>
+<tr><td>Giriş ve oturum</td><td>Yerel hesap, parola, çerezli oturum, çıkış, parola değiştirme ve sıfırlama, hesap kilitleme; kalıcı bağlantıda kimlik; oturum olaylarının kaydı. Sonra: şirket dizini ve tek oturum</td><td>Orta</td><td>Güvenlik ayrıntıları; bugünkü kullanıcı seçicinin yerine geçmesi</td></tr>
+<tr><td>Gerçek zamanlı merkez</td><td>Bölüm 7</td><td>Küçük–orta</td><td>Sıra ve kaçan olay (çözüm: kanal içi sıra numarası)</td></tr>
+<tr><td>Kanal, doğrudan mesaj, mesaj</td><td>Tablolar, tek yazma kapısı, üyelik ("kim" listesi), görme kuralı; ekran: kanal listesi, mesaj akışı, yazma kutusu, geriye doğru yükleme</td><td>Büyük</td><td>Akışın hızlı kalması (parça parça yükleme, dizin)</td></tr>
+<tr><td>Okunmamış ve mention</td><td>"Nereye kadar okudum" işareti, sayılar; @kişi, @kanal, pozisyon ve departman çağırma</td><td>Orta</td><td>Sayıların ucuz hesaplanması</td></tr>
+<tr><td>Thread, tepki, sabitleme, düzenleme ve silme</td><td>—</td><td>Orta</td><td>Kural kararları (bölüm 12)</td></tr>
+<tr><td>Dosya</td><td>Genel dosya türleri (çekirdek), mesaja ek; görsel önizleme zaten var</td><td>Küçük–orta</td><td>Tür ve boyut denetimi</td></tr>
+<tr><td>Arama</td><td>Mevcut tam metin altyapısı + görme kuralı</td><td>Küçük</td><td>—</td></tr>
+<tr><td>Bildirim</td><td>Uygulama içi, tarayıcı bildirimi, e-posta özeti, tercihler ve sessize alma (bölüm 10)</td><td>Orta</td><td>"Kim ne zaman rahatsız edilir" kuralları</td></tr>
+<tr><td>Çevrimiçi ve "yazıyor"</td><td>Bellekte, süreli; saklanmaz</td><td>Küçük</td><td>—</td></tr>
+<tr><td>Yönetim</td><td>Kanal yönetimi, saklama süresi, dışa aktarım, denetim kaydı</td><td>Orta</td><td>—</td></tr>
+</table>
+<p><b>Toplam:</b> iş takibinin tamamından (beş faz) biraz büyük. Hepsi bilinen yöntemlerle yapılır ve satış şartının dört maddesini koşulsuz karşılar.</p>
+<p><b>Kendimiz yazınca uzun süre olmayacaklar:</b> zengin metin düzenleyici, bağlantı önizlemesi, GIF ve çıkartma, sesli / görüntülü klip, yüzlerce hazır
+entegrasyon, şirketler arası kanal. Slack ve Mattermost bunları yıllarda biriktirdi.</p>
+
+<h2 id="kanal">7. Gerçek zamanlı kanal</h2>
+<table>
+<tr><th></th><th class="pick">Düz WebSocket <span class="tag">öneri</span></th><th>SignalR</th><th>Server-Sent Events</th></tr>
+<tr><td>Tarayıcı tarafı</td><td class="pick ok">Tarayıcının kendi <code>WebSocket</code>'i; kitaplık yok</td><td class="warn"><code>@microsoft/signalr</code> kitaplığı</td><td class="ok">Tarayıcının kendi <code>EventSource</code>'u</td></tr>
+<tr><td>Yön</td><td class="pick">İki yönlü</td><td>İki yönlü</td><td>Yalnız sunucudan istemciye</td></tr>
+<tr><td>Yeniden bağlanma, gruplar</td><td class="pick">Biz yazarız (küçük)</td><td class="ok">Hazır</td><td>Yeniden bağlanma hazır</td></tr>
+<tr><td>Çok sunucu</td><td class="pick">Kendi küçük arayüzümüzün arkasında: önce bellek içi; gerekince Valkey, ya da PostgreSQL'de veritabanının kendi haberleşmesi (bölüm 9)</td><td>Resmî yol Redis; SQL Server için yalnız üçüncü taraf paket; yapışkan oturum ister</td><td>Düz WebSocket ile aynı</td></tr>
+<tr><td>Satış şartı</td><td class="pick ok">Uyar: kendi kodumuz</td><td class="ok">Uyar (MIT); gerek yok</td><td class="ok">Uyar: kendi kodumuz</td></tr>
+<tr><td>Ürün kuralına uyum</td><td class="pick ok">Tam</td><td class="warn">Bağımlılık istisnası</td><td class="ok">Tam</td></tr>
+</table>
+<p><b>Öneri:</b> düz WebSocket ve çekirdekte küçük bir "gerçek zamanlı merkez": bağlantı kaydı, kimlik, kalp atışı, kişiye ve kanala dağıtım, yavaş istemcide
+kuyruk sınırı, çok sekme. Kurallar: yazma hep API ucundan; WebSocket yalnız olay taşır ("şu kanalda şu sıra numaralı mesaj", "yazıyor", "çevrimiçi"); bağlantı kopunca
+istemci son gördüğü sıra numarasından sonrasını API'den ister. Böylece WebSocket hiç çalışmasa bile ürün doğru kalır, yalnız gecikmeli olur.</p>
+<p class="small">Microsoft'un kendi notu: kalıcı bağlantılar sunucunun bağlantı ve bellek kaynağını tutar; yük artınca gerçek zamanlı işi ayrı sunucuda çalıştırmak
+önerilir. Bizim ölçeğimizde tek süreç yeter; büyük müşteride aynı uygulama "gerçek zamanlı" rolüyle ikinci örnek olarak açılır.</p>
+
+<h2 id="toplanti">8. Toplantı</h2>
+<div class="card verdict">
+<b>Kısa cevap.</b> Tarayıcıda toplantıyı yapabiliriz; tarayıcı tarafında Google Meet ile aramızda fark yok. Kalabalık toplantıyı mümkün kılan arkadaki medya
+sunucusudur: onu sıfırdan yazamayız, açık kaynak olanı ürünün yanına koyarız. Hedef 50 kişilik toplantı (ilk öneri 100'dü; fazla bulundu). Aday yine LiveKit; Galène kendi rakamıyla ~40 kişide kalıyor.
+Toplantı ekranı ve toplantı kuralları tamamen bizim kodumuz olur.
+</div>
+
+<h3>Google Meet bunu nasıl yapıyor, biz nasıl yaparız</h3>
+<table>
+<tr><th>Parça</th><th>Google Meet</th><th>Bizde</th></tr>
+<tr><td>Tarayıcı</td><td>WebRTC; eklenti ve kurulum yok</td><td class="ok">Aynısı. Kamera, mikrofon, ekran paylaşımı, kodlama, yankı engelleme tarayıcıdan gelir</td></tr>
+<tr><td>Medyayı dağıtan sunucu</td><td>Google'ın veri merkezlerindeki medya sunucuları; ses ve görüntü oraya gider</td><td>Müşterinin kendi sunucusunda çalışan açık kaynak medya sunucusu</td></tr>
+<tr><td>Kalabalık toplantı</td><td>Sunucu yalnız "en ilgili" katılımcıları iletir (ekran paylaşan, en son konuşan)</td><td>Aynı yöntem: ekranda görünen kareler iletilir, görünmeyenler durdurulur</td></tr>
+<tr><td>Farklı hatlara uyum</td><td>Her katılımcı görüntüsünü birkaç kalitede gönderir; sunucu alıcıya uygun olanı seçer</td><td>Aynı yöntem (katmanlı yayın); LiveKit'te varsayılan açık</td></tr>
+<tr><td>Güvenlik duvarı</td><td>UDP 3478 ve 19302–19309; kapalıysa TCP 443'e düşer ve kalitenin düşebileceğini söyler</td><td>Aynı düzen: UDP, olmazsa TCP / 443 üzerinden aktarma</td></tr>
+<tr><td>Kişi sınırı</td><td>Plana göre 100 / 150 / 500 / 1.000; toplantı en çok 24 saat</td><td>Sunucu ve hat kadar; plan ya da ücret sınırı yok</td></tr>
+<tr><td>Bedel</td><td>Kullanıcı başına abonelik; veri Google'da</td><td>Ücret yok; veri müşterinin sunucusunda</td></tr>
+</table>
+
+<h3>Kişi sayısını ne belirler</h3>
+<ol>
+  <li><b>Medya sunucusu var mı.</b> Yoksa tarayıcılar birbirine doğrudan bağlanır ve herkes herkese ayrı gönderir: pratik sınır ~4 kişi (önce yükleme hattı yetmez).
+      Varsa herkes akışını sunucuya bir kez gönderir, sunucu dağıtır. Bugünkü bütün toplantı ürünleri böyle çalışır.</li>
+  <li><b>Sunucu yalnız görüneni mi iletiyor.</b> 50 kişilik toplantıda kimse 49 görüntüyü birden izlemez; ekranda 9 kare varsa 9'u iletilir. İletilen akış
+      sayısı "kişi × kişi" yerine "kişi × ekrandaki kare" olur. Kalabalık toplantıyı mümkün kılan budur.</li>
+  <li><b>Katmanlı yayın.</b> Küçük kare düşük kalitede, konuşan yüksek kalitede gider; hattı zayıf olana düşük kalite düşer.</li>
+  <li><b>Hat.</b> Sunucudan çıkan trafik = katılımcı sayısı × katılımcının indirdiği. Çoğu kurulumda ilk dolan budur.</li>
+  <li><b>Aktarma (TURN).</b> Güvenlik duvarı doğrudan ses / görüntü trafiğine izin vermeyince trafik bir aktarma sunucusundan geçer. Kaynaklar oturumların kabaca
+      %10–25'inin buna ihtiyaç duyduğunu, kurumsal ağlarda oranın arttığını söylüyor; en katı ağlar için 443 / TLS üzerinden aktarma gerekir. Her çözümde lazım.</li>
+  <li><b>Katılımcının bilgisayarı.</b> Aynı anda çok görüntü çözmek işlemciyi yorar; bu yüzden ekranda kare sayısı sınırlanır ve sayfalanır.</li>
+</ol>
+
+<h3>Hazır medya sunucuları</h3>
+<table>
+<tr><th>Sunucu</th><th>Ne</th><th>Tek toplantıda kaç kişi</th><th>Kurulum</th><th>Satış şartı</th></tr>
+<tr class="pick"><td><b>LiveKit</b> <span class="tag">aday</span></td><td>Medya sunucusu + istemci kitaplıkları; toplantı ekranı yok</td><td class="ok">Kendi belgesine göre tek sunucuda oda başına ~3.000'e kadar. Ölçümü, 16 çekirdekte: 150 kişi, herkes 720p yayınlıyor ve izliyor → işlemci %85, çıkış ~93 MB/sn. Yalnız ses: 10 konuşmacı + 3.000 dinleyici → %80</td><td>Tek dosya (Windows için indirilebilir), Docker, Kubernetes; aktarma içinde</td><td class="ok"><b>UYAR</b> (Apache 2.0). Bulut sürümüne özel olanlar (gelişmiş gürültü engelleme, analiz paneli, dünya çapı ağ) açık kaynakta yok; onlarsız kullanılır</td></tr>
+<tr><td><b>Galène</b></td><td>Küçük, sade medya sunucusu (Go)</td><td class="warn">Kendi rakamı: 1 çekirdekte ~20, 4 çekirdekte ~40 (yük kişi sayısının karesiyle artar). Az konuşmacılı sunumda çekirdek başına ~300 dinleyici. İstemci akışları türüne göre ister (ses, görüntü, düşük görüntü); <b>kişiye göre seçemez</b>, yani herkes herkesin görüntüsünü alır</td><td>Tek dosya; aktarma ve diske kayıt içinde</td><td class="ok"><b>UYAR</b> (MIT; katkı sözleşmesi yok)</td></tr>
+<tr><td><b>Jitsi Meet</b></td><td>Hazır toplantı ürünü (arayüz dahil)</td><td class="ok">Güncel üst sınır için resmî rakam bulunmadı. Eski bir ölçümü: 4 çekirdekte 33 kişilik toplantının 1.056 akışı, 550 Mbit/sn, işlemci %20 (sınırı işlemci değil hat koyuyor). Kalabalıkta yalnız en son konuşanları iletme ayarı var</td><td>Debian 12+ / Ubuntu 24.04+ paketleri ya da Docker; web, Prosody, Jicofo, videobridge + coturn</td><td class="ok"><b>UYAR</b> (Apache 2.0; Prosody MIT)</td></tr>
+<tr><td>mediasoup</td><td>Medya sunucusu kitaplığı (Node.js / Rust)</td><td>Bir çekirdekte ~500 iletilen akış (kendi rakamı); neyin iletileceğini uygulama seçer</td><td>Sinyalleşme sunucusunu da biz yazarız; Node çalışma zamanı</td><td class="ok"><b>UYAR</b> (ISC). LiveKit'ten daha çok iş</td></tr>
+<tr><td>OpenVidu 3</td><td>LiveKit'in API uyumlu dağıtımı + hazır bileşenler</td><td>LiveKit ile aynı aile</td><td>Tek sunucu (açık sürüm)</td><td>Açık depo <b>UYAR</b> (Apache 2.0); PRO <b class="bad">UYMUYOR</b> (ücretli)</td></tr>
+<tr><td>Janus</td><td>Genel amaçlı WebRTC sunucusu (C)</td><td>—</td><td>Linux; düşük seviye</td><td class="bad"><b>UYMUYOR.</b> GPLv3: üstünde yaptığın değişikliği açmak zorundasın</td></tr>
+<tr><td>BigBlueButton</td><td>Sanal sınıf</td><td>—</td><td class="bad">Ubuntu, başka iş görmeyen sunucu; üretimde en az 8 çekirdek, 16 GB</td><td class="bad"><b>UYMUYOR.</b> LGPL 3.0: bileşende yaptığın değişikliği açarsın; adı ve logosu tescilli</td></tr>
+</table>
+
+<h3>Üç aday yan yana</h3>
+<table>
+<tr><th></th><th class="pick">LiveKit</th><th>Galène</th><th>Jitsi Meet</th></tr>
+<tr><td>Ne verir</td><td class="pick">Medya altyapısı: oda, katılımcı, akış. Arayüz bizde</td><td>Küçük medya sunucusu ve sade bir örnek arayüz</td><td>Bitmiş toplantı uygulaması: kareler, sohbet, el kaldırma, bekleme odası, arka plan</td></tr>
+<tr><td>Bizim yazdığımız</td><td class="pick">Toplantı kaydı, jeton, toplantı ekranının tamamı</td><td>Toplantı kaydı, jeton, toplantı ekranı (istemcisi uyarlanarak)</td><td>Toplantı kaydı ve jeton; ekran onların</td></tr>
+<tr><td>Hazır gelen kod</td><td class="pick">Büyük bir sunucu (Go) ve istemci kitaplığı</td><td>Küçük bir sunucu (Go) ve düz JavaScript istemci kitaplığı</td><td>Dört sunucu bileşeni ve arayüzün tamamı (Java, Kotlin, TypeScript, Lua)</td></tr>
+<tr><td>Sunucu kurulumu</td><td class="pick ok">Tek çalıştırılabilir dosya + bir ayar dosyası; Windows'ta da çalışır</td><td class="ok">Tek dosya; Windows için derleme komutu belgesinde var</td><td class="warn">Linux paketleri ya da Docker. Windows'ta Docker Desktop ile (belgesi var); Docker Desktop 250 çalışanı ya da 10 milyon $ yıllık ciroyu aşan şirkette kullanıcı başına ücretli: <b>UYMUYOR</b>. Ücretsiz yol: ayrı bir Linux sanal makinesi</td></tr>
+<tr><td>Aktarma (TURN)</td><td class="pick ok">İçinde (UDP 3478, TLS 5349 ya da 443)</td><td class="ok">İçinde (1194 TCP / UDP)</td><td>Ayrı: coturn</td></tr>
+<tr><td>Açılacak portlar</td><td class="pick">7880 TCP (vekilin arkasında), 7881 TCP, 50000–60000 UDP ya da tek port 7882 UDP, + aktarma</td><td>8443 TCP, 1194 TCP / UDP, tek porta indirilebilen UDP medya aralığı</td><td>443 TCP, 10000 UDP, 5349 TCP (+ 3478 UDP)</td></tr>
+<tr><td>Kimlik</td><td class="pick">Backend'imizin imzaladığı jeton; sunucu kitaplığı gerekmez</td><td>Parola ya da jeton; dış yetki sunucusu seçeneği</td><td>Backend'imizin imzaladığı jeton (<code>?jwt=</code>)</td></tr>
+<tr><td>Bizim frontend'e giren</td><td class="pick warn"><code>livekit-client</code>: 557 KB (sıkıştırılmış 144 KB); ürünle birlikte barındırılır</td><td class="ok">Düz JavaScript bir dosya (<code>protocol.js</code>); kendi kodumuza katılabilir, kitaplık istisnası gerekmez</td><td class="ok">Hiçbir şey (bağlantı) ya da Jitsi sunucusundan gelen tek betik (iframe)</td></tr>
+<tr><td>Görünüm</td><td class="pick ok">Ürünün kendi tasarımı; kanalın içine gömülebilir</td><td class="ok">Ürünün kendi tasarımı</td><td class="warn">Jitsi'nin arayüzü; ayarla sadeleşir ama bizim değil</td></tr>
+<tr><td>Kalabalık toplantı</td><td class="pick ok">Yalnız görüneni iletme ve kullanılmayan katmanı durdurma hazır</td><td class="bad">Kişiye göre seçim yok: herkes herkesin görüntüsünü alır (50 kişide katılımcı başına 49 görüntü). Bunu önlemek için sunucuyu değiştirmek gerekir</td><td class="ok">Yalnız en son konuşanları iletme hazır</td></tr>
+<tr><td>"Kim toplantıda" bilgisi</td><td class="pick ok">Sunucu haber verir (katıldı, ayrıldı, oda bitti)</td><td>Yönetim API'sinden sorulur</td><td>Tarayıcıdaki olaylardan (iframe ya da kitaplık). Kendi sunucusunda hazır bir sunucu bildirimi bulunamadı: Prosody için Lua ile modül yazmak gerekir. Webhook 8x8'in ücretli barındırılan hizmetinde (JaaS) var</td></tr>
+<tr><td>Bekleme odası, misafir</td><td class="pick">Biz yazarız: jetonu vermeden önce onay</td><td>Biz yazarız</td><td class="ok">Hazır</td></tr>
+<tr><td>Kayıt</td><td class="pick warn">Ayrı bileşen (Egress): Docker, tarayıcı motoru ve Valkey ister</td><td class="ok">İçinde: diske kayıt</td><td class="warn">Jibri: kayıt başına ayrı örnek, 8–12 GB bellek</td></tr>
+<tr><td>Mobil</td><td class="pick">iOS / Android kitaplıkları var; ince kabukta web ekranı da çalışır</td><td>Mobil kitaplık yok; ince kabukta web ekranı</td><td class="ok">Hazır uygulamalar</td></tr>
+<tr><td>Kimin</td><td class="pick">LiveKit şirketi: Nisan 2025'te 45 milyon $, Ocak 2026'da 100 milyon $ yatırım (1 milyar $ değerleme); odağı yapay zekâ ve bulut. Sonraki sürümlerin lisansı değişebilir (elimizdeki sürüm kalır)</td><td>Tek ana geliştirici; NLnet destekliyor; bağımsız güvenlik incelemesinden geçmiş. Uçtan uca şifreleme yok</td><td>8x8 şirketi (halka açık); 2013'ten beri Apache 2.0, 2026'da da düzenli sürüm; ücretli tarafı 8x8'in barındırdığı hizmet (JaaS)</td></tr>
+<tr><td>İlk çalışan sürüme süre</td><td class="pick warn">Daha uzun (toplantı ekranı)</td><td class="warn">Daha uzun (toplantı ekranı)</td><td class="ok">Kısa</td></tr>
+</table>
+
+<h3>LiveKit mi, Jitsi mi (15 Ekim)</h3>
+<p>İkisi de satış şartına uyar (Apache 2.0, ücretsiz, kaynağı elde) ve ikisi de yükü kişi sayısıyla doğru orantılı tutar: yalnız gerekeni iletir, sunucu
+büyüdükçe büyür. Fark yaptıkları işte: <b>Jitsi hazır bir toplantı uygulamasıdır, LiveKit kendi toplantı uygulamanı kurduğun altyapıdır.</b></p>
+<p><b>İnsanlar ne seçiyor</b></p>
+<table>
+<tr><th>İşaret</th><th>LiveKit</th><th>Jitsi</th></tr>
+<tr><td>GitHub (15 Ekim 2026)</td><td>Sunucu: 21.465 yıldız, 2.456 çatal; 2020'den beri. Son sürüm 1.13.10 (14 Ekim 2026)</td><td>Uygulama (jitsi-meet): 30.081 yıldız, 8.080 çatal; 2013'ten beri. Medya sunucusu (videobridge): 3.106 yıldız</td></tr>
+<tr><td>Son yıllarda kim seçti</td><td>Element (Matrix'in görüntülü araması; kendi medya sunucusunu yazmayı bırakıp 2023'te LiveKit'e geçti), OpenVidu 3 (LiveKit'i çatallayıp üstüne kuruldu), OpenAI (ChatGPT'nin sesli kipi), Jitsi'den LiveKit'e geçen barındırma firmaları</td><td>Hazır toplantı odası isteyen kurumlar ve kendi sunucusunu kuranlar; Rocket.Chat ve Zulip toplantı için Jitsi bağlantısı ekliyor</td></tr>
+<tr><td>Arkasındaki şirket</td><td>LiveKit: 2025–2026'da toplam 145 milyon $ yatırım; odak yapay zekâ ve bulut</td><td>8x8 (halka açık şirket); ücretli tarafı barındırılan hizmet (JaaS)</td></tr>
+<tr><td>Karşılaştırma yazılarının ortak kuralı</td><td colspan="2">"Hazır bir toplantı odası istiyorsan Jitsi; kendi uygulamanın içine kendi ekranınla görüntülü görüşme kuruyorsan LiveKit." Yazıların çoğu bir satıcının; yön gösterir, ölçüm değildir.</td></tr>
+</table>
+<p><b>Bizim durumumuz için fark</b></p>
+<table>
+<tr><th>Bizim ihtiyacımız</th><th class="pick">LiveKit</th><th>Jitsi</th></tr>
+<tr><td>Toplantı ürünün parçası: kanalda başlar, kimin katıldığı bizim kaydımızda, ekran bizim tasarımımız</td><td class="pick ok">Doğal: ekran bizim; sunucu katıldı / ayrıldı haberini backend'imize gönderir</td><td class="warn">Ekran Jitsi'nin. Kimin katıldığı yalnız tarayıcıdan öğrenilir; sunucu tarafı için Lua ile Prosody modülü yazmak gerekir</td></tr>
+<tr><td>Müşteri sunucuları çoğunlukla Windows</td><td class="pick ok">Resmî Windows dosyası (x64 ve ARM); doğrudan çalışır</td><td class="bad">Docker Desktop ile; o da büyük şirkette kullanıcı başına ücretli (<b>UYMUYOR</b>). Ücretsiz yol: ayrı bir Linux sanal makinesi</td></tr>
+<tr><td>İleride yerel masaüstü ve mobil uygulama</td><td class="pick ok">iOS, Android, Flutter, React Native kitaplıklarıyla kendi ekranımız</td><td class="warn">Jitsi'nin ekranını gömen mobil SDK</td></tr>
+<tr><td>Toplantı içi yazışma</td><td class="pick ok">Bizim sohbetimiz (kanalın kendisi)</td><td class="warn">Jitsi'nin ayrı sohbeti; ikinci bir yazışma olur (kapatılabilir)</td></tr>
+<tr><td>Kural: çalışma zamanı bağımlılığı sıfır</td><td class="pick warn">Toplantı sayfasına bir kitaplık girer (K5)</td><td class="ok">Bizim koda hiçbir şey girmez (iframe ya da bağlantı)</td></tr>
+<tr><td>İlk çalışan toplantıya kadar iş</td><td class="pick warn">Daha uzun: toplantı ekranını biz yazarız (büyük)</td><td class="ok">Kısa: ekran hazır; jeton ve oda kuralları bizde</td></tr>
+<tr><td>Hazır özellikler (bekleme odası, el kaldırma, anket, sanal arka plan, kayıt)</td><td class="pick warn">Her birini biz yazarız; altyapısı hazır</td><td class="ok">Hepsi hazır</td></tr>
+<tr><td>Kendi arayüzümüzü kurmak</td><td class="pick ok">Kitaplığın asıl amacı bu; belgesi geniş</td><td class="warn">Alt kitaplığı (lib-jitsi-meet) var ama resmî belgesi bulunamadı; asıl Jitsi'nin kendi uygulaması için</td></tr>
+</table>
+<p><b>Önerim LiveKit.</b> Biz "kendi uygulamasının içine görüntülü görüşme koyan" taraftayız: toplantı kanalın içinde başlayacak, kimin katıldığı bizim kaydımızda
+duracak, ekran bizim tasarımımız olacak ve ileride yerel uygulamalar da aynı toplantıya girecek. Windows sunucuda doğrudan çalışan da o. Bedeli: toplantı ekranını biz
+yazarız ve toplantı sayfasına bir kitaplık girer.</p>
+<p><b>Jitsi'yi ne zaman seçeriz:</b> toplantıyı en kısa sürede çıkarmak ekranın bizim olmasından önemliyse, müşteriler Linux ya da Docker kullanıyorsa ve "kim katıldı"
+kaydıyla kanaldan başlatma ikinci planda kalıyorsa. Önce Jitsi ile çıkıp sonra LiveKit'e geçmeyi önermem: toplantı ekranı ve kuralları iki kez yazılır.</p>
+<p><b>Karar sonraya da kalabilir:</b> sohbet önce geldiği için medya sunucusu toplantı fazından önce seçilebilir; backend'de medya sunucusu zaten tek bir arayüzün
+arkasında durur. Ama toplantı fazının işi seçime göre çok değişir: LiveKit'te ekranı biz yazarız, Jitsi'de hazırdır.</p>
+
+<h3>Medya tarafını da kendimiz yazarsak</h3>
+<table>
+<tr><th></th><th>A. Doğrudan bağlantı</th><th>B. Kendi aktarıcımız</th><th>C. Kendi medya sunucumuz</th></tr>
+<tr><td>Fikir</td><td>Tarayıcılar birbirine doğrudan bağlanır. Sunucumuz yalnız tanıştırır</td><td>Tarayıcı görüntüyü kendi kodumuzla kodlar (WebCodecs), karelerini sunucumuza yollar; sunucu yalnız dağıtır. WebRTC protokolü hiç kullanılmaz</td><td>WebRTC'nin sunucu tarafını .NET'te baştan yazmak</td></tr>
+<tr><td>Bizim yazdığımız</td><td>Tanıştırma mesajları, oda ve katılımcı durumu, toplantı ekranı, cihaz seçimi, ekran paylaşımı, yeniden bağlanma</td><td>İstemcide yakalama → kodlama → gönderme; alma → sıralama ve tampon → çözme → çizme; sesi çalma ve görüntüyle eşleme; ağa göre kalite ayarı. Sunucuda oda, kuyruk, yavaş alıcıya kare atlama</td><td>Adres bulma, şifreli el sıkışma (.NET'te hazır yok), paket yeniden gönderimi, bant genişliği kestirimi, tıkanıklık denetimi, katman seçimi, veri kanalı, aktarma</td></tr>
+<tr><td>Tarayıcının hazır verdiği</td><td class="ok">Kodlama, yankı engelleme, gürültü bastırma, ağa göre kalite, şifreleme: hepsi</td><td class="warn">Yalnız kodek ve yakalama. Kalite mekanizmalarını biz yazarız</td><td>A ile aynı</td></tr>
+<tr><td>Kişi sınırı</td><td class="bad">Herkes görüntülü: ~4. "Herkes sesli, yalnız sunan görüntülü" düzeniyle iç ağda belki 8–10 (tahmin)</td><td class="warn">10–30 makul hedef (tahmin, ölçülmedi)</td><td>Yüzler</td></tr>
+<tr><td>Güvenlik duvarı</td><td class="warn">Ağlar arasında adres sunucusu (çok küçük, yazarız) ve bazı durumlarda aktarma gerekir (kendimiz yazarız ya da coturn)</td><td class="ok">Hiç sorun yok: her şey 443 üzerinden bizim sunucumuza gider</td><td>A ile aynı</td></tr>
+<tr><td>Tarayıcı desteği</td><td class="ok">Bütün tarayıcılar, yıllardır</td><td class="warn">Chromium'da 2022'den beri; Firefox masaüstünde kısmi; Safari'de 2026 başında (kaynaklar çelişiyor)</td><td class="ok">Bütün tarayıcılar</td></tr>
+<tr><td>Kayıt</td><td>Sunucuda yok. İsteyen katılımcı kendi tarayıcısında kaydedip yükler</td><td>Sunucuda yapılabilir; dosya yazıcısını biz yazarız</td><td>Yapılabilir</td></tr>
+<tr><td>Büyüklük ve risk</td><td class="ok">Orta–büyük; riski düşük (olgun teknoloji, az kod)</td><td class="bad">Büyük ve belirsiz; riski yüksek. Kayıpsız ağda sorun yok, kayıplı ağda takılır; daha iyi taşıma (WebTransport) sunucu tarafında hâlâ deneysel görünüyor</td><td class="bad">Çok büyük: yıllar. Basit bir iletici kolay; işin zor kısmı bant genişliği kestirimi ve katman geçişi. Hazır sunucular tam da bunların yıllarca geliştirilmiş hali</td></tr>
+<tr><td>Sonuç</td><td class="warn"><b>Yapılabilir ama ~4 kişi.</b> İstenen kalabalık toplantıyı karşılamıyor</td><td class="warn"><b>Denemeden karar verilmez</b></td><td class="bad"><b>Yapılabilir değil</b></td></tr>
+</table>
+<p>Yani tamamen kendi kodumuzla gerçekçi olan yalnız A'dır ve o da ücretsiz Slack'in iki kişilik görüşmesinden biraz fazlasını verir. Google Meet gibi kalabalık
+toplantı için hazır medya sunucusu gerekir.</p>
+
+<h3>Hedef isterler (öneri; rakamları sen düzelt)</h3>
+<p><b>14 Ekim:</b> ilk öneri (tek toplantıda 100 kişi, sunumda 300, ekranda 16 görüntü) fazla bulundu; öneri 50 / 100 / 9'a indirildi. Bu rakamlar teknik tavan
+değil, varsayılan sınırdır: ürünün kuralı gereği sınır koda sabit yazılmaz, ayar olur; sunucusu ve hattı yeten müşteri yükseltir.</p>
+<table>
+<tr><th>İster</th><th>Öneri</th><th>Google Meet'te</th></tr>
+<tr><td>Kurulum</td><td>Yok; bağlantı tarayıcıda açılır. Chrome, Edge, Firefox, Safari; telefonun tarayıcısı dahil</td><td>Aynı</td></tr>
+<tr><td>Katılım</td><td>Giriş yapmış çalışan doğrudan; dış misafir bağlantıyla ve adını yazarak; istenirse bekleme odası</td><td>Aynı</td></tr>
+<tr><td>Tek toplantıda en çok kişi</td><td><b>50</b> (herkes sesli; kamerası açık olanlar sayfalanır). İlk öneri 100'dü</td><td>100 / 150 / 500 / 1.000 (plana göre)</td></tr>
+<tr><td>Sunum kipi (az konuşmacı, çok izleyici)</td><td><b>100</b>. İlk öneri 300'dü</td><td>Canlı yayın ayrı özellik</td></tr>
+<tr><td>Bir ekranda aynı anda görüntü</td><td><b>9</b>: konuşan büyük + 8 küçük; kalanı sonraki sayfada, konuşan öne gelir. İlk öneri 16'ydı</td><td>Doğrulanmadı</td></tr>
+<tr><td>Aynı anda toplam katılımcı</td><td>Sunucuya ve hatta göre (aşağıdaki hesap)</td><td>Sınır yok (Google'ın altyapısı)</td></tr>
+<tr><td>Görüntü</td><td>Konuşan ve ekran paylaşımı 720p; küçük kareler 180p–360p</td><td>720p ve 1080p (hangi planda olduğu doğrulanmadı)</td></tr>
+<tr><td>Ekran paylaşımı</td><td>Pencere, sekme ya da bütün ekran; paylaşım öne geçer</td><td>Aynı</td></tr>
+<tr><td>Toplantı yönetimi</td><td>Sessize al, çıkar, kilitle, bekleme odası; el kaldırma; toplantı içi yazışma (sohbetle aynı)</td><td>Aynı</td></tr>
+<tr><td>Katılımcının hattı</td><td>İndirme 1,5–3 Mbit/sn (9 kareli düzen), yükleme 1–2,5 Mbit/sn; yalnız ses 0,1 Mbit/sn</td><td>Ortalama 1 çıkış / 1,3 giriş; grup toplantısında girişte 4'e kadar; yalnız ses 12–100 kbit/sn</td></tr>
+<tr><td>Ağ</td><td>UDP açık olmalı; kapalıysa TCP / 443'e düşer, kalite azalır</td><td>Aynı uyarı</td></tr>
+<tr><td>Şifreleme</td><td>Taşıma şifreli (WebRTC'de zorunlu). Uçtan uca şifreleme ilk sürümde yok</td><td>Taşıma şifreli (uçtan uca seçeneği doğrulanmadı)</td></tr>
+<tr><td>Süre</td><td>Sınır yok</td><td>24 saat</td></tr>
+<tr><td>Kayıt, altyazı, arka plan bulanıklaştırma, takvim daveti</td><td>İlk sürümde yok</td><td>Var (plana göre)</td></tr>
+<tr><td>Süreklilik</td><td>İlk sürümde tek medya sunucusu: düşerse süren toplantılar kopar, yeniden bağlanılır. Yedekli kurulum sonra</td><td>Yedekli</td></tr>
+<tr><td>İzleme</td><td>Yöneticiye: süren toplantılar, katılımcı sayısı, sunucu yükü</td><td>Yönetim panelinde</td></tr>
+</table>
+
+<h3>Sunucu ve hat hesabı</h3>
+<p class="small">Varsayımlar: küçük kare 180p ≈ 150 kbit/sn, orta kare 360p ≈ 500 kbit/sn, konuşan ya da ekran paylaşımı 720p ≈ 1,5 Mbit/sn (LiveKit'in örnek katman
+değerleri); her katılımcıya en son konuşan 3 kişinin sesi iletilir (ses hat hesabına katılmadı); işlemci için temkinli kural çekirdek başına ~500 iletilen akış
+(mediasoup'un rakamı; LiveKit ve Jitsi ölçümleri bunun birkaç katını gösteriyor). Herkesin kamerası açık sayıldı; gerçek kullanım daha hafif olur (Google kendi
+ortalamasını katılımcı başına 1,3 Mbit/sn veriyor).</p>
+<p><b>Yükü belirleyen kişi sayısından çok ekrandaki kare sayısıdır.</b> Sunucu her katılımcıya yalnız ekranında görünenleri gönderdiği için bir katılımcının
+indirdiği, toplantı 10 kişi de olsa 100 kişi de olsa aynıdır; sunucunun yükü kişi sayısıyla doğru orantılı artar (karesiyle değil).</p>
+<table>
+<tr><th>Ekran düzeni</th><th>Katılımcı başına indirme</th><th>Katılımcı başına iletilen akış</th></tr>
+<tr class="pick"><td><b>9 kare:</b> konuşan büyük (720p) + 8 küçük <span class="tag">öneri</span></td><td>~2,7 Mbit/sn</td><td>12 (9 görüntü + 3 ses)</td></tr>
+<tr><td>9 kare, konuşan da orta kalitede (360p) + 8 küçük: zayıf hatlar için</td><td>~1,7 Mbit/sn</td><td>12</td></tr>
+<tr><td>16 kare: konuşan büyük + 15 küçük (ilk öneri)</td><td>~3,75 Mbit/sn</td><td>19 (16 görüntü + 3 ses)</td></tr>
+<tr><td>Ekran paylaşımı + 4 küçük konuşmacı (sunum; toplantıda biri ekran paylaşırken de böyle)</td><td>~2,1 Mbit/sn</td><td>7 (5 görüntü + 2 ses)</td></tr>
+<tr><td>Küçük toplantı: 8 kişi, 7 orta kare</td><td>~3,5 Mbit/sn</td><td>14 (7 görüntü + 7 ses)</td></tr>
+</table>
+<table>
+<tr><th>Toplantı</th><th>Ekran düzeni</th><th>Sunucudan çıkan trafik</th><th>İletilen akış</th><th>İşlemci (temkinli)</th></tr>
+<tr><td>8 kişi</td><td>7 orta kare</td><td>~28 Mbit/sn</td><td>~110</td><td>Çeyrek çekirdek</td></tr>
+<tr><td>25 kişi</td><td>9 kare</td><td>~70 Mbit/sn</td><td>~300</td><td>1 çekirdekten az</td></tr>
+<tr class="pick"><td><b>50 kişi</b> <span class="tag">hedef</span></td><td>9 kare</td><td><b>~135 Mbit/sn</b></td><td>~600</td><td>1–2 çekirdek</td></tr>
+<tr><td>50 kişi, biri ekran paylaşıyor</td><td>Ekran paylaşımı + 4 küçük</td><td>~105 Mbit/sn</td><td>~350</td><td>1 çekirdekten az</td></tr>
+<tr><td>50 kişi, zayıf hat düzeni</td><td>9 kare, konuşan orta kalitede</td><td>~85 Mbit/sn</td><td>~600</td><td>1–2 çekirdek</td></tr>
+<tr><td>50 kişi</td><td>16 kare</td><td>~190 Mbit/sn</td><td>~950</td><td>2 çekirdek</td></tr>
+<tr><td>100 kişi (ilk öneri)</td><td>16 kare</td><td>~375 Mbit/sn</td><td>~1.900</td><td>4 çekirdek</td></tr>
+<tr><td>100 kişilik sunum</td><td>Ekran paylaşımı + 4 küçük</td><td>~210 Mbit/sn</td><td>~700</td><td>1–2 çekirdek</td></tr>
+<tr><td>300 kişilik sunum (ilk öneri)</td><td>Ekran paylaşımı + 4 küçük</td><td>~630 Mbit/sn</td><td>~2.100</td><td>4–5 çekirdek</td></tr>
+<tr><td>Aynı anda 10 toplantı × 8 kişi (80 kişi)</td><td>7 orta kare</td><td>~280 Mbit/sn</td><td>~1.120</td><td>2–3 çekirdek</td></tr>
+<tr><td>Aynı anda 20 toplantı × 8 kişi (160 kişi)</td><td>7 orta kare</td><td>~560 Mbit/sn</td><td>~2.240</td><td>4–5 çekirdek</td></tr>
+</table>
+<p><b>Bir sunucu aynı anda kaç görüntülü katılımcı taşır</b> (hepsinin kamerası açık; kaç ayrı toplantıya dağıldıkları fark etmez):</p>
+<table>
+<tr><th>Medya sunucusu</th><th>9 kareli düzen</th><th>16 kareli düzen</th><th>Neye yeter</th></tr>
+<tr><td>2 çekirdek, 4 GB</td><td>~80 katılımcı</td><td>~50</td><td>50 kişilik bir toplantı ve yanında birkaç küçük toplantı</td></tr>
+<tr class="pick"><td>4 çekirdek, 8 GB</td><td>~165</td><td>~105</td><td>50 kişilik üç toplantı aynı anda</td></tr>
+<tr><td>8 çekirdek, 16 GB</td><td>~330</td><td>~210</td><td>1.000 kişilik şirketin yoğun saati (100–200 kişi)</td></tr>
+<tr><td>1 Gbit'lik hattın sınırı</td><td>~370</td><td>~265</td><td>Çekirdek artsa da bundan fazlası için 10 Gbit ağ ya da ikinci sunucu</td></tr>
+</table>
+<p class="small">Çekirdek satırları temkinli kuralla hesaplandı (çekirdek başına 500 akış). LiveKit'in ve Jitsi'nin kendi ölçümleri çekirdek başına bunun birkaç katını
+gösteriyor; onlar geçerliyse küçük sunucu da hattın sınırına kadar taşır. Hangisinin geçerli olduğunu deneme (K16) gösterir. Bellek rakamları tahmindir: medya
+iletiminde sınırı işlemci ve hat koyar. Raporun önceki halindeki "4–8 çekirdek ≈ 250–400 katılımcı" cümlesi hattın sınırını veriyordu; temkinli işlemci kuralıyla
+uyuşmadığı için bu tabloyla değiştirildi.</p>
+<h3>Bu bilgisayarda deneme (15 Ekim)</h3>
+<p>LiveKit sunucusu 1.13.10 ve yük testi aracı <code>lk</code> 2.19.0 GitHub'daki resmî Windows dosyalarından indirildi (SHA256 özetleri tuttu), kurulumsuz
+çalıştırıldı ve yalnız bu bilgisayara açık (127.0.0.1) başlatıldı. Yük aracı kameralı katılımcıları ve izleyicileri taklit eder; izleyiciler seçilen ekran düzenine
+göre abone olur. Makine: Intel Core i5-13420H dizüstü (8 çekirdek, 12 mantıksal işlemci), 16 GB bellek; sahte katılımcılar da aynı makinede çalıştı.</p>
+<table>
+<tr><th>Deneme (60 sn)</th><th>Sunucudan çıkan</th><th>Katılımcı başına</th><th>Sunucu işlemcisi</th><th>Sunucu belleği</th><th>Paket kaybı</th></tr>
+<tr><td>50 kişi, 3x3 düzen (her izleyiciye 9 görüntü)</td><td>186 Mbit/sn</td><td>3,7 Mbit/sn</td><td>~1 çekirdek</td><td>636 MB</td><td>%0,27</td></tr>
+<tr><td>50 kişi, konuşan düzeni (her izleyiciye 6 görüntü)</td><td>136 Mbit/sn</td><td>2,7 Mbit/sn</td><td>0,9 çekirdek</td><td>470 MB</td><td>%0,02</td></tr>
+<tr><td>100 kişi, 3x3 düzen</td><td colspan="2">Geçersiz: test aracı tıkandı</td><td>1,8 çekirdek</td><td>526 MB</td><td>%6,4</td></tr>
+</table>
+<ul>
+  <li><b>Windows'ta çalışıyor;</b> tek sunucuda Redis / Valkey istemedi (günlükte "using single-node routing"). İzleyiciler 50 görüntünün yalnız düzene
+      göre gerekenini aldı.</li>
+  <li><b>Windows'a özgü eksik:</b> sunucu açılışta "CPU monitoring unsupported on current platform. Server capacity management will be disabled" diyor. Yani
+      Windows'ta LiveKit işlemci yükünü ölçemez; aşırı yüklenince yeni katılımcıyı geri çevirmek gibi yüke bağlı korumalar çalışmaz. Linux'ta çalışır. Küçük
+      kurulumda Windows yeter; büyük müşteride medya sunucusu Linux'ta çalıştırılmalı.</li>
+  <li><b>Hesaplar tuttu:</b> işlemci temkinli kuralla (çekirdek başına ~500 akış) uyuştu. Konuşan düzeninde katılımcı başına ölçülen 2,7 Mbit/sn, hesaptakiyle
+      aynı; 3x3 düzende dokuz kare de orta kalitede geldiği için 3,7 Mbit/sn (hesaptaki eşit ızgara 4,5).</li>
+  <li><b>Yük doğru orantılı arttı:</b> 50'den 100 kişiye sunucu işlemcisi 1'den 1,8 çekirdeğe çıktı. 100 kişilik denemenin hat rakamları geçersiz: 200 sahte
+      katılımcıyı aynı dizüstünde çalıştıran test aracı tıkandı (paket kaybı %6,4, bit hızı düştü). Sunucunun asıl sınırı ancak sahte katılımcılar ayrı
+      makinelerdeyken ölçülür.</li>
+  <li><b>Bellek sınır değil:</b> 50–100 kişide 0,5–0,65 GB.</li>
+  <li>Bir dizüstü çekirdeği bir sunucu çekirdeğiyle aynı değildir; rakamlar yön gösterir.</li>
+  <li>Deneme bitince sunucu kapatıldı, indirilen dosyalar silindi. Windows güvenlik duvarına deneme sırasında eklenen dört izin (kullanıcı onayladı) yönetici
+      yetkisi gerektiği için silinemedi; silinmiş dosyalara işaret ettikleri için etkisizdir.</li>
+</ul>
+<ul>
+  <li><b>50 kişilik hedef için sonuç:</b> 2–4 çekirdekli tek bir sanal makine ve 1 Gbit/sn ağ bağlantısı yeter. 100 kişilik hedefe göre sunucu ve hat ihtiyacı
+      yaklaşık üçte bire iner (375 → 135 Mbit/sn; 4 → 1–2 çekirdek): yarısı kişi sayısının, kalanı ekrandaki kare sayısının azalmasından.</li>
+  <li><b>Hedefi küçültmek mimariyi ve bizim işimizi değiştirmez.</b> 50 kişi de doğrudan bağlantıyla olmaz (~4 kişi); medya sunucusu ve "yalnız görüneni ilet"
+      yine gerekir, toplantı ekranı aynı ekrandır. Küçülen, müşterinin sunucusu ve hattıdır.</li>
+  <li><b>Şirket büyüklüğüne çevirmek:</b> Google'ın planlama rakamı, yoğun kullanımda çalışanların %10–20'sinin aynı anda görüntülü toplantıda olduğu; olağan
+      kullanımda %1–4. 1.000 kişilik şirkette bu olağan günde 10–40, yoğun saatte 100–200 kişi demek.</li>
+  <li><b>Dışarıdan katılanlar</b> şirketin internet çıkışını kullanır: katılımcı başına 2–4 Mbit/sn (9 kareli düzende ~3). 100 Mbit/sn'lik çıkış ~25–50 dış katılımcı
+      eder. İç ağdakiler internet hattını kullanmaz.</li>
+  <li><b>Kamerası kapalı katılımcı</b> başkasına yük getirmez; kendisi yine ekranındaki kareleri indirir. Yalnız sesli 50 kişilik toplantı sunucudan ~5–15 Mbit/sn çıkarır.</li>
+  <li><b>Daha fazlası için:</b> 10 Gbit ağ ya da ikinci medya sunucusu. İkinci sunucu, sunucular arası bir bileşen (Valkey) gerektirir; ilk sürümde yok.</li>
+</ul>
+
+<h3>Maliyet</h3>
+<table>
+<tr><th>Kalem</th><th>Tutar</th><th>Not</th></tr>
+<tr><td>Lisans</td><td class="ok">0</td><td>Apache 2.0 ya da MIT; kaynağı kendi depomuzda, kendimiz derleriz</td></tr>
+<tr><td>Kullanıcı başına ücret</td><td class="ok">0</td><td>Kişi, toplantı ya da dakika sınırı yok</td></tr>
+<tr><td>Medya sunucusu (müşteride)</td><td>Bir sanal makine: 50 kişilik hedefte 2–4 çekirdek, 4–8 GB (100 kişilik hedefte 4–8 çekirdek, 8–16 GB)</td><td>Küçük kurulumda ürünle aynı makinede de çalışır; ayrı makine önerilir</td></tr>
+<tr><td>Ağ (müşteride)</td><td>Sunucuda 1 Gbit/sn (50 kişilik toplantı bunun ~135 Mbit/sn'sini kullanır); dış katılımcı için internet çıkışı</td><td>Asıl sınır ve asıl destek konusu</td></tr>
+<tr><td>Alan adı ve sertifika</td><td>Sertifika ücretsiz; alan adı müşterinin</td><td>Tarayıcı kamerayı yalnız güvenli bağlantıda açar. LiveKit kendinden imzalı sertifikayı kabul etmiyor</td></tr>
+<tr><td>Geliştirme (bizim emeğimiz)</td><td>Toplantı ekranı <b>büyük</b>; toplantı kuralları ve jeton <b>orta</b>; medya sunucusunun pakete alınması ve kurulum kılavuzu <b>orta</b></td><td>Toplamı iş takibinin Faz 1 + Faz 2'si kadar. Ön koşullar (giriş, gerçek zamanlı merkez) ayrı ve sohbetle ortak</td></tr>
+<tr><td>İşletme</td><td>Sürüm sabitleme, güncelleme, ağ sorunlarında destek</td><td>Müşteri ağına en çok bağlı parça</td></tr>
+<tr><td>Kayıt (sonra)</td><td>Ayrı bileşen ve ek sunucu kaynağı</td><td>İlk sürümde yok</td></tr>
+</table>
+<p><b>Biz ne yazarız, hazır ne gelir:</b> toplantı kaydı, kimin girebileceği, bağlantı ve misafir, bekleme odası, toplantı ekranının tamamı (katılmadan önce önizleme,
+kareler ve sayfalama, konuşanı öne alma, ekran paylaşımı düzeni, sessize alma ve çıkarma, el kaldırma, toplantı içi yazışma, yeniden bağlanma) bizim kodumuz. Hazır gelen
+yalnız ses ve görüntü paketlerini dağıtan sunucu ve onunla konuşan istemci kitaplığı.</p>
+
+<h3>"URL paylaş, toplantı başlasın" akışı</h3>
+<ol>
+  <li><b>Başlat:</b> kanalda, doğrudan mesajda ya da tek başına "Start meeting" → backend bir toplantı kaydı açar ve tahmin edilemez bir kod üretir → bağlantı
+      <code>https://&lt;sunucu&gt;/meet/&lt;kod&gt;</code>. Kanalda başlatıldıysa kanala "Meeting started · Join" kartı düşer.</li>
+  <li><b>Çalışan katılır:</b> giriş yapmış kişi bağlantıyı açar → backend hakkına bakar (kanal üyesi, davetli ya da bağlantı sahibi) → o toplantı için kısa ömürlü
+      bir medya jetonu imzalar → tarayıcı medya sunucusuna bağlanır.</li>
+  <li><b>Misafir katılır:</b> bağlantıyı açar, adını yazar → (ayar açıksa) toplantıdaki biri kabul eder → backend kısıtlı bir jeton verir. Misafir sohbeti, kanalları
+      ve kişileri görmez; yalnız o toplantıyı.</li>
+  <li><b>Kayıt:</b> medya sunucusu "katıldı / ayrıldı / oda boşaldı" haberini backend'e gönderir → kim, ne zaman, ne kadar; son kişi çıkınca toplantı biter.</li>
+</ol>
+<p><b>Müşteride gerekenler:</b> toplantı için bir alan adı ve güvenilir bir sertifika; adayın portları (yukarıdaki tablo); dışarıdan misafir gelecekse bu adresin
+internetten erişilebilir olması. Ürünün geri kalanı iç ağda kalabilir: dışarıya yalnız toplantı sayfası ve medya sunucusu açılır. İnternete tamamen kapalı ağda toplantı
+yalnız şirket içinde çalışır.</p>
+
+<h3>Öneri</h3>
+<ol>
+  <li><b>Toplantı tarayıcıda, arkada hazır bir medya sunucusu.</b> Sohbet, toplantı ekranı ve toplantı kuralları bizim; yalnız ses ve görüntüyü dağıtan sunucu hazır.</li>
+  <li><b>Aday LiveKit; hedef 50'ye inince de.</b> Kalabalık toplantının gerektirdiği iki şey (yalnız görüneni iletme, katmanlı yayın) onda hazır; tek dosya, Windows'ta
+      çalışıyor; sunucu bize olay gönderdiği için kimin ne zaman toplantıda olduğu bizim kaydımızda durur. Bedeli: kaynağı elimizde ama biz yazmadık, ve frontend'e tek bir
+      kitaplık girer (K5).</li>
+  <li><b>Galène 50 kişide neden zorlanır:</b> kişiye göre seçim olmadığı için kameralar açıkken herkes herkesin görüntüsünü alır. 50 kişide bu, katılımcı başına 49 küçük
+      görüntü (≈ 5–7 Mbit/sn) ve tarayıcının 49 görüntüyü birden çözmesi demek; sunucudan ~250–370 Mbit/sn çıkar (LiveKit'te 100 kişilik toplantının hattı kadar) ve kendi
+      ölçeğine göre 6–7 çekirdek ister ("4 çekirdekte ~40, yük karesiyle artar" ifadesinden benim uzatmam). Toplantılar ~40 kişiyi geçmeyecekse hâlâ seçenek: daha küçük,
+      kayıt ve aktarma içinde, istemcisi düz JavaScript. Kişiye göre seçim eklemek, Go ile yazılmış sunucuyu değiştirmek demek.</li>
+  <li><b>Jitsi ne zaman:</b> kitaplık istisnası istenmiyor ve arayüzün Jitsi'nin olması kabul ediliyorsa, ya da müşteride zaten Jitsi varsa.</li>
+  <li><b>Seçimden önce deneme (K16, onayınla):</b> adayı Windows'ta kurup gerçek bir toplantı ve yapay yükle ölçmek. Yukarıdaki sunucu ve hat rakamları o ölçümle düzeltilir.</li>
+</ol>
+
+<h2 id="vt">9. Veritabanı</h2>
+<div class="card verdict">
+<b>Karar verildi (13 Ekim):</b> "İki veritabanına uyacak şekilde olsun. İleride geçeceğiz, şimdi geçmeyeceğiz." Ürün SQL Server'da kalır; şema ve migration'lar bugünkü
+kurallarla SQL Server için yazılmaya devam eder; yeni kod (sohbetle başlayarak) aşağıdaki dört kurala göre yazılır. Bugün SQL Server'a özgü olan 13 dosya toplu taşınmaz,
+dokunuldukça taşınır. PostgreSQL şeması ve veri taşıma aracı geçiş günü yazılır.
+</div>
+
+<h3>SQL Server'ın bu tür uygulamaya etkisi</h3>
+<p>Uygulamanın türüne özel bir yasak yok: SQL Server üstünde sohbet ya da toplantı uygulaması yazmak ve satmak serbest; satıştan Microsoft'a pay ödenmez; lisansı müşteri
+alır. Yaptırım iki yerden gelir: ücretsiz sürümün teknik sınırları ve ücretli sürümde kullanıcıların nasıl sayıldığı. Sohbet ikisine de süreçlerden çok daha sert çarpar:
+en çok veriyi o üretir ve şirketteki herkes kullanıcısıdır.</p>
+<table>
+<tr><th></th><th>Express 2022</th><th>Express 2025</th><th>Standard 2022 / 2025</th><th>Sohbete etkisi</th></tr>
+<tr><td>Veritabanı boyutu (veritabanı başına)</td><td class="bad">10 GB</td><td class="warn">50 GB</td><td>Pratikte sınırsız</td><td>Aşağıdaki büyüme tahminine göre 1.000 kişilik şirkette 2022'de iki yılda dolar</td></tr>
+<tr><td>Bellek (veri önbelleği)</td><td class="bad">1.410 MB</td><td class="bad">1.410 MB</td><td>128 GB / 256 GB</td><td>Asıl sınır bu: mesaj geçmişi ve arama dizini büyüdükçe okumalar diske düşer</td></tr>
+<tr><td>İşlemci</td><td>1 soket ya da 4 çekirdek</td><td>1 soket ya da 4 çekirdek</td><td>4 soket ya da 24 / 32 çekirdek</td><td>Aynı anda çok kullanıcının yazıp okuduğu saatlerde tavan</td></tr>
+<tr><td>Tam metin arama</td><td class="bad">Yok (yalnız "Advanced Services" kurulumunda)</td><td class="ok">Var</td><td>Var</td><td>Mesaj araması buna dayanır; ürünün bugünkü araması da</td></tr>
+<tr><td>Veritabanının kendi mesajlaşması (Service Broker)</td><td class="bad">Yok (yalnız istemci)</td><td class="bad">Yok (yalnız istemci)</td><td>Var</td><td>Çok sunuculu kurulumda sunucular arası haberleşme için veritabanına yaslanılamaz</td></tr>
+<tr><td>Zamanlanmış iş (SQL Server Agent)</td><td>Yok</td><td>Yok</td><td>Var</td><td>Etkisi yok: ürünün kendi çalıştırıcısı var</td></tr>
+<tr><td>Yedek sıkıştırma</td><td>Yok</td><td>Yok</td><td>Var</td><td>Yedekler büyük kalır</td></tr>
+<tr><td>Çevrimiçi dizin kurma</td><td>Yok</td><td>Yok</td><td class="warn">Yok (yalnız Enterprise)</td><td>Büyük mesaj tablosunda dizin değişikliği tabloyu kilitler</td></tr>
+<tr><td>Tablo bölümleme, veri sıkıştırma</td><td>Var</td><td>Var</td><td>Var</td><td>Büyük tabloyu yönetmek için kullanılabilir</td></tr>
+</table>
+
+<h3>Veri büyümesi (tahmin)</h3>
+<table>
+<tr><th>Şirket</th><th>Yılda mesaj (kişi başı günde 30 mesaj, 250 iş günü)</th><th>Veritabanında (mesaj başına ~0,5–0,6 KB, dizinler dahil)</th></tr>
+<tr><td>200 kişi</td><td>1,5 milyon</td><td class="ok">~0,8 GB / yıl</td></tr>
+<tr><td>1.000 kişi</td><td>7,5 milyon</td><td class="warn">~4 GB / yıl</td></tr>
+<tr><td>5.000 kişi</td><td>37,5 milyon</td><td class="bad">~20 GB / yıl</td></tr>
+</table>
+<p class="small">Dosyalar veritabanında değil, dosya deposunda durur; asıl büyüyen onlardır. Çare sırasıyla: müşterinin ayarladığı saklama süresi, SQL Server 2025 Express ya da
+Standard, sohbet tablolarını ayrı veritabanına almak (bölüm 4, C), PostgreSQL.</p>
+
+<h3>Ücretli sürümde kullanıcılar nasıl sayılır</h3>
+<table>
+<tr><th>Model</th><th>Liste fiyatı (2022, ABD doları)</th><th>Kullanıcı sayısı</th></tr>
+<tr><td>Çekirdek başına (Standard)</td><td>2 çekirdeklik paket 3.945; en az 4 çekirdek → ~7.890</td><td>Sınırsız</td></tr>
+<tr><td>Sunucu + erişim lisansı (Standard)</td><td>Sunucu 989 + her kullanıcı ya da cihaz için 230</td><td class="bad">Kullanıcı başına ücret</td></tr>
+<tr><td>Enterprise (yalnız çekirdek başına)</td><td>2 çekirdeklik paket 15.123</td><td>Sınırsız</td></tr>
+</table>
+<ul>
+  <li><b>Dolaylı erişim de sayılır.</b> Microsoft'un rehberi açık: veritabanına bir uygulama üzerinden veri giren ya da oradan veri gören herkes lisans ister; "web tabanlı
+      uygulamalar üzerinden veri görüntüleyenler dahil". Uygulamanın tek bir bağlantıyla bağlanması sayıyı düşürmez.</li>
+  <li><b>Sohbette herkes kullanıcıdır.</b> 200 kişilik şirket sunucu + erişim lisansı modelinde 989 + 200 × 230 = <b>46.989 $</b>; çekirdek başına modelde ~7.890 $. Yaklaşık 30
+      kullanıcıdan sonra çekirdek başına model ucuzdur.</li>
+  <li><b>Dış misafir:</b> toplantıya bağlantıyla giren kişi de veritabanına dolaylı dokunur. Sunucu + erişim lisansı modelinde onun için ayrı bir muafiyet bulamadım; çekirdek
+      başına modelde sorun olmaz.</li>
+  <li>Bunlar liste fiyatıdır; müşterinin Microsoft anlaşmasına göre değişir. Ödeyen müşteridir, biz değil.</li>
+</ul>
+
+<h3>Lisans metnindeki öteki koşullar</h3>
+<table>
+<tr><th>Koşul</th><th>Ne diyor</th><th>Bize etkisi</th></tr>
+<tr><td>Express'i üretimde ve ticari kullanmak</td><td>"Any number of copies … on any device"</td><td class="ok">Serbest; müşteri kendi sunucusunda kullanır</td></tr>
+<tr><td>Express'i kurulum paketimizle dağıtmak</td><td>Serbest, üç koşulla: programımız ona önemli bir asıl işlev eklemeli; kurulumun parçası olarak ve değiştirmeden dağıtılmalı; dağıtıcılar ve son kullanıcılar en az bu kadar koruyan koşulları kabul etmeli</td><td class="warn">Paketimize koyarsak bu koşullar bize düşer. Bugünkü yolda (müşteri kendi kurar) düşmez</td></tr>
+<tr><td>Ürünü biz barındırıp hizmet olarak vermek</td><td>2019 Express: koşullu serbest ("son kullanıcılarının bütün kullanımından hukuken sen sorumlusun"). 2014 Express'te yasaktı</td><td class="warn">Bugün gündemde değil. Ücretli sürümlerle barındırma ayrı bir hizmet sağlayıcı lisansı ister</td></tr>
+<tr><td>Ölçüm sonucu açıklamak</td><td>Microsoft'un yazılı izni olmadan ölçüm sonucu üçüncü kişilere açıklanamaz</td><td class="warn">"SQL Server'da şu kadar, PostgreSQL'de bu kadar" gibi rakamları satış belgesine ya da rapora yazamayız</td></tr>
+<tr><td>Teknik sınırı dolanmak</td><td>Yazılımın teknik sınırlamalarının etrafından dolaşmak yasak</td><td>Express sınırını hileyle aşmaya çalışmayız. Sınır veritabanı başınadır; bu bir olgu, hile değil</td></tr>
+<tr><td>Uygulama türü, satış payı</td><td>Böyle bir koşul yok</td><td class="ok">Sohbet ve toplantı uygulaması yazmak, satmak serbest</td></tr>
+</table>
+<p class="small">Kaynak: 2019 Express lisans metninin kopyası; 2022 ve 2025 metni okunamadı (bölüm 17).</p>
+
+<h3>İki veritabanı satış şartına göre</h3>
+<table>
+<tr><th>Veritabanı</th><th>Lisans</th><th>Sınır ve ücret</th><th>Sonuç</th></tr>
+<tr><td>SQL Server</td><td>Microsoft; kapalı kod</td><td>Express ücretsiz ama sınırlı; üstü çekirdek ya da kullanıcı başına lisans, ödeyen müşteri</td><td class="bad">Express dışı <b>UYMUYOR</b>; Express harfiyen "kod bende" şartına uymuyor</td></tr>
+<tr><td>PostgreSQL</td><td>PostgreSQL Lisansı: "her amaçla, ücretsiz ve yazılı anlaşma olmadan" kullanma, kopyalama, değiştirme, dağıtma. Proje, lisansı değiştirme planı olmadığını yazıyor</td><td>Boyut, bellek, çekirdek, kullanıcı sınırı yok</td><td class="ok"><b>UYAR.</b> .NET bağlantısı (Npgsql) da aynı lisansla</td></tr>
+</table>
+<p>PostgreSQL'in sohbete yarayan iki özelliği: tam metin arama her kurulumda var; veritabanının kendi haberleşmesi (<code>LISTEN / NOTIFY</code>) her kurulumda var ve çok
+sunuculu kurulumda gerçek zamanlı merkezin omurgası olabilir (ayrı bileşen gerekmez). Windows'ta da Linux'ta da çalışır; Linux + PostgreSQL ile taban tümüyle ücretsiz olur.</p>
+
+<h3>Bugün kod SQL Server'a ne kadar bağlı (koddan sayım)</h3>
+<table>
+<tr><th>Yer</th><th>Ne var</th><th>Geçişte ne olur</th></tr>
+<tr><td>C# kodu</td><td>SQL Server'a özgü çağrı ya da T-SQL içeren 13 dosya, ~45 yer. En yoğunu süreç verisi: <code>ProcessDataStore</code> (19 yer) ve <code>DataModels</code> (5); müşterinin süreç tablolarını T-SQL üreterek kuruyor. Ötekiler: arama, kilit, denetim okuma, ürün tabloları eşlemesi, açılış denetimi, sıra yenileme, bağlantı kaydı</td><td>Her biri iki lehçeli olur ya da bir arayüzün arkasına alınır. Arama ve kilit zaten arayüzün arkasında</td></tr>
+<tr><td>Veritabanı betikleri</td><td><code>db/</code> altında 52 dosya: şema, 44 migration, örnek ve geliştirme betikleri. Hepsi T-SQL</td><td>Yeni kurulum için PostgreSQL şeması bir kez yazılır. Kurulu müşteri için veri taşıma aracı gerekir</td></tr>
+<tr><td>Modül göçleri</td><td><code>App.Processes/Inventory/Migrations</code> altında 13 dosya, T-SQL</td><td>Karşılıkları yazılır</td></tr>
+<tr><td>Müşterinin kendi süreç kodu</td><td>Süreçlerin göç betikleri müşteri tarafından T-SQL yazılıyor</td><td class="bad">En zor kısım. "Güncelleme müşterinin kodunu bozmaz" kuralı gereği ya iki veritabanı birlikte desteklenir, ya da her müşteri betikleriyle birlikte taşınır</td></tr>
+<tr><td>Kurulu veritabanları</td><td>Her müşterinin verisi</td><td>Müşteri başına taşıma ve doğrulama</td></tr>
+</table>
+<p>Yani geçiş bedelsiz değil: bağlantı sağlayıcısını değiştirmek kolay kısım; asıl yük betikler, süreç verisinin T-SQL üretimi ve müşterilerin kendi betikleri. Her yeni tablo,
+her ham sorgu ve kurulu her müşteri bedeli artırır.</p>
+
+<h3>İki veritabanına uyacak biçimde yazmanın dört kuralı</h3>
+<ol>
+  <li><b>Ham sorgu yok.</b> Bütün okuma ve yazma EF Core üzerinden.</li>
+  <li><b>Veritabanına özgü dört nokta tek arayüzün arkasında:</b> mesaj araması, kilit (<code>IAppLocks</code>), sunucular arası haberleşme, şema betiği.</li>
+  <li><b>Kimlik ve sıra uygulamada üretilir.</b> Servisler zaten <code>Guid</code>'i kendileri veriyor; mesaj sırası kanal içi sayı. Veritabanına özgü varsayılanlara yaslanılmaz.</li>
+  <li><b>Saklama süresi ilk sürümde.</b> Express'te kalan müşteri için mesajların ne kadar tutulacağı ayarlanabilir olmalı.</li>
+</ol>
+
+<h3>PostgreSQL'de şemayı görmek</h3>
+<table>
+<tr><th>Araç</th><th>Ne verir</th><th>Nasıl açılır</th><th>Not</th></tr>
+<tr><td>DBeaver (ücretsiz sürüm)</td><td>Şema ya da tablo için ilişki diyagramı; kendi diyagramını kaydetme</td><td>Şemayı ya da tabloyu aç → "Diagram" sekmesi. Ya da bağlantıya sağ tık → Create → Other → ER Diagram → <code>public</code> şemasını işaretle</td><td>Diyagram yalnız inceleme içindir</td></tr>
+<tr><td>pgAdmin 4 (ücretsiz)</td><td>Mevcut veritabanından diyagram üretir</td><td>Veritabanına sağ tık → "ERD For Database"</td><td>Bir sürüm notunda yabancı anahtarların görünmemesiyle ilgili bir madde geçiyor; sürüme bakılmalı</td></tr>
+<tr><td>Sohbette çizim</td><td>Her şema değişikliğinde tablo ve ilişki çizimi</td><td>—</td><td>Veritabanından bağımsız; aynen sürer</td></tr>
+</table>
+<p><b>DBeaver'da tablolar görünmüyorsa olağan üç neden:</b> (1) yalnız bağlanılan veritabanı listelenir; bağlantı ayarlarında PostgreSQL sekmesindeki "Show all databases" hepsini
+gösterir (yalnız Host ile bağlanınca çalışır); (2) tablolar bir kat daha aşağıdadır: Databases → veritabanı → Schemas → <code>public</code> → Tables (SQL Server'daki
+<code>dbo</code>'nun karşılığı <code>public</code>); (3) bağlanan kullanıcının o şemada yetkisi yoktur ya da gezginde bir süzgeç açıktır.</p>
+
+<h2 id="app">10. Uygulama ve bildirim: masaüstü, mobil</h2>
+<h3>Bildirim yolları</h3>
+<table>
+<tr><th>Yol</th><th>Ne zaman haber verir</th><th>Dış servis ister mi</th><th>Satış şartı</th></tr>
+<tr><td>Tarayıcı sekmesi / kurulabilir web uygulaması açıkken</td><td>Uygulama açıkken</td><td class="ok">Hayır</td><td class="ok"><b>UYAR</b> (kendi kodumuz). İlk sürüm için yeter</td></tr>
+<tr><td>Web Push</td><td>Tarayıcı kapalıyken de</td><td class="warn">Evet: tarayıcı üreticisinin servisi (Google, Mozilla, Apple); sunucunun internete çıkışı gerekir. iOS'ta 16.4 ve sonrası, uygulama ana ekrana eklenmişse</td><td class="warn">Ücret yok; ama ileti başkasının servisinden geçer: "kod bende" şartına <b>UYMUYOR</b></td></tr>
+<tr><td>Masaüstü kabuk: bilgisayara kurulan, pencere kapatılınca saatin yanındaki simgede açık kalan küçük program (tanımı aşağıda)</td><td>Bilgisayar açıkken hep</td><td class="ok">Hayır</td><td>Aşağıdaki tablo. İnternete kapalı ağlarda tek güvenilir yol</td></tr>
+<tr><td>E-posta özeti</td><td>Her zaman</td><td>Şirketin SMTP sunucusu</td><td class="ok"><b>UYAR</b></td></tr>
+<tr><td>Mobil uygulama bildirimi</td><td>Her zaman</td><td class="warn">Evet: Apple ve Google'ın bildirim servisleri</td><td class="warn">Ücret yok (hesaplar mevcut). İletinin son adımı Apple ve Google'ın servisi; mobilde bundan kaçış yok</td></tr>
+</table>
+
+<h3>Masaüstü</h3>
+<p><b>Kabuk nedir:</b> ürünün web arayüzünü kendi penceresinde açan, bilgisayara kurulan küçük bir programdır. Kendi ekranı yoktur: içinde tarayıcıdakiyle
+aynı sayfalar çalışır, ayrı bir arayüz yazılmaz. Slack'in masaüstü uygulaması böyledir. Tarayıcıya göre kazandırdığı: pencere kapatılınca saatin yanındaki
+simgede (sistem tepsisi) açık kalır; bu sayede tarayıcı kapalıyken de, dışarıdan bir servise gerek olmadan bildirim gösterir. Telefondaki karşılığı, mağazadan
+kurulan ve içinde aynı web arayüzünü açan küçük uygulamadır (aşağıda "Mobil").</p>
+<p><b>Kabuk şart değil.</b> Tarayıcılar bir web sitesini "uygulama olarak kurmayı" zaten sunuyor (kurulabilir web uygulaması): ürün ayrı pencerede açılır,
+görev çubuğunda kendi simgesi olur, simgede okunmamış sayısı görünür, açıkken bildirim verir. Kurulacak program, imza ve ücret yoktur. Eksiği: kapalıyken
+bildirim yalnız tarayıcı üreticisinin servisiyle gelir (yukarıdaki tabloda Web Push).</p>
+<table>
+<tr><th>Yol</th><th>Ne</th><th>Satış şartı</th></tr>
+<tr class="pick"><td><b>Kurulabilir web uygulaması</b> (kabuk yok) <span class="tag">önce bu</span></td><td>Tarayıcıdan kurulur; ayrı pencere, simgede sayı, açıkken bildirim</td><td class="ok"><b>UYAR</b> (kendi kodumuz)</td></tr>
+<tr><td>Kabuk, Electron ile</td><td>Windows + macOS + Linux; ~100 MB. Slack, Mattermost ve Element bunu kullanıyor</td><td class="ok"><b>UYAR</b> (MIT)</td></tr>
+<tr><td>Kabuk, Tauri ile</td><td>Windows + macOS + Linux; küçük; Rust derleme zinciri. Ekranı işletim sisteminin kendi web bileşeni çizer</td><td class="ok"><b>UYAR</b> (MIT / Apache 2.0)</td></tr>
+<tr><td>Kabuk, WebView2 + .NET ile</td><td>Yalnız Windows; küçük; ekibin dili</td><td class="bad">Çalışma zamanı Microsoft'un kapalı kodu (ücretsiz): "kod bende" şartına <b>UYMUYOR</b>. Tarayıcı gibi müşterinin ortamı sayılırsa sorun değil</td></tr>
+<tr><td>Kabuğun kurulum dosyasının imzası</td><td>Kabuk bir kurulum dosyasıyla dağıtılır. Dosya imzasızsa Windows onu "bilinmeyen yayımcı" uyarısıyla açar: program yine kurulur ve çalışır, ama kullanıcı uyarıyı geçmek zorunda kalır (bazı şirketlerde bilgi işlem bu geçişi kapatmış olabilir). Uyarıyı gidermek için dosyanın bir sertifikayla imzalanması gerekir</td><td class="bad"><b>UYMUYOR</b> (ücret): sertifika yılda ~130–400 $ ya da Microsoft'un imzalama servisi ayda ~10 $. Bir sertifika kuruluşuna ödenir; kullanıcı ya da müşteri sayısına bağlı değildir. Ücretsiz yol: imzasız dağıtmak; müşterinin bilgi işlemi kendi iç dağıtımıyla kurar</td></tr>
+</table>
+<p><b>Ücret nerede doğar:</b> kabuğun kendisinde değil (kodu bizim, araçları ücretsiz); yalnız kurulum dosyası imzalatılırsa. Kurulabilir web uygulamasında hiç doğmaz.
+<b>Öneri:</b> önce kurulabilir web uygulaması. Kabuk, "tarayıcı kapalıyken de bildirim" ya da internete kapalı ağ gerekince: Electron ile ve müşterinin kendi dağıtımıyla.</p>
+
+<h3>Mobil</h3>
+<div class="card verdict">
+<b>Model (14 Ekim'de söylenenden anladığım; K22):</b> mobil uygulama ürünün parçasıdır ve kaynağıyla gelir. Biz kendi uygulamamızı kendi hesaplarımızla yükleriz; mobil isteyen
+müşteri de paketteki projeyi kendi adıyla derleyip kendi hesaplarıyla yükler. Google ve Apple hesapları mevcut sayıldığı için mağaza ücreti ek ücret değildir.
+</div>
+<table>
+<tr><th></th><th>Biz (kendi uygulamamız)</th><th>Müşteri (kendi mobil uygulamasını isterse)</th></tr>
+<tr><td>Mağaza hesapları</td><td>Bizim Apple ve Google hesaplarımız (mevcut)</td><td>Kendi hesapları: Apple yılda 99 $, Google bir kez 25 $. Onun gideri; bize ücret değil</td></tr>
+<tr><td>Uygulama</td><td>Aynı proje, bizim ad ve simgemizle</td><td>Paketteki mobil proje; kendi adı, simgesi ve sunucu adresiyle</td></tr>
+<tr><td>Derleme ve yükleme</td><td>Biz</td><td>Müşterinin geliştirici ekibi; standart araçlarla (Xcode, Android Studio)</td></tr>
+<tr><td>Bildirim anahtarları</td><td>Bizim hesabımızdan</td><td>Kendi hesabından</td></tr>
+<tr><td>Bildirimi kim gönderir</td><td>Bizim sunucumuz → Apple / Google</td><td>Müşterinin sunucusu → Apple / Google</td></tr>
+<tr><td>Dağıtım</td><td>Mağaza</td><td>Mağaza, ya da yalnız kendi çalışanlarına</td></tr>
+</table>
+<p><b>Bu modelde araya bizim işleteceğimiz bir servis girmez.</b> Apple ve Google'ın düzeninde bildirim gönderebilmek için uygulamayı yayınlayan hesabın gizli anahtarı gerekir;
+Zulip'in belgesi bunu açıkça yazıyor: mağazadaki tek bir uygulama, birbirine güvenmeyen birçok sunucudan doğrudan bildirim alamaz. Mattermost ve Zulip tek bir ortak uygulama
+yayınladıkları için araya kendi işlettikleri bir servis koyuyor ve bunu ücretli satıyor. Bizde her yayınlayanın anahtarı kendisinde olduğu için bu servis hiç doğmuyor.</p>
+<table>
+<tr><th>Yol</th><th>Ne</th><th>Satış şartı</th><th>Artısı</th><th>Eksisi</th></tr>
+<tr class="pick"><td><b>İnce yerel kabuk + aynı web arayüzü</b> <span class="tag">öneri</span></td><td>Mağazadan kurulan uygulama yalnız bir kabuktur: iOS'ta ve Android'de sistemin web görünümü içinde ürünün web arayüzünü açar. Yerel kısım: sunucu adresi, bildirim kaydı, bildirime dokununca ilgili sayfayı açma, kamera ve mikrofon izni</td><td class="ok">Uyar: iki küçük proje, kendi kodumuz</td><td>Tek arayüz; ekranlar sunucu güncellenince değişir, uygulamayı yeniden yüklemek gerekmez. Müşteri standart araçlarla derler</td><td>Apple yalnız bir web sitesini saran uygulamayı kabul etmiyor; bildirim gibi yerel özellikler şart. Deneyim tam yerel uygulama kadar akıcı olmaz</td></tr>
+<tr><td>Capacitor</td><td>Aynı fikir, hazır araçla</td><td class="ok">Uyar (MIT)</td><td>Daha az yerel kod</td><td>Bir bağımlılık ve Node araç zinciri</td></tr>
+<tr><td>.NET MAUI</td><td>C# ile iki platform</td><td class="ok">Uyar (MIT)</td><td>Ekibin dili</td><td>Arayüz ikinci kez yazılır (ya da yine web görünümü kullanılır)</td></tr>
+<tr><td>Tam yerel</td><td>Bütün ekranlar Swift ve Kotlin ile</td><td class="ok">Uyar: kendi kodumuz</td><td>En iyi deneyim</td><td>Bütün ekranlar iki kez daha yazılır; en büyük iş</td></tr>
+<tr><td>Kurulabilir web uygulaması</td><td>Mağazasız; tarayıcıdan ana ekrana eklenir</td><td class="ok">Uyar: kendi kodumuz</td><td>Hesap, derleme, inceleme yok</td><td>iOS'ta kısıtlı; ilk adım olarak kalır</td></tr>
+</table>
+<p><b>Biz ne yazarız:</b> mobil proje (ad, simge, renk ve sunucu adresi müşterinin dosyalarında; kod ürünündür ve güncelleme müşterinin dosyalarını ezmez); sunucuda Apple'a ve
+Google'a doğrudan bildirim gönderici (.NET'in hazır şifreleme sınıflarıyla, kitaplıksız); cihaz kaydı ve bildirim tercihi; derleme ve yükleme kılavuzu.</p>
+<p><b>Toplantı mobilde:</b> ince kabukta toplantının web ekranı çalışır: iOS 14.3'ten beri kamera ve mikrofon uygulama içi web görünümüne açık; Android'de kabuğun izin isteğini
+onaylaması gerekir. Uygulama arka plandayken toplantının sürmesi ve kilit ekranında gelen arama ayrı yerel iş ister; ilk sürümde yok.</p>
+<p><b>Kendi uygulamasını yükleyecek müşteriye düşenler:</b> kendi hesapları ve imzalama ile bildirim anahtarları; iOS derlemesi için bir Mac; sunucusunun Apple ve Google'ın
+bildirim servislerine internet çıkışı (tamamen kapalı ağda mobil bildirim olmaz); Apple incelemesi için çalışan bir deneme hesabı. Yalnız kendi çalışanlarına dağıtacaksa:
+Apple'da kuruluşa özel uygulama, aramada çıkmayan ve yalnız bağlantıyla bulunan yayın, ya da büyük kuruluşlar için kurum içi dağıtım programı; Android'de yalnız kuruluşa açık
+yayın ya da dosya olarak dağıtım. Mağazadaki uygulama eski kalabileceği için API yalnız ekleyerek değişmeli; ürünün bugünkü kuralı zaten bu.</p>
+<p><b>Mağaza payı:</b> uygulama içinden satış yapılmadığı sürece doğmaz; Apple'ın kuralı kuruma doğrudan satılan hizmetlere uygulama içi satın alma zorunluluğu getirmiyor.</p>
+<p><b>İsteğe bağlı, sonra:</b> bizim mağaza uygulamamızı bütün müşterilerin kendi sunucularıyla kullanması istenirse araya bizim işlettiğimiz, internette duran bir aktarma servisi
+girer; kesintisi bütün müşterilerin mobil bildirimini durdurur ve bir barındırma gideri doğar. Şimdilik kapsam dışı.</p>
+
+<h2 id="mimari">11. Mimari taslak</h2>
+<pre>
+   Tarayıcı  /  masaüstü kabuk  /  mobil kabuk
+     │  API: her işlem (mesaj yaz, kanal aç, toplantı başlat)               │  WebRTC: ses, görüntü, ekran
+     │  WebSocket: olaylar (yeni mesaj, yazıyor, çevrimiçi, okunmadı)       │
+     ▼                                                                      ▼
+ ┌────────────────────────────────────────────────┐   jeton           ┌────────────────────────┐
+ │ WebApp.API (.NET) — tek süreç                  │ ─────────────────►│ Medya sunucusu         │
+ │                                                │ ◄── haber ────────│ (aday LiveKit;         │
+ │  Çekirdek   kişi / organizasyon, giriş, izin,  │ (katıldı/çıktı)   │  aktarma içinde)       │
+ │             "kim" listeleri, dosya, denetim,   │                   └────────────────────────┘
+ │             arama, gerçek zamanlı merkez,      │
+ │             bildirim                           │ ───► Apple / Google bildirim servisleri (mobil)
+ │  Modüller   Süreçler · İş takibi · Sohbet ·    │ ───► Şirketin e-posta sunucusu
+ │             Toplantı   (ayarla açılır/kapanır) │
+ └──────────────┬──────────────────────┬──────────┘
+                ▼                      ▼
+        Veritabanı (tek)          Dosya deposu (IFileStore)
+</pre>
+<ul>
+  <li><b>Çekirdeğe eklenecekler</b> (her modül kullanır): giriş ve oturum, gerçek zamanlı merkez, bildirim (tarayıcı, e-posta, mobil), genel dosya türleri, modül anahtarı.</li>
+  <li><b>Sohbet modülü</b> iş takibinin kalıbıyla: <code>Features/Chat</code>; kanala yazan tek kapı (<code>TicketBook</code> gibi), kimin hangi kanalı gördüğünü söyleyen tek
+      sınıf (<code>ProjectAccess</code> gibi), ekran başına servis, her işlem bir API ucu.</li>
+  <li><b>Toplantı modülü:</b> <code>Features/Meetings</code>; toplantı kaydı ve katılım bizde, medya dışarıda. Medya sunucusuna erişim tek bir arayüzün arkasında durur; sunucu
+      değişirse yalnız o sınıf değişir.</li>
+</ul>
+<h3>Tablo aileleri (ön fikir; tasarım değil)</h3>
+<p class="small">Büyüklük hissi vermek için. Adlar "üstteki önde" kuralıyla; kolonlar ve kesin adlar veritabanı çalışmasında, şema çizilip onaylanarak belirlenir.</p>
+<table>
+<tr><th>Aile</th><th>Tablolar (taslak)</th><th>Not</th></tr>
+<tr><td>Kanal</td><td><code>Channels</code>, <code>ChannelMembers</code>, <code>ChannelMessages</code>, <code>ChannelMessageFiles</code>, <code>ChannelMessageReactions</code></td>
+    <td>Doğrudan mesaj da bir kanal türü (Slack ve Mattermost böyle). Üyelik "kim" listesiyle verilirse üye satırı yalnız okuma işaretini taşır. Thread = üst mesaja bağlı mesaj</td></tr>
+<tr><td>Toplantı</td><td><code>Meetings</code>, <code>MeetingParticipants</code></td><td>Bağlantı kodu, başlatan, kanal (varsa), kim ne zaman girdi ve çıktı; kayıt dosyası sonra</td></tr>
+<tr><td>Çekirdek</td><td>Oturumlar, cihaz kayıtları, bildirim tercihleri; yeni aktör türleri (bot / webhook, misafir)</td><td>Sohbetten bağımsız; giriş ve bildirimle gelir</td></tr>
+</table>
+<p>Yaklaşık 8–10 yeni tablo; iş takibinin (24 tablo) yarısından az.</p>
+
+<h2 id="kurallar">12. Ürünün kurallarıyla sürtüşen noktalar</h2>
+<table>
+<tr><th>Bugünkü kural</th><th>Sohbet ve toplantı ne istiyor</th><th>Öneri</th></tr>
+<tr><td>Çalışma zamanı bağımlılığı sıfır (karar 7)</td><td>LiveKit seçilirse toplantı ekranı için bir istemci kitaplığı</td><td>Tek istisna, kabul edildi (K5, 15 Ekim): kitaplık ürünün içinde barındırılır (CDN yok), yalnız toplantı sayfası yükler</td></tr>
+<tr><td>Canlı güncelleme yok</td><td>Gerçek zamanlı olaylar</td><td>Çekirdeğe küçük bir merkez; ana sayfa ve pano da yararlanır</td></tr>
+<tr><td>Giriş yok (kullanıcı üstten seçiliyor)</td><td>Kimlik şart</td><td>Şimdilik giriş yapılmış sayılır; WebSocket API'den alınan kısa ömürlü biletle açılır, gerçek giriş gelince yalnız kimlik sınıfı değişir (K7, 15 Ekim)</td></tr>
+<tr><td>Türetilebilen bilgi saklanmaz</td><td>Okunmamış sayıları her açılışta hesaplanır</td><td>Saklanan tek şey "nereye kadar okudum" (türetilemez); sayılar ondan hesaplanır. Yavaş kalırsa ölçüp karar veririz</td></tr>
+<tr><td>Ekler yalnız görsel</td><td>Her tür dosya</td><td>Yapılacaklar 17 önce</td></tr>
+<tr><td>Açıklama ve yorum düz metin</td><td>Mesaj biçimi</td><td>Sohbet de düz metinle başlar (satır sonu, bağlantı, mention); biçimlendirme sonra</td></tr>
+<tr><td>Kayıtların değiştirilemezliği</td><td>Mesajı düzenleme ve silme</td><td>Karar verildi (K12, 15 Ekim): düzenlenir ve silinir; eski hali saklanır, silinen "silindi" diye görünür</td></tr>
+<tr><td>Yalnız admin erişimi, maskeleme yok</td><td>Yöneticinin doğrudan mesajları okuması</td><td>Karar verildi (K12, 15 Ekim): yönetici erişemez; dışa aktarım sonra yeniden konuşulur (Yapılacaklar 12'deki e-posta notuyla aynı hukuki konu)</td></tr>
+<tr><td>Veritabanı SQL Server</td><td>Mesaj hacmi; Express sınırı</td><td>Karar verildi: yeni kod iki veritabanına uyar; saklama süresi ilk sürümde (bölüm 9)</td></tr>
+</table>
+
+<h2 id="sira">13. Sıra</h2>
+<table>
+<tr><th>Adım</th><th>Ne gelir</th><th>Neye bağlı</th></tr>
+<tr><td>0. Çekirdek ön koşullar</td><td>Müşteride HTTPS kurulum yolu; gerçek zamanlı merkez (kimlik: giriş yapılmış sayılır); genel dosya türleri; modül anahtarı</td><td>—</td></tr>
+<tr><td>1. Kanallar ve mesajlar</td><td>Açık / özel kanal, doğrudan mesaj, mesaj yaz / düzenle / sil, okunmamış, mention; üyelik "kim" listesiyle</td><td>0</td></tr>
+<tr><td>2. Thread, tepki, dosya, arama, sabitleme</td><td>Sohbetin geri kalan temel özellikleri</td><td>1</td></tr>
+<tr><td>3. Bildirim ve durum</td><td>Tarayıcı bildirimi, e-posta özeti, çevrimiçi / yazıyor, bildirim tercihleri</td><td>1</td></tr>
+<tr><td>4. Toplantı</td><td>LiveKit'in pakete alınması; kanaldan ya da doğrudan mesajdan başlat; bağlantıyla katıl (şirket içi); ekran paylaşımı; katılım kaydı</td><td>0 (kanaldan başlatma için 1)</td></tr>
+<tr><td>5. Platformla bağ</td><td>Süreç ve iş bildirimleri sohbete; iş / süreç sayfasında tartışma; işten toplantı; bot / webhook; sohbetten süreç başlatma</td><td>1</td></tr>
+<tr><td>Sonra</td><td>Masaüstü ve mobil uygulama ve onların bildirim göndericisi, toplantı kaydı, misafir, gerçek giriş, yöneticinin dışa aktarımı</td><td>—</td></tr>
+</table>
+<p>Karar (K15, 15 Ekim): sohbet ve toplantı aynı sürümde gelir; plan bu sırayla fazlı yazılır.</p>
+
+<h2 id="risk">14. Riskler</h2>
+<ul>
+  <li><b>Kapsam.</b> Slack on yıllık bir ürün; ilk sürüm dar tutulmazsa bitmez. Campfire'ın kapsamı iyi bir alt sınır.</li>
+  <li><b>Müşteri ağı.</b> UDP kapalı, sertifika yok ya da internete kapalı ağlar toplantıyı kurulumda zorlar. Kurulum kılavuzu, 443 / TLS üzerinden aktarma ve "yalnız iç ağ" kipi baştan düşünülmeli.</li>
+  <li><b>Medya sunucusunun lisansı.</b> Mattermost, Element ve Rocket.Chat örnekleri açık kaynak şirketlerin lisans ya da sınır değiştirebildiğini gösteriyor. Önlem: sürümü sabitlemek, kaynağı kendi depomuzda tutmak ve medya sunucusunu tek bir arayüzün arkasında tutmak. Apache 2.0 ile yayınlanmış sürüm geri alınamaz.</li>
+  <li><b>Başkasının kodunu sahiplenmek.</b> Medya sunucusu Go ile yazılmış; içinde değişiklik gerekirse ekibin dili değil.</li>
+  <li><b>Yük.</b> Kalıcı bağlantılar ve sık yazma, süreç ve iş takibiyle aynı süreci ve veritabanını paylaşır. Büyük müşteride gerçek zamanlı rolü ayrı örneğe almak ve saklama süresi gerekir.</li>
+  <li><b>Veritabanı geçişi.</b> Her yeni tablo ve kurulu her müşteri PostgreSQL'e geçişin bedelini artırır; dört kurala uyulmazsa daha da artar.</li>
+  <li><b>Mobil.</b> Bildirim Apple ve Google'ın servisine bağlı; internete kapalı kurulumda çalışmaz. Müşterinin kendi uygulamasını derleyebilmesi varsayım.</li>
+  <li><b>Windows'ta medya sunucusunun yük koruması yok.</b> LiveKit Windows'ta işlemci yükünü ölçemiyor; aşırı yükte yeni katılımcıyı geri çevirmez. Büyük
+      kurulumda medya sunucusu Linux'ta çalıştırılmalı (bu bilgisayardaki denemede görüldü).</li>
+  <li><b>Toplantı kaydı.</b> İki büyük adayda da ayrı ve ağır bir bileşen; ilk sürümde olmamalı.</li>
+  <li><b>Bağlantıyla giriş.</b> Bağlantı bir anahtar gibidir: tahmin edilemez kod, süre sınırı, kilitleme, bekleme odası ve kısıtlı misafir yetkisi şart.</li>
+</ul>
+
+<h2 id="kararlar">15. Kararlar</h2>
+<h3>Verilen kararlar</h3>
+<table>
+<tr><th>Karar</th><th>Tarih</th><th>Not</th></tr>
+<tr><td><b>Satış şartı:</b> parayla satış, kod bizde, değişiklik kapalı tutulabilir, kimseye ücret yok; kullanıcı başına ücret alan uymaz; uymayanın yanına açıkça yazılır</td><td>13 Ekim</td><td>Bölüm 5</td></tr>
+<tr><td><b>Veritabanı (K17):</b> şimdi SQL Server, ileride PostgreSQL; yeni kod iki veritabanına uyar</td><td>13 Ekim</td><td>Bölüm 9. Kural <code>CLAUDE.md</code>'de "İki veritabanına uyum"</td></tr>
+<tr><td><b>Toplantı (K19):</b> Google Meet gibi tarayıcıda ve kalabalık olabilmeli; ~4 kişilik doğrudan bağlantı yetmez</td><td>13 Ekim</td><td>Bölüm 8. Sonucu: hazır medya sunucusu gerekli</td></tr>
+<tr><td><b>Mobil hesapları:</b> Google ve Apple hesapları mevcut sayılır; mobil isteyen müşteri kendi uygulamasını yükler, bizim de uygulamamız olur</td><td>14 Ekim</td><td>Bölüm 10. Mobilin ayrıntısı (K22–K24) uygulama zamanı gelince</td></tr>
+<tr><td><b>Ürün yapısı (K1):</b> aynı platform; backend ve veritabanı kesinlikle aynı. Masaüstü ve mobil uygulamayı kullanıcı ileride çıkaracak; şimdi yazılmaz, tasarım onları destekler (her işlem bir API ucu, kimlik tek noktadan, bildirim gönderimi tek arayüzün arkasında)</td><td>15 Ekim</td><td>Bölüm 4 (A) ve 10</td></tr>
+<tr><td><b>Sıra (K15, K10):</b> sohbet ve toplantı aynı sürümde gelir; plan fazlı yazılır: önce sohbet, sonra toplantı. Fazların kapsamı planda</td><td>15 Ekim</td><td>Bölüm 13</td></tr>
+<tr><td><b>Giriş (K7):</b> şimdilik giriş yapılmış sayılır; bugünkü kimlik noktası (<code>ICurrentUser</code>) gerçek giriş gibi kullanılır. Tarayıcı WebSocket'e başlık ekleyemediği için bağlantı API'den alınan kısa ömürlü biletle açılır; gerçek giriş gelince yalnız kimlik sınıfı değişir</td><td>15 Ekim</td><td>Gerçek giriş sonra: kararları çok</td></tr>
+<tr><td><b>Kişi sınırı (K21):</b> ürün sınır koymaz; sınırı müşterinin sunucusu belirler, yetmezse sunucu büyütülür. Kurulum kılavuzunda boyut tablosu olur</td><td>15 Ekim</td><td>Bölüm 8, "Sunucu ve hat hesabı"</td></tr>
+<tr><td><b>Medya sunucusu (K4, K5, K16):</b> LiveKit. Toplantı sayfasına onun istemci kitaplığı girer (ürünün içinde barındırılır, yalnız toplantı sayfası yükler). Bu bilgisayarda denendi: Windows'ta çalışıyor, hesaplar tuttu, Windows'ta yük koruması kapalı</td><td>15 Ekim</td><td>Bölüm 8, "LiveKit mi, Jitsi mi" ve "Bu bilgisayarda deneme"</td></tr>
+<tr><td><b>Sohbet (K3) ve gerçek zamanlı kanal (K6):</b> sohbet kendi kodumuz; kanal düz WebSocket, yazma hep API'den</td><td>15 Ekim</td><td>Varsayılan olarak sunuldu, itiraz gelmedi</td></tr>
+<tr><td><b>Yan konuşma (K9):</b> Slack gibi yanıt dizisi (thread)</td><td>15 Ekim</td><td>—</td></tr>
+<tr><td><b>Düzenleme ve silme (K12):</b> mesaj düzenlenir ve silinir; eski hali, kimin ne zaman değiştirdiği saklanır. Saklama süresi müşteri ayarı; ayar yoksa silinmez</td><td>15 Ekim</td><td>Ürünün değiştirilemezlik kuralı</td></tr>
+<tr><td><b>Yönetici erişimi (K12):</b> yönetici başkalarının yazışmalarına erişemez; sonra yeniden bakılır</td><td>15 Ekim</td><td>Hukuki konu</td></tr>
+</table>
+<h3>Sonraya kalanlar</h3>
+<table>
+<tr><th>#</th><th>Konu</th><th>Ne zaman</th></tr>
+<tr><td>K2, K8</td><td>Tabloların yeri (<code>dbo</code>'da önekle mi, ayrı şemada mı) ve arayüz kelimeleri</td><td>Planın veritabanı ve ekran adımında, çizim üzerinden</td></tr>
+<tr><td>K11</td><td>Misafir: toplantıya bağlantıyla dış katılımcı; sohbete dış kullanıcı</td><td>En son; plana girmez</td></tr>
+<tr><td>K12</td><td>Yöneticinin dışa aktarımı ya da erişimi</td><td>Sonra</td></tr>
+<tr><td>K14</td><td>Toplantı kaydı</td><td>Sonra</td></tr>
+<tr><td>K7</td><td>Gerçek giriş (yöntem: yerel hesap, şirket dizini, tek oturum)</td><td>Sonra</td></tr>
+<tr><td>K13, K22–K24</td><td>Masaüstü ve mobil uygulama (yapılış yolu, mobil model, Mac)</td><td>Uygulamalar çıkarılırken</td></tr>
+</table>
+<p class="small">Kapananlar: K18 (masaüstü ve mobil ücretleri) K13 ile K22–K24'e dağıldı. K20 (aktarmayı kendimiz mi yazalım) kapandı: LiveKit'te aktarma içinde. K25 (mobilin sırası)
+masaüstü ve mobil uygulamayla birlikte sonraya kaldı.</p>
+<p><b>Sonraki adım:</b> plan: veritabanı tasarımı (şema çizimi, birlikte inceleme, onay) ve fazlar, iş takibinde yaptığımız sırayla.</p>
+
+<h2 id="gecmis">16. Öneri nasıl değişti</h2>
+<table>
+<tr><th>Ne oldu</th><th>Öneri nasıl değişti</th></tr>
+<tr><td>İlk analiz (13 Ekim)</td><td>Modül; sohbet kendi kodumuz; toplantıda LiveKit, ikinci seçenek Jitsi</td></tr>
+<tr><td>Satış şartı eklendi: kod bizde, kimseye ücret yok; ardından kullanıcı başına ücret alanlar da uymaz</td><td>Her bileşen işaretlendi. Küçük ve MIT lisanslı olduğu için Galène ciddi aday oldu; seçimden önce deneme önerildi</td></tr>
+<tr><td>"Tamamen kendi yazdığımız durumları incele"</td><td>Sohbetin tamamı kendi kodumuzla yapılabilir çıktı. Toplantıda tamamen bizim olan gerçekçi yol doğrudan bağlantıydı (~4 kişi); "ilk sürüm tamamen bizim kodumuz" önerildi</td></tr>
+<tr><td>"Google Meet gibi olmalı; kaç kişi, maliyeti ne"</td><td>~4 kişi yetmez. Hazır medya sunucusu yeniden gerekli oldu; 100 kişilik toplantı için gerekenler onda hazır olduğundan aday yeniden LiveKit, ~40 kişi yeterse Galène</td></tr>
+<tr><td>Veritabanı: şimdi SQL Server, ileride PostgreSQL</td><td>Karar: yeni kod iki veritabanına uyar; geçiş şimdi yok</td></tr>
+<tr><td>Mobil: mağaza hesapları mevcut; müşteri kendi uygulamasını yükler (14 Ekim)</td><td>"Yerli iOS uygulaması ücret yüzünden uymuyor" işareti kalktı. Herkes kendi anahtarıyla gönderdiği için bizim işleteceğimiz bir aktarma servisi gerekmiyor</td></tr>
+<tr><td>"100 kişi, sunumda 300, ekranda 16 görüntü çok; 50 kişi için de hesapla" (14 Ekim)</td><td>Hedef önerisi 50 / 100 / 9'a indi. Müşterinin sunucu ve hat ihtiyacı yaklaşık üçte bire iniyor. Mimari, aday (LiveKit) ve bizim işimiz değişmiyor: 50 kişi de medya sunucusu ister</td></tr>
+<tr><td>Kararlar (15 Ekim)</td><td>Giriş öne alınmadı: giriş yapılmış sayılıyor. Kişi sınırı kalktı: sınırı müşterinin sunucusu belirliyor. LiveKit seçildi (Jitsi ile ayrıntılı karşılaştırmadan sonra). Misafir ve kayıt plandan çıktı</td></tr>
+<tr><td>LiveKit bu bilgisayarda denendi (15 Ekim)</td><td>Hesaplar tuttu; tek ek öneri: Windows'ta yük koruması olmadığı için büyük müşteride medya sunucusu Linux'ta çalışsın</td></tr>
+</table>
+
+<h2 id="tahmin">17. Doğrulanmayanlar ve tahminler</h2>
+<h3>Genel</h3>
+<ul>
+  <li>Hiçbir bileşen kurulup denenmedi; rapor belge ve kaynak okumasına dayanıyor.</li>
+  <li>İş büyüklükleri iş takibiyle kıyaslanarak verildi; saat ya da gün hesabı yapılmadı.</li>
+  <li>Hukuki görüş değildir. Hazır bileşenlerin kendi bağımlılıklarının lisansları tek tek kontrol edilmedi; seçimden sonra listelenmeli.</li>
+</ul>
+<h3>Sohbet ürünleri</h3>
+<ul>
+  <li>Mattermost Team Edition'ın 250 kullanıcı sınırının zorlanıp zorlanmadığı net değil; Entry'nin bir kısım sınırı "ileride yürürlüğe girecek" diye işaretli. Mattermost ve Rocket.Chat'in ücretli plan tutarları alınmadı.</li>
+  <li>Rocket.Chat'teki kullanıcı sınırının MIT kısmında mı ticari kısımda mı uygulandığı kontrol edilmedi.</li>
+  <li>Zulip'in ücretli planlarında listelenen bazı özelliklerin ücretsiz kurulumda ne kadar açık olduğu sayfadan net değil.</li>
+  <li>Matrix topluluk dağıtımının Kubernetes istediği ikincil kaynaktan.</li>
+  <li>Veri büyümesi tablosu benim hesabım (kişi başı günde 30 mesaj, mesaj başına ~0,5–0,6 KB).</li>
+</ul>
+<h3>Toplantı</h3>
+<ul>
+  <li>Sunucu ve hat tablosu benim hesabım. Satıcıların rakamları kendi ölçüm koşullarına aittir ve birbiriyle doğrudan karşılaştırılamaz.</li>
+  <li>Aktarmaya ihtiyaç duyan oturum oranı (%10–25) hizmet satıcılarının yazılarından.</li>
+  <li>LiveKit: oda başına ~3.000 sınırı kendi belgesinden, denenmedi. Windows'ta çalıştığı, tek sunucuda Redis istemediği ve izleyiciye yalnız gerekeni ilettiği bu
+      bilgisayardaki denemede görüldü (deneme, üretim değil; asıl sınır ölçülemedi); Windows'ta üretim
+      deneyimi bulunmadı; yalnız bulutta olan özelliklerin listesi topluluk forumundan; kayıt bileşeninin Redis yerine Valkey ile çalıştığı varsayım.</li>
+  <li>Galène: Windows'ta sunucu olarak üretimde çalıştığına dair kaynak bulunmadı; kayıt dosyalarının nasıl saklandığı okunmadı; kişiye göre seçimin olmadığı protokol belgesinden,
+      dolaylı bir yol olup olmadığına bakılmadı; "kim toplantıda" bilgisinin yönetim API'sinden nasıl alınacağı incelenmedi.</li>
+  <li>Jitsi: ölçüm eski bir yazıdan; güncel tek toplantı sınırı için resmî rakam bulunmadı; bekleme odası ve yönetici yetkisinin ayarı resmî belgeden doğrulanmadı.</li>
+  <li>Google Meet: bir ekranda kaç kare gösterdiği, 1080p ve uçtan uca şifrelemenin hangi planda olduğu doğrulanmadı. İç mimarisi yayınlanmış değil; "en ilgili katılımcılar" bilgisi kendi geliştirici belgesinden.</li>
+  <li>"Bir ekranda 9 kare" (ilk öneride 16) bir tasarım önerisi; katılımcı bilgisayarının kaç görüntüyü rahat çözdüğü ölçülmedi.</li>
+  <li>Sunucu kapasitesi tablosundaki bellek rakamları tahmin. Seste katılımcı başına 3 akış ve akış başına 30–100 kbit/sn varsayıldı.</li>
+  <li>Galène için 50 kişilik hesap benim: küçük katman 100–150 kbit/sn varsayıldı; çekirdek sayısı kendi "4 çekirdekte ~40, yük karesiyle artar" ifadesinden uzatıldı.</li>
+  <li>LiveKit / Jitsi: karşılaştırma yazılarının çoğu satıcı yazısı; Jitsi'den LiveKit'e geçiş yazısının tarihi yok. "Kim ne seçti" örnekleri tek tek kaynaklardan;
+      kullanım payı ölçülmedi. Jitsi'nin kendi sunucusunda hazır bir sunucu bildirimi "bulunamadı" (olmadığı kanıtlanmadı). Docker Desktop lisans koşulları 2021
+      kaynaklarından, güncel metin okunmadı. LiveKit'in Ocak 2026 yatırımı haber kaynağından.</li>
+  <li>Kendimiz yazma yolları: A'da "yalnız sunan görüntülü" düzeniyle 8–10 kişi tahmin; B'nin kişi sınırı ve kalitesi ölçülmedi, tarayıcı desteği için kaynaklar çelişiyor, WebRTC dışı ses
+      çalmada yankı engellemenin her tarayıcıda çalıştığı doğrulanmadı; Kestrel'de WebTransport'un güncel sürümlerde deneysel kalıp kalmadığı doğrulanmadı; .NET'te şifreli el sıkışmanın
+      (DTLS) olmadığına dair açık bir ifade bulunmadı; SIPSorcery'nin eski sürümlerinin ek madde içermediği doğrulanmadı.</li>
+  <li>Kayıt eklenirse video kodlayıcı patentleri ayrıca incelenmeli; bu raporda bakılmadı.</li>
+</ul>
+<h3>Veritabanı</h3>
+<ul>
+  <li>Express 2022 ve 2025'in lisans metni okunamadı (Microsoft'un dosyası açılmadı). Dağıtım, barındırma ve ölçüm koşulları 2019 Express metninin üçüncü bir sitede duran kopyasından;
+      2014 için ikincil kaynak. Güncel metin kurulum klasöründeki lisans dosyasından doğrulanmalı.</li>
+  <li>Ücretli sürümlerle barındırma için ayrı lisans gerektiği, dış kullanıcıların sunucu + erişim lisansı modelindeki durumu ve Windows Server erişim lisansının bir iç ağ uygulaması için
+      gerekip gerekmediği resmî kaynaktan doğrulanmadı.</li>
+  <li>Fiyatlar 2022 liste fiyatı; 2025 fiyatlarına bakılmadı. En az dört çekirdek kuralı ikincil kaynaktan.</li>
+  <li>Belleğin boyuttan önce sınır olacağı benim değerlendirmem; ölçülmedi.</li>
+  <li>Koddaki sayım iki kalıp aramasıyla yapıldı (13 dosya, ~45 yer); gözden kaçan yer olabilir. Müşteri betiklerinin sayısı bilinmiyor.</li>
+  <li>PostgreSQL'in kendi haberleşmesinin gerçek zamanlı merkez için yeterliliği denenmedi. DBeaver ve pgAdmin menü adları belgelerden yazıldı, denenmedi.</li>
+</ul>
+<h3>Uygulama ve mobil</h3>
+<ul>
+  <li>İmzasız kurulumun müşterinin iç dağıtımıyla uyarısız kurulabildiği doğrulanmadı. Uyarının ayrıntıları (kullanıcının geçebildiği, şirket ilkesiyle
+      geçişin kapatılabildiği) genel bilgidir; bu araştırmada kaynaktan doğrulanmadı.</li>
+  <li>Apple'ın bildirim servisine bağlanma ayrıntıları (belge açılmadı), bu servisin üyelik dışında ücretsiz olduğu ve iOS derlemesi için Mac gerektiği bilinen şeyler; bu araştırmada kaynaktan doğrulanmadı.</li>
+  <li>Android'de yalnız kuruluşa açık yayın ve Apple'ın kurum içi programının ücreti doğrulanmadı.</li>
+  <li>Apple'ın "yalnız web sitesini saran uygulama" kuralını kuruluşa özel dağıtımda nasıl uyguladığı bilinmiyor.</li>
+  <li>Toplantının uygulama içi web görünümünde nasıl çalıştığı denenmedi; iOS için kaynak WebKit'in duyurusu, Android için bir Google örneği.</li>
+  <li>"Müşteri kendi uygulamasını derleyebilir" varsayımı, müşterinin geliştirici ekibi olmasına dayanıyor; her müşteri için geçerli olmayabilir.</li>
+</ul>
+
+<h2 id="kaynak">18. Kaynaklar</h2>
+<p class="small"><b>Slack:</b>
+<a href="https://slack.engineering/real-time-messaging/">Slack Engineering — Real-time Messaging</a> ·
+<a href="https://www.infoq.com/news/2023/04/real-time-messaging-slack/">InfoQ özeti</a> ·
+<a href="https://slack.com/help/articles/216771908">Huddle sınırları</a></p>
+<p class="small"><b>Mattermost:</b>
+<a href="https://mattermost.com/blog/introducing-mattermost-entry/">Introducing Mattermost Entry (16 Ekim 2025)</a> ·
+<a href="https://docs.mattermost.com/product-overview/editions-and-offerings.html">Editions and offerings</a> ·
+<a href="https://docs.mattermost.com/administration-guide/configure/calls-overview.html">Calls overview</a> ·
+<a href="https://github.com/mattermost/mattermost/blob/master/LICENSE.txt">LICENSE</a> ·
+<a href="https://docs.mattermost.com/deploy/mobile-hpns.html">Mobil bildirim</a> ·
+<a href="https://gigazine.net/gsc_news/en/20251226-mattermost-message-limit/">10.000 mesaj sınırı haberi</a> ·
+<a href="https://forum.mattermost.com/t/a-critical-response-to-mattermost-s-recent-changes/25407">Forum tartışması</a></p>
+<p class="small"><b>Rocket.Chat:</b>
+<a href="https://docs.rocket.chat/docs/our-plans">Planlar</a> ·
+<a href="https://www.rocket.chat/get-started">Get started</a> ·
+<a href="https://github.com/RocketChat/Rocket.Chat/blob/develop/LICENSE">LICENSE</a></p>
+<p class="small"><b>Zulip:</b>
+<a href="https://zulip.com/plans/">Planlar</a> ·
+<a href="https://blog.zulip.com/2023/12/15/new-plans-for-self-hosted-customers/">Kendi sunucusunda kullananlar için yeni planlar</a> ·
+<a href="https://github.com/zulip/zulip">Depo</a> ·
+<a href="https://zulip.readthedocs.io/en/12.0/production/mobile-push-notifications.html">Mobil bildirim servisi neden gerekir</a></p>
+<p class="small"><b>Matrix / Element, Nextcloud Talk, Campfire:</b>
+<a href="https://element.io/blog/element-to-adopt-agplv3/">Synapse AGPL'e geçiyor</a> ·
+<a href="https://element.io/blog/sustainable-licensing-at-element-with-agpl">Sustainable licensing at Element</a> ·
+<a href="https://github.com/element-hq/synapse">Synapse</a> ·
+<a href="https://github.com/element-hq/element-call">Element Call</a> ·
+<a href="https://nextcloud-talk.readthedocs.io/en/latest/scalability/">Nextcloud Talk ölçeklenebilirlik</a> ·
+<a href="https://github.com/nextcloud/spreed">Nextcloud Talk deposu</a> ·
+<a href="https://once.com/campfire">Campfire</a> ·
+<a href="https://github.com/basecamp/once-campfire">Campfire deposu</a> ·
+<a href="https://railway.com/deploy/campfire-chat">Campfire kurulum notu</a></p>
+<p class="small"><b>LiveKit:</b>
+<a href="https://github.com/livekit/livekit">Depo (lisans, kurulum, kitaplık listesi)</a> ·
+<a href="https://docs.livekit.io/home/self-hosting/deployment">Kurulum</a> ·
+<a href="https://docs.livekit.io/home/self-hosting/ports-firewall/">Portlar</a> ·
+<a href="https://docs.livekit.io/home/self-hosting/benchmark/">Ölçümler</a> ·
+<a href="https://docs.livekit.io/frontends/authentication/tokens/">Jetonlar</a> ·
+<a href="https://docs.livekit.io/home/client/tracks/advanced/">Katmanlı yayın ve kullanılmayan katmanı durdurma</a> ·
+<a href="https://docs.livekit.io/reference/client-sdk-js/interfaces/RoomOptions.html">Görünen kareye göre kalite seçimi</a> ·
+<a href="https://github.com/livekit/client-sdk-js">İstemci kitaplığı</a> ·
+<a href="https://bundlephobia.com/package/livekit-client">İstemci kitaplığının boyutu</a> ·
+<a href="https://github.com/livekit/egress">Kayıt bileşeni</a> ·
+<a href="https://www.nuget.org/packages/livekit.server.sdk.dotnet">.NET sunucu kitaplığı (topluluk)</a> ·
+<a href="https://livekit.com/blog/livekit-cloud-vs-self-host">Bulut ve açık kaynak farkı</a> ·
+<a href="https://community.livekit.io/t/questions-on-recording-noise-cancellation-in-self-hosted-livekit-setup/968">Topluluk forumu</a> ·
+<a href="https://github.com/livekit/livekit/releases">Sürümler (Windows dosyaları)</a> ·
+<a href="https://livekit.com/blog/livekits-series-b">Series B</a> ·
+<a href="https://finance.yahoo.com/news/voice-ai-engine-openai-partner-224429575.html">1 milyar $ değerleme haberi</a> ·
+<a href="https://element.io/blog/element-call-beta-3/">Element Call neden LiveKit'e geçti</a> ·
+<a href="https://docs.openvidu.io/en/stable/openvidu3/">OpenVidu 3 LiveKit üstünde</a> ·
+<a href="https://openvidu.io/3.8/docs/comparing-openvidu/">OpenVidu: Jitsi ile karşılaştırma</a> ·
+<a href="https://ayedo.de/en/posts/webrtc-im-grossen-stil-der-wechsel-von-jitsi-zu-livekit-auf-kubernetes/">Jitsi'den LiveKit'e geçiş yazısı</a></p>
+<p class="small"><b>Jitsi:</b>
+<a href="https://github.com/jitsi/jitsi-meet">Depo</a> ·
+<a href="https://github.com/jitsi/jitsi-videobridge/blob/master/LICENSE">Videobridge LICENSE</a> ·
+<a href="https://jitsi.github.io/handbook/docs/devops-guide/devops-guide-quickstart/">Kurulum ve portlar</a> ·
+<a href="https://jitsi.github.io/handbook/docs/devops-guide/devops-guide-requirements/">Gereksinimler</a> ·
+<a href="https://jitsi.github.io/handbook/docs/dev-guide/dev-guide-iframe/">IFrame API</a> ·
+<a href="https://github.com/jitsi/lib-jitsi-meet/blob/master/doc/tokens.md">Jetonla kimlik</a> ·
+<a href="https://linpro.no/techblog/2023/03/08/Jitsi-with-JWT-and-Moderated-Meetings.html">Jeton ve yönetilen toplantılar</a> ·
+<a href="https://team-collaboration-toolkit.readthedocs.io/en/latest/jitsi/architecture.html">Mimari</a> ·
+<a href="https://jitsi.org/jitsi-videobridge-performance-evaluation/">Videobridge ölçümü</a> ·
+<a href="https://github.com/jitsi/jitsi-videobridge">Videobridge deposu</a> ·
+<a href="https://jitsi.github.io/handbook/docs/devops-guide/devops-guide-docker/">Docker ile kurulum (Windows dahil)</a> ·
+<a href="https://developer.8x8.com/jaas/docs/jaas-console-webhooks">JaaS webhook'ları (barındırılan hizmet)</a> ·
+<a href="https://wz-it.com/en/blog/jitsi-meet-integration-own-applications/">Jitsi'yi kendi uygulamaya katma yolları</a> ·
+<a href="https://www.techradar.com/news/businesses-can-no-longer-access-docker-desktop-for-free">Docker Desktop lisansı</a> ·
+<a href="https://www.usu.com/en/blog/quick-guide-to-docker-licensing">Docker lisans rehberi</a></p>
+<p class="small"><b>Galène:</b>
+<a href="https://galene.org/">galene.org</a> ·
+<a href="https://github.com/jech/galene">Depo</a> ·
+<a href="https://github.com/jech/galene/blob/master/galene-install.md">Kurulum</a> ·
+<a href="https://github.com/jech/galene/blob/master/galene-client.md">İstemci yazmak</a> ·
+<a href="https://github.com/jech/galene/blob/master/galene-protocol.md">Protokol</a> ·
+<a href="https://www.linuxlinks.com/galene-easy-deploy-videoconference-server/">Tanıtım yazısı</a></p>
+<p class="small"><b>Öteki medya sunucuları ve yardımcılar:</b>
+<a href="https://openvidu.io/openvidu-vs-livekit/">OpenVidu ve LiveKit</a> ·
+<a href="https://github.com/OpenVidu/openvidu">OpenVidu deposu</a> ·
+<a href="https://github.com/versatica/mediasoup">mediasoup deposu</a> ·
+<a href="https://mediasoup.org/documentation/v3/scalability/">mediasoup ölçeklenebilirlik</a> ·
+<a href="https://mediasoup.discourse.group/t/media-soup-is-open-source/2415/4">mediasoup lisansı</a> ·
+<a href="https://github.com/meetecho/janus-gateway">Janus deposu</a> ·
+<a href="https://www.linuxlinks.com/janus-general-purpose-webrtc-server/">Janus</a> ·
+<a href="https://github.com/bigbluebutton/bigbluebutton">BigBlueButton deposu</a> ·
+<a href="https://docs.bigbluebutton.org/administration/install">BigBlueButton kurulum gereksinimleri</a> ·
+<a href="https://lwn.net/Articles/817146">BigBlueButton lisansı (LWN)</a> ·
+<a href="https://github.com/coturn/coturn/blob/master/LICENSE">coturn LICENSE</a> ·
+<a href="https://github.com/sipsorcery-org/sipsorcery">SIPSorcery</a> ·
+<a href="https://www.phoronix.com/news/Redis-8.0-Goes-AGPLv3">Redis 8 üç lisanslı</a> ·
+<a href="https://sdtimes.com/os/open-source-wins-again-redis-adds-gnu-agpl-license-to-its-offering/">Redis AGPL ekledi</a> ·
+<a href="https://computingforgeeks.com/valkey-vs-redis-migration/">Valkey ve Redis</a></p>
+<p class="small"><b>Google Meet:</b>
+<a href="https://knowledge.workspace.google.com/admin/meet/prepare-your-network-for-meet-meetings-and-live-streams">Ağ gereksinimleri</a> ·
+<a href="https://knowledge.workspace.google.com/admin/meet/compare-meet-features-across-google-workspace-editions">Planlara göre sınırlar</a> ·
+<a href="https://developers.google.com/workspace/meet/media-api/guides/overview">Media API: medya sunucusu ve "en ilgili" katılımcılar</a></p>
+<p class="small"><b>WebRTC, aktarma, gerçek zamanlı, kendi yazma yolları:</b>
+<a href="https://bloggeek.me/webrtcglossary/sfu/">Medya sunucusu (SFU) nedir</a> ·
+<a href="https://bloggeek.me/webrtc-simulcast">Katmanlı yayın nedir</a> ·
+<a href="https://antmedia.io/webrtc-network-topology/">Doğrudan bağlantı, SFU, MCU</a> ·
+<a href="https://www.rfc-editor.org/rfc/rfc8656.html">RFC 8656 (TURN)</a> ·
+<a href="https://www.metered.ca/blog/what-is-a-turn-server/">Aktarma neden gerekir</a> ·
+<a href="https://learn.microsoft.com/en-us/aspnet/core/signalr/scale">SignalR: barındırma ve ölçekleme</a> ·
+<a href="https://bloggeek.me/webrtc-sfu-challenges/">Kendi medya sunucunu yazmanın zorlukları</a> ·
+<a href="https://blog.helix.ml/p/we-killed-webrtc-and-nobody-noticed">WebRTC yerine düz bağlantıya geçen bir ekip</a> ·
+<a href="https://github.com/Sh3b0/realtime-web">WebSocket, WebRTC, WebTransport ölçümü</a> ·
+<a href="https://devblogs.microsoft.com/dotnet/experimental-webtransport-over-http-3-support-in-kestrel/">Kestrel'de deneysel WebTransport</a> ·
+<a href="https://www.utsubo.com/blog/frontier-web-apis-2026-production-ready">2026'da WebTransport ve WebCodecs desteği</a> ·
+<a href="https://www.digitalsamba.com/blog/webcodecs-api-explained">WebCodecs</a> ·
+<a href="https://github.com/dotnet/docs/blob/main/docs/core/extensions/sslstream-best-practices.md">.NET SslStream (TLS)</a> ·
+<a href="https://www.nuget.org/packages/dtls">DTLS için üçüncü taraf paket</a></p>
+<p class="small"><b>Veritabanı:</b>
+<a href="https://learn.microsoft.com/en-us/sql/sql-server/editions-and-components-of-sql-server-2022">SQL Server 2022 sürümleri ve sınırları</a> ·
+<a href="https://learn.microsoft.com/en-us/sql/sql-server/editions-and-components-of-sql-server-2025">SQL Server 2025 sürümleri ve sınırları</a> ·
+<a href="https://www.microsoft.com/en-us/sql-server/sql-server-2022-pricing">SQL Server 2022 fiyatları</a> ·
+<a href="https://www.microsoft.com/licensing/guidance/Multiplexing">Microsoft: dolaylı erişim rehberi</a> ·
+<a href="https://beta.licenseware.io/microsoft-sql-server-2022-licensing-guide/">SQL Server 2022 lisans modelleri</a> ·
+<a href="https://global.canon/en/oss/medical/cxdi/rf/sql2019.html">SQL Server 2019 Express lisans metni (kopya)</a> ·
+<a href="https://learn.microsoft.com/en-us/answers/questions/1658824/can-i-use-sql-2022-express-edition-in-production-e">Express üretimde kullanılabilir mi</a> ·
+<a href="https://www.brentozar.com/?p=122843">Ölçüm yayınlama yasağı</a> ·
+<a href="https://www.postgresql.org/about/licence/">PostgreSQL lisansı</a> ·
+<a href="https://github.com/npgsql/efcore.pg">Npgsql EF Core sağlayıcısı</a> ·
+<a href="https://www.postgresql.org/docs/current/sql-notify.html">PostgreSQL NOTIFY</a> ·
+<a href="https://dbeaver.com/docs/dbeaver/25.3/ER-Diagrams/">DBeaver: ER diyagramları</a> ·
+<a href="https://dbeaver.com/docs/dbeaver/Database-Navigator/">DBeaver: veritabanı gezgini</a> ·
+<a href="https://dbeaver.com/docs/dbeaver/25.1/Database-driver-PostgreSQL/">DBeaver: PostgreSQL bağlantı ayarları</a> ·
+<a href="https://www.enterprisedb.com/blog/create-erd-pgadmin-4">pgAdmin 4: ERD</a> ·
+<a href="https://www.postgresql.org/about/news/pgadmin-4-v913-3253/">pgAdmin 4 v9.13 sürüm notu</a></p>
+<p class="small"><b>Uygulama, bildirim, mobil:</b>
+<a href="https://webkit.org/?p=13878">iOS'ta Web Push</a> ·
+<a href="https://developer.apple.com/support/compare-memberships">Apple geliştirici üyeliği</a> ·
+<a href="https://support.google.com/googleplay/android-developer/answer/113468">Google Play kayıt ücreti</a> ·
+<a href="https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options">Windows kod imzalama seçenekleri</a> ·
+<a href="https://developer.apple.com/app-store/review/guidelines/">Apple: App Store inceleme kuralları</a> ·
+<a href="https://support.apple.com/en-hk/guide/apple-business-manager-m/axm58ba3112a/web">Apple Business Manager: kuruluşa özel uygulamalar</a> ·
+<a href="https://developer.apple.com/videos/play/tech-talks/10892">Apple: uygulama dağıtım yolları</a> ·
+<a href="https://developer.apple.com/documentation/usernotifications/establishing-a-token-based-connection-to-apns">Apple: bildirim servisine jetonla bağlanma</a> ·
+<a href="https://firebase.google.com/docs/cloud-messaging/auth-server">Google: bildirim gönderme yetkisi</a> ·
+<a href="https://firebase.google.com/pricing">Firebase fiyatları</a> ·
+<a href="https://webkit.org/blog/11353/mediarecorder-api/">WebKit: iOS 14.3'te uygulama içi web görünümünde kamera ve mikrofon</a> ·
+<a href="https://github.com/googlesamples/android-permissionrequest">Google: Android web görünümünde izin örneği</a> ·
+<a href="https://github.com/ionic-team/capacitor">Capacitor</a> ·
+<a href="https://github.com/dotnet/maui">.NET MAUI</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,462 @@
+#nullable enable
+App.Sdk.ActionAttribute
+App.Sdk.ActionAttribute.ActionAttribute(string! actionId) -> void
+App.Sdk.ActionAttribute.ActionId.get -> System.Guid
+App.Sdk.ActionRequest<TForm>
+App.Sdk.ActionRequest<TForm>.ActionRequest(TForm! form, App.Sdk.IFlowContext! context, string? comment) -> void
+App.Sdk.ActionRequest<TForm>.Comment.get -> string?
+App.Sdk.ActionRequest<TForm>.Context.get -> App.Sdk.IFlowContext!
+App.Sdk.ActionRequest<TForm>.Form.get -> TForm!
+App.Sdk.ActionResult
+App.Sdk.ActionResult.IsRejected.get -> bool
+App.Sdk.ActionResult.Message.get -> string?
+App.Sdk.ArrivedBy
+App.Sdk.ArrivedBy.ActionId.get -> System.Guid
+App.Sdk.ArrivedBy.ActionId.init -> void
+App.Sdk.ArrivedBy.ActionName.get -> string!
+App.Sdk.ArrivedBy.ActionName.init -> void
+App.Sdk.ArrivedBy.ArrivedBy(System.Guid StepId, string! StepName, System.Guid ActionId, string! ActionName, App.Sdk.PersonInfo? By, System.DateTime At) -> void
+App.Sdk.ArrivedBy.At.get -> System.DateTime
+App.Sdk.ArrivedBy.At.init -> void
+App.Sdk.ArrivedBy.By.get -> App.Sdk.PersonInfo?
+App.Sdk.ArrivedBy.By.init -> void
+App.Sdk.ArrivedBy.StepId.get -> System.Guid
+App.Sdk.ArrivedBy.StepId.init -> void
+App.Sdk.ArrivedBy.StepName.get -> string!
+App.Sdk.ArrivedBy.StepName.init -> void
+App.Sdk.CommandAttribute
+App.Sdk.CommandAttribute.CommandAttribute(string! name) -> void
+App.Sdk.CommandAttribute.Name.get -> string!
+App.Sdk.CommandRequest<TForm>
+App.Sdk.CommandRequest<TForm>.Arg<T>(string! name) -> T?
+App.Sdk.CommandRequest<TForm>.Args.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object?>!
+App.Sdk.CommandRequest<TForm>.CommandRequest(TForm! form, App.Sdk.IFlowContext! context, System.Collections.Generic.IReadOnlyDictionary<string!, object?>! args) -> void
+App.Sdk.CommandRequest<TForm>.Context.get -> App.Sdk.IFlowContext!
+App.Sdk.CommandRequest<TForm>.Form.get -> TForm!
+App.Sdk.CommandResult
+App.Sdk.CommandResult.Data.get -> object?
+App.Sdk.CommandResult.Failed.get -> bool
+App.Sdk.CommandResult.Message.get -> string?
+App.Sdk.DataModelAttribute
+App.Sdk.DataModelAttribute.DataModelAttribute(string! modelId) -> void
+App.Sdk.DataModelAttribute.ModelId.get -> System.Guid
+App.Sdk.DefaultsAttribute
+App.Sdk.DefaultsAttribute.DefaultsAttribute() -> void
+App.Sdk.DefaultValueAttribute
+App.Sdk.DefaultValueAttribute.DefaultValueAttribute(object! value) -> void
+App.Sdk.DefaultValueAttribute.Value.get -> object!
+App.Sdk.FieldAttribute
+App.Sdk.FieldAttribute.FieldAttribute(string! fieldId) -> void
+App.Sdk.FieldAttribute.FieldId.get -> System.Guid
+App.Sdk.FieldDefaultAttribute
+App.Sdk.FieldDefaultAttribute.FieldDefaultAttribute(string! fieldId) -> void
+App.Sdk.FieldDefaultAttribute.FieldId.get -> System.Guid
+App.Sdk.FieldDefaultAttribute.Refresh.get -> bool
+App.Sdk.FieldDefaultAttribute.Refresh.set -> void
+App.Sdk.FieldState
+App.Sdk.FieldState.Computed = 3 -> App.Sdk.FieldState
+App.Sdk.FieldState.Hidden = 0 -> App.Sdk.FieldState
+App.Sdk.FieldState.ReadOnly = 1 -> App.Sdk.FieldState
+App.Sdk.FieldState.Required = 2 -> App.Sdk.FieldState
+App.Sdk.FieldStatesAttribute
+App.Sdk.FieldStatesAttribute.FieldStatesAttribute() -> void
+App.Sdk.IDataSet<T>
+App.Sdk.IDataSet<T>.Add(T! item) -> T!
+App.Sdk.IDataSet<T>.All() -> System.Collections.Generic.IReadOnlyList<T!>!
+App.Sdk.IDataSet<T>.Find(System.Guid id) -> T?
+App.Sdk.IDataSet<T>.Remove(System.Guid id) -> void
+App.Sdk.IDataSet<T>.Update(T! item) -> void
+App.Sdk.IDataSet<T>.Where(string! condition, object? args = null) -> System.Collections.Generic.IReadOnlyList<T!>!
+App.Sdk.IFlowContext
+App.Sdk.IFlowContext.ActionId.get -> System.Guid?
+App.Sdk.IFlowContext.Actor.get -> App.Sdk.PersonInfo!
+App.Sdk.IFlowContext.ArrivedBy.get -> App.Sdk.ArrivedBy?
+App.Sdk.IFlowContext.CancellationToken.get -> System.Threading.CancellationToken
+App.Sdk.IFlowContext.Data.get -> App.Sdk.IProcessData!
+App.Sdk.IFlowContext.FormOf<TForm>(System.Guid instanceId) -> TForm?
+App.Sdk.IFlowContext.Initiator.get -> App.Sdk.PersonInfo!
+App.Sdk.IFlowContext.InstanceId.get -> System.Guid
+App.Sdk.IFlowContext.Organization.get -> App.Sdk.IOrganizationView!
+App.Sdk.IFlowContext.Query<T>() -> System.Linq.IQueryable<T!>!
+App.Sdk.IFlowContext.StepId.get -> System.Guid
+App.Sdk.IFlowContext.TemplateId.get -> System.Guid
+App.Sdk.IFlowContext.UtcNow.get -> System.DateTime
+App.Sdk.IndexAttribute
+App.Sdk.IndexAttribute.IndexAttribute() -> void
+App.Sdk.IOrganizationView
+App.Sdk.IOrganizationView.FindPerson(System.Guid personId) -> App.Sdk.PersonInfo?
+App.Sdk.IOrganizationView.ManagersOf(System.Guid personId) -> System.Collections.Generic.IReadOnlyList<App.Sdk.PersonInfo!>!
+App.Sdk.IOrganizationView.PeopleInDepartment(System.Guid departmentId) -> System.Collections.Generic.IReadOnlyList<App.Sdk.PersonInfo!>!
+App.Sdk.IOrganizationView.PeopleInPosition(System.Guid positionId) -> System.Collections.Generic.IReadOnlyList<App.Sdk.PersonInfo!>!
+App.Sdk.IProcessData
+App.Sdk.IProcessData.Query<T>() -> System.Linq.IQueryable<T!>!
+App.Sdk.IProcessData.Set<T>() -> App.Sdk.IDataSet<T!>!
+App.Sdk.LookupAttribute
+App.Sdk.LookupAttribute.FieldId.get -> System.Guid
+App.Sdk.LookupAttribute.LookupAttribute(string! fieldId) -> void
+App.Sdk.LookupItem<TForm>
+App.Sdk.LookupItem<TForm>.Detail.get -> string?
+App.Sdk.LookupItem<TForm>.Fill(System.Linq.Expressions.Expression<System.Func<TForm!, object?>!>! field, object? value) -> App.Sdk.LookupItem<TForm!>!
+App.Sdk.LookupItem<TForm>.Fills.get -> System.Collections.Generic.IReadOnlyDictionary<System.Guid, object?>!
+App.Sdk.LookupItem<TForm>.LookupItem(object! value, string! text, string? detail = null) -> void
+App.Sdk.LookupItem<TForm>.Text.get -> string!
+App.Sdk.LookupItem<TForm>.Value.get -> object!
+App.Sdk.LookupRequest<TForm>
+App.Sdk.LookupRequest<TForm>.Context.get -> App.Sdk.IFlowContext!
+App.Sdk.LookupRequest<TForm>.Form.get -> TForm!
+App.Sdk.LookupRequest<TForm>.LookupRequest(TForm! form, App.Sdk.IFlowContext! context, string! query) -> void
+App.Sdk.LookupRequest<TForm>.Query.get -> string!
+App.Sdk.MaxLengthAttribute
+App.Sdk.MaxLengthAttribute.Length.get -> int
+App.Sdk.MaxLengthAttribute.MaxLengthAttribute(int length) -> void
+App.Sdk.PageRequest<TForm>
+App.Sdk.PageRequest<TForm>.Computed(System.Linq.Expressions.Expression<System.Func<TForm!, object?>!>! field) -> void
+App.Sdk.PageRequest<TForm>.Context.get -> App.Sdk.IFlowContext!
+App.Sdk.PageRequest<TForm>.Form.get -> TForm!
+App.Sdk.PageRequest<TForm>.Hide(System.Linq.Expressions.Expression<System.Func<TForm!, object?>!>! field) -> void
+App.Sdk.PageRequest<TForm>.PageRequest(TForm! form, App.Sdk.IFlowContext! context) -> void
+App.Sdk.PageRequest<TForm>.ReadOnly(System.Linq.Expressions.Expression<System.Func<TForm!, object?>!>! field) -> void
+App.Sdk.PageRequest<TForm>.Require(System.Linq.Expressions.Expression<System.Func<TForm!, object?>!>! field) -> void
+App.Sdk.PageRequest<TForm>.States.get -> System.Collections.Generic.IReadOnlyDictionary<System.Guid, App.Sdk.FieldState>!
+App.Sdk.PersonInfo
+App.Sdk.PersonInfo.DepartmentId.get -> System.Guid?
+App.Sdk.PersonInfo.DepartmentId.init -> void
+App.Sdk.PersonInfo.DepartmentName.get -> string?
+App.Sdk.PersonInfo.DepartmentName.init -> void
+App.Sdk.PersonInfo.Email.get -> string!
+App.Sdk.PersonInfo.Email.init -> void
+App.Sdk.PersonInfo.Id.get -> System.Guid
+App.Sdk.PersonInfo.Id.init -> void
+App.Sdk.PersonInfo.Name.get -> string!
+App.Sdk.PersonInfo.Name.init -> void
+App.Sdk.PersonInfo.PersonInfo(System.Guid Id, string! Name, string! Email, System.Guid? PositionId, string? PositionName, System.Guid? DepartmentId, string? DepartmentName) -> void
+App.Sdk.PersonInfo.PositionId.get -> System.Guid?
+App.Sdk.PersonInfo.PositionId.init -> void
+App.Sdk.PersonInfo.PositionName.get -> string?
+App.Sdk.PersonInfo.PositionName.init -> void
+App.Sdk.PrecisionAttribute
+App.Sdk.PrecisionAttribute.Precision.get -> int
+App.Sdk.PrecisionAttribute.PrecisionAttribute(int precision, int scale) -> void
+App.Sdk.PrecisionAttribute.Scale.get -> int
+App.Sdk.ProcessAttribute
+App.Sdk.ProcessAttribute.ProcessAttribute(string! templateId) -> void
+App.Sdk.ProcessAttribute.TemplateId.get -> System.Guid
+App.Sdk.ProcessDefinition<TForm>
+App.Sdk.ProcessDefinition<TForm>.ProcessDefinition() -> void
+App.Sdk.Reference
+App.Sdk.Reference.Id.get -> System.Guid
+App.Sdk.Reference.Id.init -> void
+App.Sdk.Reference.Reference(System.Guid Id, string! Text) -> void
+App.Sdk.Reference.Text.get -> string!
+App.Sdk.Reference.Text.init -> void
+App.Sdk.ReferencesAttribute
+App.Sdk.ReferencesAttribute.ReferencesAttribute(System.Type! target) -> void
+App.Sdk.ReferencesAttribute.Target.get -> System.Type!
+App.Sdk.RequiredAttribute
+App.Sdk.RequiredAttribute.RequiredAttribute() -> void
+App.Sdk.StepEnterAttribute
+App.Sdk.StepEnterAttribute.StepEnterAttribute(string! stepId) -> void
+App.Sdk.StepEnterAttribute.StepId.get -> System.Guid
+App.Sdk.StepExitAttribute
+App.Sdk.StepExitAttribute.StepExitAttribute(string! stepId) -> void
+App.Sdk.StepExitAttribute.StepId.get -> System.Guid
+App.Sdk.StepRequest<TForm>
+App.Sdk.StepRequest<TForm>.Context.get -> App.Sdk.IFlowContext!
+App.Sdk.StepRequest<TForm>.Form.get -> TForm!
+App.Sdk.StepRequest<TForm>.IsRevisit.get -> bool
+App.Sdk.StepRequest<TForm>.StepRequest(TForm! form, App.Sdk.IFlowContext! context, bool isRevisit) -> void
+App.Sdk.StepResult
+App.Sdk.StepResult.IsRejected.get -> bool
+App.Sdk.StepResult.Message.get -> string?
+App.Sdk.Tables.Delegation
+App.Sdk.Tables.Delegation.CreatedAt.get -> System.DateTime
+App.Sdk.Tables.Delegation.CreatedAt.init -> void
+App.Sdk.Tables.Delegation.Delegation() -> void
+App.Sdk.Tables.Delegation.EndDate.get -> System.DateTime
+App.Sdk.Tables.Delegation.EndDate.init -> void
+App.Sdk.Tables.Delegation.FromUserId.get -> System.Guid
+App.Sdk.Tables.Delegation.FromUserId.init -> void
+App.Sdk.Tables.Delegation.Id.get -> System.Guid
+App.Sdk.Tables.Delegation.Id.init -> void
+App.Sdk.Tables.Delegation.IsActive.get -> bool
+App.Sdk.Tables.Delegation.IsActive.init -> void
+App.Sdk.Tables.Delegation.StartDate.get -> System.DateTime
+App.Sdk.Tables.Delegation.StartDate.init -> void
+App.Sdk.Tables.Delegation.ToUserId.get -> System.Guid
+App.Sdk.Tables.Delegation.ToUserId.init -> void
+App.Sdk.Tables.Department
+App.Sdk.Tables.Department.CreatedAt.get -> System.DateTime
+App.Sdk.Tables.Department.CreatedAt.init -> void
+App.Sdk.Tables.Department.Department() -> void
+App.Sdk.Tables.Department.Id.get -> System.Guid
+App.Sdk.Tables.Department.Id.init -> void
+App.Sdk.Tables.Department.IsActive.get -> bool
+App.Sdk.Tables.Department.IsActive.init -> void
+App.Sdk.Tables.Department.IsRoot.get -> bool
+App.Sdk.Tables.Department.IsRoot.init -> void
+App.Sdk.Tables.Department.ManagerUserId.get -> System.Guid?
+App.Sdk.Tables.Department.ManagerUserId.init -> void
+App.Sdk.Tables.Department.Name.get -> string!
+App.Sdk.Tables.Department.Name.init -> void
+App.Sdk.Tables.Department.ParentDepartmentId.get -> System.Guid?
+App.Sdk.Tables.Department.ParentDepartmentId.init -> void
+App.Sdk.Tables.Department.UpdatedAt.get -> System.DateTime?
+App.Sdk.Tables.Department.UpdatedAt.init -> void
+App.Sdk.Tables.DepartmentPermission
+App.Sdk.Tables.DepartmentPermission.CreatedAt.get -> System.DateTime
+App.Sdk.Tables.DepartmentPermission.CreatedAt.init -> void
+App.Sdk.Tables.DepartmentPermission.DepartmentId.get -> System.Guid
+App.Sdk.Tables.DepartmentPermission.DepartmentId.init -> void
+App.Sdk.Tables.DepartmentPermission.DepartmentPermission() -> void
+App.Sdk.Tables.DepartmentPermission.IsGranted.get -> bool
+App.Sdk.Tables.DepartmentPermission.IsGranted.init -> void
+App.Sdk.Tables.DepartmentPermission.PermissionId.get -> System.Guid
+App.Sdk.Tables.DepartmentPermission.PermissionId.init -> void
+App.Sdk.Tables.DepartmentPermission.UpdatedAt.get -> System.DateTime?
+App.Sdk.Tables.DepartmentPermission.UpdatedAt.init -> void
+App.Sdk.Tables.Permission
+App.Sdk.Tables.Permission.Code.get -> string!
+App.Sdk.Tables.Permission.Code.init -> void
+App.Sdk.Tables.Permission.Id.get -> System.Guid
+App.Sdk.Tables.Permission.Id.init -> void
+App.Sdk.Tables.Permission.IsOpenByDefault.get -> bool
+App.Sdk.Tables.Permission.IsOpenByDefault.init -> void
+App.Sdk.Tables.Permission.Name.get -> string?
+App.Sdk.Tables.Permission.Name.init -> void
+App.Sdk.Tables.Permission.Permission() -> void
+App.Sdk.Tables.Permission.TemplateWorkflowId.get -> System.Guid?
+App.Sdk.Tables.Permission.TemplateWorkflowId.init -> void
+App.Sdk.Tables.Position
+App.Sdk.Tables.Position.CreatedAt.get -> System.DateTime
+App.Sdk.Tables.Position.CreatedAt.init -> void
+App.Sdk.Tables.Position.DepartmentId.get -> System.Guid?
+App.Sdk.Tables.Position.DepartmentId.init -> void
+App.Sdk.Tables.Position.Id.get -> System.Guid
+App.Sdk.Tables.Position.Id.init -> void
+App.Sdk.Tables.Position.IsActive.get -> bool
+App.Sdk.Tables.Position.IsActive.init -> void
+App.Sdk.Tables.Position.ManagerPositionId.get -> System.Guid?
+App.Sdk.Tables.Position.ManagerPositionId.init -> void
+App.Sdk.Tables.Position.Name.get -> string!
+App.Sdk.Tables.Position.Name.init -> void
+App.Sdk.Tables.Position.Position() -> void
+App.Sdk.Tables.Position.UpdatedAt.get -> System.DateTime?
+App.Sdk.Tables.Position.UpdatedAt.init -> void
+App.Sdk.Tables.PositionPermission
+App.Sdk.Tables.PositionPermission.CreatedAt.get -> System.DateTime
+App.Sdk.Tables.PositionPermission.CreatedAt.init -> void
+App.Sdk.Tables.PositionPermission.IsGranted.get -> bool
+App.Sdk.Tables.PositionPermission.IsGranted.init -> void
+App.Sdk.Tables.PositionPermission.PermissionId.get -> System.Guid
+App.Sdk.Tables.PositionPermission.PermissionId.init -> void
+App.Sdk.Tables.PositionPermission.PositionId.get -> System.Guid
+App.Sdk.Tables.PositionPermission.PositionId.init -> void
+App.Sdk.Tables.PositionPermission.PositionPermission() -> void
+App.Sdk.Tables.PositionPermission.UpdatedAt.get -> System.DateTime?
+App.Sdk.Tables.PositionPermission.UpdatedAt.init -> void
+App.Sdk.Tables.TemplateWorkflow
+App.Sdk.Tables.TemplateWorkflow.CreatedAt.get -> System.DateTime
+App.Sdk.Tables.TemplateWorkflow.CreatedAt.init -> void
+App.Sdk.Tables.TemplateWorkflow.Id.get -> System.Guid
+App.Sdk.Tables.TemplateWorkflow.Id.init -> void
+App.Sdk.Tables.TemplateWorkflow.IsActive.get -> bool
+App.Sdk.Tables.TemplateWorkflow.IsActive.init -> void
+App.Sdk.Tables.TemplateWorkflow.Name.get -> string!
+App.Sdk.Tables.TemplateWorkflow.Name.init -> void
+App.Sdk.Tables.TemplateWorkflow.Status.get -> string!
+App.Sdk.Tables.TemplateWorkflow.Status.init -> void
+App.Sdk.Tables.TemplateWorkflow.TemplateWorkflow() -> void
+App.Sdk.Tables.TemplateWorkflow.UpdatedAt.get -> System.DateTime?
+App.Sdk.Tables.TemplateWorkflow.UpdatedAt.init -> void
+App.Sdk.Tables.TemplateWorkflowField
+App.Sdk.Tables.TemplateWorkflowField.Code.get -> string!
+App.Sdk.Tables.TemplateWorkflowField.Code.init -> void
+App.Sdk.Tables.TemplateWorkflowField.CreatedAt.get -> System.DateTime
+App.Sdk.Tables.TemplateWorkflowField.CreatedAt.init -> void
+App.Sdk.Tables.TemplateWorkflowField.DataType.get -> string!
+App.Sdk.Tables.TemplateWorkflowField.DataType.init -> void
+App.Sdk.Tables.TemplateWorkflowField.Id.get -> System.Guid
+App.Sdk.Tables.TemplateWorkflowField.Id.init -> void
+App.Sdk.Tables.TemplateWorkflowField.IsActive.get -> bool
+App.Sdk.Tables.TemplateWorkflowField.IsActive.init -> void
+App.Sdk.Tables.TemplateWorkflowField.Label.get -> string!
+App.Sdk.Tables.TemplateWorkflowField.Label.init -> void
+App.Sdk.Tables.TemplateWorkflowField.ParentFieldId.get -> System.Guid?
+App.Sdk.Tables.TemplateWorkflowField.ParentFieldId.init -> void
+App.Sdk.Tables.TemplateWorkflowField.SortOrder.get -> int
+App.Sdk.Tables.TemplateWorkflowField.SortOrder.init -> void
+App.Sdk.Tables.TemplateWorkflowField.TemplateWorkflowField() -> void
+App.Sdk.Tables.TemplateWorkflowField.TemplateWorkflowId.get -> System.Guid
+App.Sdk.Tables.TemplateWorkflowField.TemplateWorkflowId.init -> void
+App.Sdk.Tables.TemplateWorkflowStep
+App.Sdk.Tables.TemplateWorkflowStep.CreatedAt.get -> System.DateTime
+App.Sdk.Tables.TemplateWorkflowStep.CreatedAt.init -> void
+App.Sdk.Tables.TemplateWorkflowStep.DueHours.get -> int?
+App.Sdk.Tables.TemplateWorkflowStep.DueHours.init -> void
+App.Sdk.Tables.TemplateWorkflowStep.Id.get -> System.Guid
+App.Sdk.Tables.TemplateWorkflowStep.Id.init -> void
+App.Sdk.Tables.TemplateWorkflowStep.Name.get -> string!
+App.Sdk.Tables.TemplateWorkflowStep.Name.init -> void
+App.Sdk.Tables.TemplateWorkflowStep.SortOrder.get -> int
+App.Sdk.Tables.TemplateWorkflowStep.SortOrder.init -> void
+App.Sdk.Tables.TemplateWorkflowStep.StepType.get -> string!
+App.Sdk.Tables.TemplateWorkflowStep.StepType.init -> void
+App.Sdk.Tables.TemplateWorkflowStep.TemplateWorkflowId.get -> System.Guid
+App.Sdk.Tables.TemplateWorkflowStep.TemplateWorkflowId.init -> void
+App.Sdk.Tables.TemplateWorkflowStep.TemplateWorkflowStep() -> void
+App.Sdk.Tables.TemplateWorkflowStepAction
+App.Sdk.Tables.TemplateWorkflowStepAction.ActionName.get -> string!
+App.Sdk.Tables.TemplateWorkflowStepAction.ActionName.init -> void
+App.Sdk.Tables.TemplateWorkflowStepAction.CreatedAt.get -> System.DateTime
+App.Sdk.Tables.TemplateWorkflowStepAction.CreatedAt.init -> void
+App.Sdk.Tables.TemplateWorkflowStepAction.HideOnFirstVisit.get -> bool
+App.Sdk.Tables.TemplateWorkflowStepAction.HideOnFirstVisit.init -> void
+App.Sdk.Tables.TemplateWorkflowStepAction.HideOnRevisit.get -> bool
+App.Sdk.Tables.TemplateWorkflowStepAction.HideOnRevisit.init -> void
+App.Sdk.Tables.TemplateWorkflowStepAction.Id.get -> System.Guid
+App.Sdk.Tables.TemplateWorkflowStepAction.Id.init -> void
+App.Sdk.Tables.TemplateWorkflowStepAction.SortOrder.get -> int
+App.Sdk.Tables.TemplateWorkflowStepAction.SortOrder.init -> void
+App.Sdk.Tables.TemplateWorkflowStepAction.TemplateWorkflowStepAction() -> void
+App.Sdk.Tables.TemplateWorkflowStepAction.TemplateWorkflowStepId.get -> System.Guid
+App.Sdk.Tables.TemplateWorkflowStepAction.TemplateWorkflowStepId.init -> void
+App.Sdk.Tables.TemplateWorkflowStepAssignee
+App.Sdk.Tables.TemplateWorkflowStepAssignee.AssigneeType.get -> string!
+App.Sdk.Tables.TemplateWorkflowStepAssignee.AssigneeType.init -> void
+App.Sdk.Tables.TemplateWorkflowStepAssignee.CreatedAt.get -> System.DateTime
+App.Sdk.Tables.TemplateWorkflowStepAssignee.CreatedAt.init -> void
+App.Sdk.Tables.TemplateWorkflowStepAssignee.DepartmentId.get -> System.Guid?
+App.Sdk.Tables.TemplateWorkflowStepAssignee.DepartmentId.init -> void
+App.Sdk.Tables.TemplateWorkflowStepAssignee.Id.get -> System.Guid
+App.Sdk.Tables.TemplateWorkflowStepAssignee.Id.init -> void
+App.Sdk.Tables.TemplateWorkflowStepAssignee.PositionId.get -> System.Guid?
+App.Sdk.Tables.TemplateWorkflowStepAssignee.PositionId.init -> void
+App.Sdk.Tables.TemplateWorkflowStepAssignee.TemplateWorkflowStepAssignee() -> void
+App.Sdk.Tables.TemplateWorkflowStepAssignee.TemplateWorkflowStepId.get -> System.Guid
+App.Sdk.Tables.TemplateWorkflowStepAssignee.TemplateWorkflowStepId.init -> void
+App.Sdk.Tables.TemplateWorkflowStepAssignee.UserId.get -> System.Guid?
+App.Sdk.Tables.TemplateWorkflowStepAssignee.UserId.init -> void
+App.Sdk.Tables.TemplateWorkflowStepField
+App.Sdk.Tables.TemplateWorkflowStepField.CreatedAt.get -> System.DateTime
+App.Sdk.Tables.TemplateWorkflowStepField.CreatedAt.init -> void
+App.Sdk.Tables.TemplateWorkflowStepField.Mode.get -> string!
+App.Sdk.Tables.TemplateWorkflowStepField.Mode.init -> void
+App.Sdk.Tables.TemplateWorkflowStepField.TemplateWorkflowFieldId.get -> System.Guid
+App.Sdk.Tables.TemplateWorkflowStepField.TemplateWorkflowFieldId.init -> void
+App.Sdk.Tables.TemplateWorkflowStepField.TemplateWorkflowStepField() -> void
+App.Sdk.Tables.TemplateWorkflowStepField.TemplateWorkflowStepId.get -> System.Guid
+App.Sdk.Tables.TemplateWorkflowStepField.TemplateWorkflowStepId.init -> void
+App.Sdk.Tables.TemplateWorkflowTransition
+App.Sdk.Tables.TemplateWorkflowTransition.CreatedAt.get -> System.DateTime
+App.Sdk.Tables.TemplateWorkflowTransition.CreatedAt.init -> void
+App.Sdk.Tables.TemplateWorkflowTransition.FromStepId.get -> System.Guid
+App.Sdk.Tables.TemplateWorkflowTransition.FromStepId.init -> void
+App.Sdk.Tables.TemplateWorkflowTransition.Id.get -> System.Guid
+App.Sdk.Tables.TemplateWorkflowTransition.Id.init -> void
+App.Sdk.Tables.TemplateWorkflowTransition.TemplateWorkflowStepActionId.get -> System.Guid?
+App.Sdk.Tables.TemplateWorkflowTransition.TemplateWorkflowStepActionId.init -> void
+App.Sdk.Tables.TemplateWorkflowTransition.TemplateWorkflowTransition() -> void
+App.Sdk.Tables.TemplateWorkflowTransition.ToStepId.get -> System.Guid
+App.Sdk.Tables.TemplateWorkflowTransition.ToStepId.init -> void
+App.Sdk.Tables.User
+App.Sdk.Tables.User.CreatedAt.get -> System.DateTime
+App.Sdk.Tables.User.CreatedAt.init -> void
+App.Sdk.Tables.User.Email.get -> string!
+App.Sdk.Tables.User.Email.init -> void
+App.Sdk.Tables.User.FirstName.get -> string!
+App.Sdk.Tables.User.FirstName.init -> void
+App.Sdk.Tables.User.Id.get -> System.Guid
+App.Sdk.Tables.User.Id.init -> void
+App.Sdk.Tables.User.IsActive.get -> bool
+App.Sdk.Tables.User.IsActive.init -> void
+App.Sdk.Tables.User.LastName.get -> string!
+App.Sdk.Tables.User.LastName.init -> void
+App.Sdk.Tables.User.PositionId.get -> System.Guid?
+App.Sdk.Tables.User.PositionId.init -> void
+App.Sdk.Tables.User.UpdatedAt.get -> System.DateTime?
+App.Sdk.Tables.User.UpdatedAt.init -> void
+App.Sdk.Tables.User.User() -> void
+App.Sdk.Tables.User.Username.get -> string!
+App.Sdk.Tables.User.Username.init -> void
+App.Sdk.Tables.UserPermission
+App.Sdk.Tables.UserPermission.CreatedAt.get -> System.DateTime
+App.Sdk.Tables.UserPermission.CreatedAt.init -> void
+App.Sdk.Tables.UserPermission.IsGranted.get -> bool
+App.Sdk.Tables.UserPermission.IsGranted.init -> void
+App.Sdk.Tables.UserPermission.PermissionId.get -> System.Guid
+App.Sdk.Tables.UserPermission.PermissionId.init -> void
+App.Sdk.Tables.UserPermission.UpdatedAt.get -> System.DateTime?
+App.Sdk.Tables.UserPermission.UpdatedAt.init -> void
+App.Sdk.Tables.UserPermission.UserId.get -> System.Guid
+App.Sdk.Tables.UserPermission.UserId.init -> void
+App.Sdk.Tables.UserPermission.UserPermission() -> void
+App.Sdk.Tables.WorkflowInstance
+App.Sdk.Tables.WorkflowInstance.CompletedAt.get -> System.DateTime?
+App.Sdk.Tables.WorkflowInstance.CompletedAt.init -> void
+App.Sdk.Tables.WorkflowInstance.FormData.get -> string?
+App.Sdk.Tables.WorkflowInstance.FormData.init -> void
+App.Sdk.Tables.WorkflowInstance.Id.get -> System.Guid
+App.Sdk.Tables.WorkflowInstance.Id.init -> void
+App.Sdk.Tables.WorkflowInstance.InitiatorUserId.get -> System.Guid
+App.Sdk.Tables.WorkflowInstance.InitiatorUserId.init -> void
+App.Sdk.Tables.WorkflowInstance.StartedAt.get -> System.DateTime
+App.Sdk.Tables.WorkflowInstance.StartedAt.init -> void
+App.Sdk.Tables.WorkflowInstance.Status.get -> string!
+App.Sdk.Tables.WorkflowInstance.Status.init -> void
+App.Sdk.Tables.WorkflowInstance.TemplateWorkflowId.get -> System.Guid
+App.Sdk.Tables.WorkflowInstance.TemplateWorkflowId.init -> void
+App.Sdk.Tables.WorkflowInstance.WorkflowInstance() -> void
+App.Sdk.Tables.WorkflowStep
+App.Sdk.Tables.WorkflowStep.Comment.get -> string?
+App.Sdk.Tables.WorkflowStep.Comment.init -> void
+App.Sdk.Tables.WorkflowStep.CreatedAt.get -> System.DateTime
+App.Sdk.Tables.WorkflowStep.CreatedAt.init -> void
+App.Sdk.Tables.WorkflowStep.DueAt.get -> System.DateTime?
+App.Sdk.Tables.WorkflowStep.DueAt.init -> void
+App.Sdk.Tables.WorkflowStep.Id.get -> System.Guid
+App.Sdk.Tables.WorkflowStep.Id.init -> void
+App.Sdk.Tables.WorkflowStep.TemplateWorkflowStepId.get -> System.Guid
+App.Sdk.Tables.WorkflowStep.TemplateWorkflowStepId.init -> void
+App.Sdk.Tables.WorkflowStep.TemplateWorkflowTransitionId.get -> System.Guid?
+App.Sdk.Tables.WorkflowStep.TemplateWorkflowTransitionId.init -> void
+App.Sdk.Tables.WorkflowStep.WorkflowInstanceId.get -> System.Guid
+App.Sdk.Tables.WorkflowStep.WorkflowInstanceId.init -> void
+App.Sdk.Tables.WorkflowStep.WorkflowStep() -> void
+App.Sdk.Tables.WorkflowStep.WorkflowStepActionId.get -> System.Guid?
+App.Sdk.Tables.WorkflowStep.WorkflowStepActionId.init -> void
+App.Sdk.Tables.WorkflowStepAction
+App.Sdk.Tables.WorkflowStepAction.CreatedAt.get -> System.DateTime
+App.Sdk.Tables.WorkflowStepAction.CreatedAt.init -> void
+App.Sdk.Tables.WorkflowStepAction.Id.get -> System.Guid
+App.Sdk.Tables.WorkflowStepAction.Id.init -> void
+App.Sdk.Tables.WorkflowStepAction.TemplateWorkflowStepActionId.get -> System.Guid
+App.Sdk.Tables.WorkflowStepAction.TemplateWorkflowStepActionId.init -> void
+App.Sdk.Tables.WorkflowStepAction.UserId.get -> System.Guid
+App.Sdk.Tables.WorkflowStepAction.UserId.init -> void
+App.Sdk.Tables.WorkflowStepAction.WorkflowStepAction() -> void
+App.Sdk.TransitionAttribute
+App.Sdk.TransitionAttribute.TransitionAttribute(string! transitionId) -> void
+App.Sdk.TransitionAttribute.TransitionId.get -> System.Guid
+App.Sdk.TransitionRequest<TForm>
+App.Sdk.TransitionRequest<TForm>.Context.get -> App.Sdk.IFlowContext!
+App.Sdk.TransitionRequest<TForm>.Form.get -> TForm!
+App.Sdk.TransitionRequest<TForm>.TransitionRequest(TForm! form, App.Sdk.IFlowContext! context) -> void
+App.Sdk.UniqueAttribute
+App.Sdk.UniqueAttribute.Columns.get -> System.Collections.Generic.IReadOnlyList<string!>!
+App.Sdk.UniqueAttribute.UniqueAttribute(params string![]! columns) -> void
+App.Sdk.ValidateAttribute
+App.Sdk.ValidateAttribute.ValidateAttribute() -> void
+App.Sdk.ValidationRequest<TForm>
+App.Sdk.ValidationRequest<TForm>.Comment.get -> string?
+App.Sdk.ValidationRequest<TForm>.Context.get -> App.Sdk.IFlowContext!
+App.Sdk.ValidationRequest<TForm>.Error(string! message) -> void
+App.Sdk.ValidationRequest<TForm>.Error(System.Linq.Expressions.Expression<System.Func<TForm!, object?>!>! field, string! message) -> void
+App.Sdk.ValidationRequest<TForm>.Errors.get -> System.Collections.Generic.IReadOnlyList<(System.Guid? Field, string! Message)>!
+App.Sdk.ValidationRequest<TForm>.Form.get -> TForm!
+App.Sdk.ValidationRequest<TForm>.ValidationRequest(TForm! form, App.Sdk.IFlowContext! context, string? comment) -> void
+static App.Sdk.ActionResult.Continue() -> App.Sdk.ActionResult!
+static App.Sdk.ActionResult.Reject(string! message) -> App.Sdk.ActionResult!
+static App.Sdk.CommandResult.Fail(string! message) -> App.Sdk.CommandResult!
+static App.Sdk.CommandResult.Ok(object? data = null) -> App.Sdk.CommandResult!
+static App.Sdk.StepResult.Continue() -> App.Sdk.StepResult!
+static App.Sdk.StepResult.Reject(string! message) -> App.Sdk.StepResult!

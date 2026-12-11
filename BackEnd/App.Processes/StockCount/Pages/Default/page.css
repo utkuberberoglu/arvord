@@ -1,0 +1,8 @@
+@import url("/processes/styles/Inventory/trade.css");
+
+/* Count: the sheet is the product's table field with the package's line additions (trade.css: a line that differs is amber,
+   one left empty is muted). The difference is words ("+1", "-0.350"), so its column is lined up as the numbers are. */
+.bpm-page-root bpm-field[name="Lines"] :is(th, td):nth-child(6) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
