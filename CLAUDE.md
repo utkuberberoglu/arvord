@@ -21,7 +21,7 @@ the goal is the simplest solution that is the easiest to extend.
 
 A business process management (BPM) product; its customer is the developer team that installs the product in its own
 company. **Enterprise product:** it is installed at companies, and users don't use their personal data in it — name,
-work e-mail and user name are company data; no personal-data masking in logs or on screens (user decision 2026-10-07).
+work e-mail and user name are company data; no personal-data masking in logs or on screens (decision 2026-10-07).
 Legal protection: records are immutable, admin-only access, a retention period set by the customer. The repo holds the
 database schema (`db/`), the .NET 10 API (`BackEnd/CleanWebAPI.sln` — App.Domain / App.Application / App.Persistence /
 WebApp.API layers, EF Core + FluentValidation, mapping written by hand — no AutoMapper; process code lives in two
@@ -34,23 +34,20 @@ their own pages), and the mobile app (`Mobile/`, Flutter: each company's own app
 `release/build-mobile.*`; `Mobile/CLAUDE.md`). Don't suggest React/Tailwind/CDN/diagram libraries — the dev dependencies
 are only `typescript` + `openapi-typescript` (rationale: `README.md` decision 7); the single exception is the meeting
 page's `livekit-client` (a dev dependency for the types, the running copy in `FrontEnd/vendor/livekit-client/`, used
-only by `meeting.html` + `ts/components/meeting-room.ts`; user decision 2026-10-15). Architecture decisions and their
+only by `meeting.html` + `ts/components/meeting-room.ts`; decision 2026-10-15). Architecture decisions and their
 rationale are in `README.md`, schema mechanisms and ready-made queries in `db/README.md` — read them before repeating
-anything. At the start of a session look at the **"To do"** section of `README.md`: the work ordered with the user and
-the topics that need a decision first ("To discuss") are there.
+anything.
 
-Talk to the user in Turkish. **Everything in the repo is English** (user decision 2026-10-28): code, comments, SQL
-comments and messages, sample data (department and position names, `@example.com` e-mails; people's names are names and
-stay), file names, Markdown documents and release notes. `db/*.sql` files are **entirely** ASCII.
-
-The repo is under git (https://github.com/utkuberberoglu/arvord, private, `main`; renamed from `BPM` on 2026-11-02 -
-the local folder and the internal names such as the `BPM` database stay). Commit/push only when the user asks. `*.bak`
-backups and `FrontEnd/js/` don't go into the repo.
+**Everything in the repo is English** (decision 2026-10-28): code, comments, SQL comments and messages, sample data
+(department and position names, `@example.com` e-mails; people's names are names and stay), file names, Markdown
+documents and release notes. `db/*.sql` files are **entirely** ASCII. The product is Arvord; internal names keep the
+earlier `BPM` (the database, the class prefixes). `*.bak` backups and `FrontEnd/js/` (compiled) don't go into the
+repository.
 
 ## Commands
 
-Development database: `.\SQLEXPRESS` (this computer's SQL Server Express), DB name `BPM`. LocalDB isn't used (removed at the user's request —
-don't install anything there).
+The examples use this computer's SQL Server Express (`.\SQLEXPRESS`) and a database named `BPM`: write your own server
+and name.
 
 ```powershell
 # Fresh install: an empty database (or none - the API makes it) and appsettings.json: Database:Engine (SqlServer or
@@ -64,7 +61,7 @@ don't install anything there).
 # (QUOTED_IDENTIFIER ON: without it, it neither reads "Name" as a name nor writes to a table with a filtered index),
 # psql ON_ERROR_STOP. The admin's e-mail must not be a sample person's.
 sqlcmd -S ".\SQLEXPRESS" -d BPM -I -b -i db\sample-organization.sql         # sample organization
-sqlcmd -S ".\SQLEXPRESS" -d BPM -I -b -i db\sample-large-organization.sql   # +200 people (loaded in live BPM)
+sqlcmd -S ".\SQLEXPRESS" -d BPM -I -b -i db\sample-large-organization.sql   # +200 people
 sqlcmd -S ".\SQLEXPRESS" -d BPM -I -b -i db\package-inventory.sql           # inventory & trade designs (again: updates them)
 # PostgreSQL 18 (development: localhost:5432, user postgres; the password comes from %APPDATA%\postgresql\pgpass.conf,
 # never from a file in the repo), e.g.:
@@ -99,7 +96,7 @@ steps). They are plain rows in the SQL both databases run: names in double quote
 T-SQL or psql variables (who else may start the package's processes is one line at the end of `package-inventory.sql`).
 
 The database lives in one place: `BackEnd/WebApp.API/appsettings.json` → `Database:Engine` (which product: `SqlServer`
-or `PostgreSql`, the customer's choice, user decision 2026-11-02) and `ConnectionStrings:Database`. Backslashes are
+or `PostgreSql`, the customer's choice, decision 2026-11-02) and `ConnectionStrings:Database`. Backslashes are
 escaped inside JSON (`\\`); a PostgreSQL one is `Host=localhost;Port=5432;Database=bpm;Username=postgres` (its password
 from `pgpass.conf`):
 
@@ -134,20 +131,20 @@ npm run types    # while the API is running: generates ts/api/schema.d.ts (DTO t
 # Mobile check (inside Mobile\; Flutter is not on PATH)
 C:\flutter\bin\flutter.bat analyze
 
-# Claude's build check: to a temporary output, never into bin\Debug (Visual Studio's; see "Once approved" below), and
-# the folder deleted afterwards. One project (-o is meant for a project; on a .sln it gives NETSDK1194): WebApp.API
-# brings App.Application, App.Persistence, App.Processes and what they reference.
+# A build check: to a temporary output, never into bin\Debug (an IDE builds there, and a running API locks it), the
+# folder deleted afterwards. One project (-o is meant for a project; on a .sln it gives NETSDK1194): WebApp.API brings
+# App.Application, App.Persistence, App.Processes and what they reference.
 dotnet build BackEnd\WebApp.API -o $env:TEMP\arvord-build --disable-build-servers -nodeReuse:false
 
-# If dotnet build takes more than 5 minutes, old MSBuild/dotnet build servers are hanging. The user's recovery: the first
-# line also stops Visual Studio's build processes, so Claude stops only the ones it started.
+# If dotnet build takes more than 5 minutes, old MSBuild/dotnet build servers are hanging; this stops them (an IDE's
+# build processes too - close the IDE's build first).
 Get-Process dotnet,MSBuild,VBCSCompiler | Stop-Process -Force; dotnet build-server shutdown
 dotnet build BackEnd\CleanWebAPI.sln --disable-build-servers
 ```
 
 The frontend is served from the **same origin** as the API: `appsettings.Development.json` →
 `Frontend:Path = ../../FrontEnd`; `FrontendExtensions.UseFrontend()` serves that folder statically (`/ts`,
-`/node_modules`, `package*.json`, `tsconfig.json`, `CLAUDE.md` return 404). The server has **one address** (user decision
+`/node_modules`, `package*.json`, `tsconfig.json`, `CLAUDE.md` return 404). The server has **one address** (decision
 2026-11-05, README "Addresses"): the server's side is `appsettings.json` → `Server:Address` (here
 `appsettings.Development.json`: `https://localhost:7288`), the pages call the server they came from (no address), and the
 phone app's one place is its own `Mobile/assets/settings.json` → `serverUrl` (every build reads it; the scripts don't
@@ -155,28 +152,14 @@ touch it). App: `https://localhost:7288/`
 (https profile; `http://localhost:5264` redirects there, only `/swagger` stays on http, which is why `npm run types`
 works).
 
-**Ask before anything long (user rule, 2026-10-29):** before every command that can take more than a few seconds —
-`dotnet build`, a temporary API (type generation included), a fresh install on a scratch database (`BPM_Test` /
-`bpm_test`), an APK build or the emulator, `flutter pub get` — say what it is and roughly how long, and wait for a yes.
-Looking at our own pages on localhost in Chrome needs no question (user, 2026-10-29 and again 2026-11-15), but it is
-used sparingly (user, 2026-12-10: "test from the code, no need to open the pages one by one", and the same day "don't
-open the browser so much": every call makes the user allow it): verify from the code (reading it, the callers and users,
-`tsc`, the tests); Chrome only when the user asks for it; if the tab isn't signed in, the user signs in there once. Seconds-long checks
-(`npx tsc -p .`, `flutter analyze`) are free; one compile check after writing code is enough. No wait/poll loops
-(sleep, netstat, repeated curl); when the user says the API was restarted, take it as done.
-
-**Once approved, Claude may build and restart the API (user permission, 2026-10-01), but leaves no processes running** — leftover
-hanging MSBuild processes and API processes locking the port dragged things out badly. Build to a temporary output:
-`dotnet build <project> -o <temp> --disable-build-servers -nodeReuse:false`, then delete the folder and check that no
-`dotnet`/`MSBuild`/`VBCSCompiler` leftovers remain (don't touch Visual Studio's own processes). Before restarting the API,
-check whose instance is running; start your own in the background with `--launch-profile https` and **close it as soon as
-the test is done**: the user runs the API from Visual Studio, a running API locks the `bin\Debug` DLLs and VS can't build
-("Unable to copy file"). The user keeps `npm run watch` open; Claude uses a one-off `npx tsc -p .`. Frontend changes show
-up immediately thanks to watch + static serving. When the backend (`.cs`) changes, the API is restarted, then the types are
-refreshed with `npm run types` (an HTTP request only). Process code is the exception: in Development the API compiles
-`App.Processes` itself on save (`appsettings.Development.json` → `ProcessCode:Path`, `LiveProcessCode`; `BackEnd/CLAUDE.md`),
-no restart. `tsconfig` has `noEmitOnError` on: until the types are refreshed, watch emits no files and the old `js/`
-keeps being served.
+**After a change:** frontend changes show up at once with `npm run watch` and the static serving (or a one-off
+`npx tsc -p .`). When the backend (`.cs`) changes, the API is restarted, then the types are refreshed with `npm run types`
+(an HTTP request only). Process code is the exception: in Development the API compiles `App.Processes` itself on save
+(`appsettings.Development.json` → `ProcessCode:Path`, `LiveProcessCode`; `BackEnd/CLAUDE.md`), no restart. `tsconfig` has
+`noEmitOnError` on: until the types are refreshed, watch emits no files and the old `js/` keeps being served. A running
+API locks the `bin\Debug` DLLs: an IDE cannot build into them meanwhile ("Unable to copy file"), so a temporary API is
+closed as soon as it is no longer needed. Seconds-long checks (`npx tsc -p .`, `flutter analyze`) after writing code;
+the test suite (below) once the change is done.
 
 **Updates (README decision 9):** every path belongs either to the product or to the customer; the list is
 `release/product-paths.txt`. Product code doesn't write to the customer's paths (`BackEnd/App.Processes/**`,
@@ -185,11 +168,11 @@ csproj only imports it). Package: `release/package.ps1 -Version x` (`-Setup` for
 skeleton, basic settings and samples listed in `release/setup-paths.txt`), the customer runs
 `update.ps1 -Target <folder>`. `App.Sdk` is protected by `PublicApiAnalyzers`: a new public member doesn't compile until
 it is written to `PublicAPI.Unshipped.txt` (the IDE fix writes it), removing/changing an existing one never compiles; on
-release Unshipped → Shipped. Our own IIS server (test.arvord.com) gets a bundle, not a package:
+release Unshipped → Shipped. A server installation on IIS takes a bundle, not a package:
 `release/publish-server.ps1` → `release/out/server/` (Release publish + compiled pages + LiveKit; never `appsettings*.json`
-or `App_Data`), then `deploy.ps1` from the bundle on the server (its header lists the switches).
+or `App_Data`), then `release/server/deploy.ps1` from the bundle on the server (its header lists the switches).
 
-**Tests (user decision 2026-11-03, README decision 12; what is still open: README "To do" #24):**
+**Tests (decision 2026-11-03, README decision 12; what is still open: README "To do" #24):**
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File release\test.ps1                              # everything, both engines
@@ -205,7 +188,7 @@ builds `BackEnd/App.Tests` outside the repo and runs it: `Rules/` (the rule clas
 own process code on `App.Sdk`, apart from the customer's `App.Processes`; `CodedDesigns` makes its designs once per test
 API) and `Features/<Area>/` (the real API in the test's process via `BackEnd/App.Testing` →
 `ApiHost`, on a scratch database `arvord_test_*` of each engine, dropped at the end; servers from `appsettings.json` →
-`Tests:SqlServer` / `Tests:PostgreSql`, else the product's own server). `Features/Memory/` (user request 2026-11-05: no
+`Tests:SqlServer` / `Tests:PostgreSql`, else the product's own server). `Features/Memory/` (2026-11-05: no
 RAM bloat) measures the process - the heap after a full collection, the large object heap through the runtime's GC
 events (`App.Testing/LargeAllocations`) - and runs alone, after the others. Report: `release/out/tests/<time>.html`.
 Tests are written **from the documented rules, not from the code**; a failing one is a product bug until shown
@@ -242,20 +225,11 @@ touching a feature, read its section there — screen work usually needs the fea
 - `docs/processes/`: the guide for the customer's developers and their AI tools on building a process (designers + process
   code, written from `App.Sdk` and the generated code; a product path); its entry point for AI tools is
   `BackEnd/App.Processes/AGENTS.md` (+ a `CLAUDE.md` that imports it; the customer's, first install only).
-- `Website/`: the public site (arvord.com, on our own server's IIS): one static page `index.html` + `img/` (licences in
-  `img/CREDITS.md`). It reads the product's fonts and tab icon from `FrontEnd/` (no copies); `Website/publish.ps1`
-  builds `Website/dist/` (not in git) with them and `web.config` (IIS settings), and `-Target <folder>` copies it into
-  the IIS site. Not in the customer's package (`release/product-paths.txt` lists only product paths). Its design records
-  are in `_bmad-output/planning-artifacts/ux-designs/ux-BPM-2026-11-02-website/`.
-- `.github/README.md`: the repository's front page on GitHub (GitHub shows it before the root `README.md`, which stays
-  these notes). Its words follow the site, its prices the sales plan. The pictures in `.github/readme/` are made from
-  `src/*.svg` and the site's tour by `python .github/readme/make.py [--tour]` (fonts and photos are put inside them from
-  `FrontEnd/fonts/` and `Website/img/`); `--share` also makes the site's share picture `Website/img/share.jpg` from
-  `src/site/share.svg` (bump `?v=` in its `og:image` when it changes); not in the customer's package. **No other company's
-  logo, maker's name, print or sign in any picture** (user, 2026-11-03): a photo is checked closely before use
-  (`Website/img/CREDITS.md`).
-- `_bmad-output/planning-artifacts/`: design records (`ux-designs/`) and research. "Sally" in the decisions is the BMAD UX
-  designer agent (`.claude/skills/bmad-*`; their entry point is `docs/README.md`).
+- `.github/`: the repository's front page on GitHub (`README.md`; the root `README.md` stays the developers' notes),
+  how to contribute and how to report a vulnerability. `Website/`: the product's public site, arvord.com - not part of
+  the product or its package.
+- `_bmad-output/planning-artifacts/`: the screens' design records (`ux-designs/`: DESIGN.md, EXPERIENCE.md, mockups) and
+  analyses. "Sally" in the decisions is the design assistant that wrote the design records.
 
 Big picture (details in `BackEnd/CLAUDE.md` → Architecture):
 
@@ -283,12 +257,12 @@ Big picture (details in `BackEnd/CLAUDE.md` → Architecture):
   (`admin`, `workflow.design`, `project.*` in ticket tracking), resolved by `PermissionResolver`; admin = the person in
   the Administrator position; denial always wins. Who starts = the Start step's list; who sees = participants + the
   management chain + admin (`RequestAccess`).
-- **Sign-in (user decision 2026-10-27):** e-mail + password, our own code (`Features/Auth`); every endpoint needs a
+- **Sign-in (decision 2026-10-27):** e-mail + password, our own code (`Features/Auth`); every endpoint needs a
   signed-in person unless `[AllowAnonymous]`; who is calling is `ICurrentUser` (`ClaimsCurrentUser`, from the access token).
 
 ## UI language and words
 
-- **Words (user decision 2026-10-04):** a started run is also a **process** (a hiring process is not a request) — the UI
+- **Words (decision 2026-10-04):** a started run is also a **process** (a hiring process is not a request) — the UI
   never says "request": "Process No.", "Cancel process", "new processes start on v2", **Process monitor** in the menu; the
   person who started it is the **Initiator** / "Started by" (not "Requester"). Definition and run are told apart like
   this: the definition is designed and versioned in Design, a run has a number and a status. The code/DB names
@@ -311,12 +285,11 @@ Big picture (details in `BackEnd/CLAUDE.md` → Architecture):
   designers' generated C#, its `NotSaved("... must be filled.")`), logs, exceptions process code reads. A background job sets
   the language itself, names the server makes (a start step, Save, Edit) are made in it, and the Arvord AI app has its own
   words (`AssistantPC/Texts.cs`) in the language the server tells it (`BackEnd/CLAUDE.md` "The server's sentences"). The
-  phone app's own words are not translated yet. Only the chat with the
-  user is Turkish; the documents and the sample data are English too (see "Project").
+  phone app's own words are not translated yet. The documents and the sample data are English too (see "Project").
 
 ## When changing the schema
 
-The schema's single source is the EF model (user decision 2026-11-02): `BackEnd/App.Persistence/AppDbContext.cs` (the
+The schema's single source is the EF model (decision 2026-11-02): `BackEnd/App.Persistence/AppDbContext.cs` (the
 relationships) and `AppDbContextSchema.cs` (every length, precision, named default, check, index and filter). Each
 database's migrations are generated from it; the API applies them at start. A schema change updates these places at once;
 if one is missed, the code, the customer's database and the live DB drift apart (stability, README decision 8):
@@ -334,15 +307,10 @@ if one is missed, the code, the customer's database and the live DB drift apart 
    databases run.
 5. `db/README.md` - mechanism descriptions and sample queries.
 6. `README.md` - closed decisions/open items drop off; if it isn't updated, the next session reads a stale list.
-7. Live `BPM` - **restart the API: it applies the migration.** Don't drop and recreate: the user keeps a diagram in SSMS;
-   DROP DATABASE deletes the diagram too. Then a fresh install on a scratch database of each engine (Commands).
+7. Your development database - **restart the API: it applies the migration.** Don't drop and recreate it: whatever else
+   it keeps (an SSMS diagram, say) would go. Then a fresh install on a scratch database of each engine (Commands).
 8. **If it touches customer data** (design, organization, records): a `Customer data impact:` line in the migration's
    comment; the behaviour is preserved and goes into the release note (`release/notes/<version>.md`, README decision 9).
-
-**After every schema change, draw it for the user in the chat (user rule, 2026-09-30):** not into a file — a text (ASCII)
-diagram inside the answer. The affected tables as boxes, with column name + SQL type + NULL-ness; markers `[+]` added,
-`[-]` removed, `[~]` changed (type / CHECK / default); FK arrows between tables. Below it the changed CHECK values and the
-C# entity / DTO counterparts (property name → column) in a short table. If data was moved, one line on what happened.
 
 The schema before the model was the source (schema version 55, 2026-11-02) is frozen in `db/legacy/` (`schema.sql`, still
 the best description of each table and column in its comments, and the 55 migrations for an older SQL Server database).
@@ -369,13 +337,13 @@ The schema's writing rules (follow them when adding tables/columns):
   filter `[X] IS NOT NULL`.
 - Names stay within 63 characters (PostgreSQL); circular keys (Departments ↔ Users) are relationships like any other -
   the migration orders them.
-- **The soft-delete column is `IsDeleted` in every table** (user decision 2026-10-12, migration 0039 + module migration
+- **The soft-delete column is `IsDeleted` in every table** (decision 2026-10-12, migration 0039 + module migration
   0011; `BIT NOT NULL`, default 0, 1 = deleted). The name `IsActive` isn't used for deletion (it got confused with the
   process status Active / Passive); the only `IsActive` column stays in `TemplateWorkflowVersions` and means the selected
   version, not deletion. The entity property is `Isdeleted`, in DTOs `IsDeleted`; in SDK tables `IsDeleted` (1.16) + the
   old `IsActive` (kept, computed from `IsDeleted` via `ProductTables.SoftDeleted`). If a new table needs deletion, same
   name and direction; code asking whether a row isn't deleted writes `!x.Isdeleted`.
-- **A row's own timestamps** (user decision 2026-10-12, migration 0040 + module migration 0012): every table whose rows
+- **A row's own timestamps** (decision 2026-10-12, migration 0040 + module migration 0012): every table whose rows
   change — or **can** change — in place has `UpdatedAt DATETIME2(0) NULL` (NULL = never changed; "think as if there were
   no logs" — the audit log doesn't replace it); a table whose creation time can't be read from anywhere else has
   `CreatedAt`. A table written once and never changed gets no `UpdatedAt`. **Never filled by hand:** in the core
@@ -384,28 +352,28 @@ The schema's writing rules (follow them when adding tables/columns):
   adding a new table: if its rows can be updated, `UpdatedAt` + `Updatedat` in the entity (the loop at the end of
   `AppDbContext` gives the column name). List in `db/README.md`.
 
-## The user's naming and simplicity preferences
+## Naming and simplicity (the product's conventions)
 
 - Design tables start with the `Template` **prefix** (`TemplateWorkflowSteps`); the point is that they sit together in
-  SSMS's alphabetical list. Names like "Definitions", "Task", "TaskHistory" were rejected; the "industry standard"
-  argument doesn't convince the user — start from their terminology.
+  SSMS's alphabetical list. Names like "Definitions", "Task", "TaskHistory" were rejected: names come from the product's
+  own terms, not from an "industry standard" one.
 - **The name tells ownership (2026-10-13):** the owner comes first — `Projects` → `ProjectTickets` →
   `ProjectTicketComments` (like `TemplateWorkflows` → `TemplateWorkflowSteps`). `TicketProjects` was rejected because it
   reads as "the ticket's projects".
 - All Ids are `UNIQUEIDENTIFIER` (default `NEWSEQUENTIALID()`); INT Ids are forbidden.
-- The user removes columns they find unnecessary and doesn't want them suggested again: template versions (came back on
-  2026-10-03 at the user's request as `TemplateWorkflowVersions`: Publish = version, one active), `AssignedUserId`,
+- Columns removed on purpose - don't add them back: template versions (came back on 2026-10-03 as
+  `TemplateWorkflowVersions`: Publish = version, one active), `AssignedUserId`,
   `Old/NewAssignedUserId`, `ActedByUserId`/`ActedAt`, `GrantedByUserId`, `Description`, `Users.DepartmentId` (the
   department is derived from the position), `TemplateWorkflows.CreatedByUserId`, `ApprovalRule`, `WorkflowSteps.Status`
   (waiting = `WorkflowStepActionId IS NULL`). Before adding a column, first ask "is this information already somewhere
   else?" (SSOT).
 - The name of the "who" lists is `Assignments` (Audience, PeopleLists, Principal were rejected).
 
-## Rejected — don't suggest again
+## Decided against — don't suggest again
 
-Tried or discussed, and the user didn't want it (names: the section above; libraries: "Project"):
+Tried or discussed, and decided against (names: the section above; libraries: "Project"):
 
-- Building ticket tracking on top of the process engine: the user saw both and chose a separate flow (2026-10-13).
+- Building ticket tracking on top of the process engine: both were looked at and a separate flow was chosen (2026-10-13).
 - Process- or step-scoped dated delegation.
 - Keeping the page layout in JSON; a page is `page.html`.
 - Putting a row button's colour in code (`[RowAction] Color` was tried and reverted, 2026-10-09); the colour is in the

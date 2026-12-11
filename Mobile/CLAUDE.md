@@ -2,7 +2,7 @@
 
 Continuation of the root `CLAUDE.md` for the mobile app; Claude Code loads it when a file under `Mobile/` is read. The
 core rules (SSOT, SOLID, OOP, simplicity), the words (a run is a **process**, never "request"; the starter is the
-**Initiator** / "Started by") and the language rules (UI English, chat with the user Turkish) are in the root.
+**Initiator** / "Started by") and the language rules (UI English) are in the root.
 
 ## What it is
 

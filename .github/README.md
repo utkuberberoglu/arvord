@@ -111,6 +111,15 @@ Then open the site: it asks for the first administrator - your name, e-mail and 
 wrote to its log and to `BackEnd/WebApp.API/App_Data/setup-code.txt`. Draw your first process in an afternoon. Addresses, meeting ports,
 sample data and upgrades: [the developers' notes](../README.md#quick-start).
 
+**The phone app** comes with it, as source: your company builds it under its own name with your server's address and
+publishes it privately for its people. Write the address in `Mobile/assets/settings.json` (`serverUrl`), the name, colours
+and icons in `Mobile/company/` (the setup package brings it; from the source, copy `Mobile/company.example/`), then run `release\build-mobile.ps1` (Android: an APK to install and an App Bundle for
+Google Play) or `release/build-mobile.sh` on a Mac (iPhone). Every step: [the phone app's notes](../Mobile/README.md).
+
+**Working with Claude Code or another AI tool:** the `CLAUDE.md` files describe the product for it - the root one first,
+then `BackEnd/`, `FrontEnd/` and `Mobile/`; for your own processes `BackEnd/App.Processes/AGENTS.md` and
+[the process guide](../docs/processes/README.md).
+
 ## Pricing
 
 **One price for the whole company. Never per user.** Small companies use Arvord free: under 50 people and under $5M a

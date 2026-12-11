@@ -9,7 +9,7 @@ Review the code at $ARGUMENTS against the BPM project's rules.
    - `BackEnd/` → .NET (App.Domain / App.Application / App.Persistence / WebApp.API)
    - Frontend (HTML / CSS / TypeScript / Web Components) → Frontend
 3. Report only the problems really found; skip the clean categories.
-4. Write the review in Turkish (the chat with the user is Turkish); keep identifiers (class, method, table, column names)
+4. Write the review in the language the user writes in; keep identifiers (class, method, table, column names)
    as in the code.
 
 ## BPM principles for every layer (`CLAUDE.md` and `README.md`)

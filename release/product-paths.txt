@@ -27,6 +27,8 @@ db/dev/
 db/README.md
 README.md
 CLAUDE.md
+BackEnd/CLAUDE.md
+.claude/commands/
 docs/processes/
 release/product-paths.txt
 release/setup-paths.txt

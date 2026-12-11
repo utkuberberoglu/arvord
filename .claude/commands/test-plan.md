@@ -23,7 +23,7 @@ Write a test plan for $ARGUMENTS in the BPM project, following the product's tes
 3. Libraries: xUnit v3 and `Microsoft.AspNetCore.Mvc.Testing`, plain `Assert` - no Moq, no FluentAssertions. Nothing of
    the product is faked; only what lies outside it, when a test needs it (`FakeMediaServer`, push, the assistant's model).
 4. The live `BPM` database is never used: the tests make their scratch databases and drop them.
-5. Write the plan in Turkish (the chat with the user is Turkish); keep identifiers as in the code. Proposed test names are
+5. Write the plan in the language the user writes in; keep identifiers as in the code. Proposed test names are
    English sentences, like the existing ones
    (`Every_path_of_an_action_opens_a_task_and_the_process_ends_when_none_is_left`).
 6. End with how to run it: `release\test.ps1 -Area <Area>` or `-Filter "*.<Class>.*"`. A failing test is a product bug
