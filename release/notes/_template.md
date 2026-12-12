@@ -1,4 +1,4 @@
-# BPM <version> — release note
+# Arvord <version> — release note
 
 Package: `Arvord-update.zip` · SDK: `App.Sdk <x.y>`
 

@@ -37,7 +37,7 @@ namespace App.Domain.Options
         public int? SignInRetentionDays { get; set; }
         /// <summary>The password key, hex or base64 (32 bytes); empty: App_Data/auth.key, made once by the installation.</summary>
         public string? Pepper { get; set; }
-        /// <summary>The name an authenticator app shows above the two-step code (the company's); empty: "BPM".</summary>
+        /// <summary>The name an authenticator app shows above the two-step code (the company's); empty: "Arvord".</summary>
         public string? IssuerName { get; set; }
     }
 }

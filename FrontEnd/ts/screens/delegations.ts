@@ -22,7 +22,7 @@ const dayFormat = new Intl.DateTimeFormat(locale(), { day: "numeric", month: "sh
 
 export async function renderDelegations(): Promise<void> {
   if (all) {
-    document.title = `BPM · ${t("menu.administration")} · ${t("menu.delegations")}`;
+    document.title = `Arvord · ${t("menu.administration")} · ${t("menu.delegations")}`;
     document.querySelector("bpm-sidebar")?.setAttribute("active", "delegations");
     element("back-home").hidden = true;
     element("eyebrow").textContent = t("menu.administration");

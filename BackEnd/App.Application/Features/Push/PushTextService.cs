@@ -59,7 +59,7 @@ namespace App.Application.Features.Push
                     };
                     return Ok(title, string.Join(" — ", new[] { n.TicketTitle, n.Text }.Where(t => !string.IsNullOrEmpty(t))));
                 case PushNotes.Test:
-                    return Ok("BPM", Text.Of("push.works"));
+                    return Ok("Arvord", Text.Of("push.works"));
                 default:
                     return ServiceResult<PushTextDto>.Fail(Text.Of("push.unknownKind"), HttpStatusCode.BadRequest);
             }

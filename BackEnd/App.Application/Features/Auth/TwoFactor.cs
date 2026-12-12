@@ -54,8 +54,8 @@ namespace App.Application.Features.Auth
 
         public string AppLink(string key, string email)
         {
-            // The name the authenticator shows above the code: the company's (Auth:IssuerName), "BPM" without it.
-            var issuer = string.IsNullOrWhiteSpace(options.Value.IssuerName) ? "BPM" : options.Value.IssuerName.Trim();
+            // The name the authenticator shows above the code: the company's (Auth:IssuerName), "Arvord" without it.
+            var issuer = string.IsNullOrWhiteSpace(options.Value.IssuerName) ? "Arvord" : options.Value.IssuerName.Trim();
             return $"otpauth://totp/{Uri.EscapeDataString(issuer + ":" + email)}?secret={Plain(key)}&issuer={Uri.EscapeDataString(issuer)}"
                 + $"&algorithm=SHA1&digits={Digits}&period={Step}";
         }

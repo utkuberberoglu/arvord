@@ -72,7 +72,7 @@ class _WebPageScreenState extends State<WebPageScreen> {
       )
       ..setOnJavaScriptAlertDialog((request) => _alert(request.message))
       ..setOnJavaScriptConfirmDialog((request) => _confirm(request.message));
-    unawaited(_web.getUserAgent().then((agent) => _web.setUserAgent('${agent ?? ''} BPM-App')));
+    unawaited(_web.getUserAgent().then((agent) => _web.setUserAgent('${agent ?? ''} Arvord-App')));
     final platform = _web.platform;
     if (platform is AndroidWebViewController) {
       unawaited(platform.setOnShowFileSelector(_chooseFiles));

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- BPM's tab icon: a flow from its start (white) to its end (the brand's orange dot, as in "BPM."),
+  <!-- Arvord's tab icon: a flow from its start (white) to its end (the brand's orange dot, as in "Arvord."),
        turning at a right angle like the designer's paths, on the menu's navy. Colours from tokens.css
        (color-primary, color-on-primary, color-accent); an image cannot read CSS variables. No double hyphen in an XML
        comment: the image would not draw. -->

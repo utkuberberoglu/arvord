@@ -36,7 +36,7 @@ class Company {
     String? text(String key) => (json[key] as String?)?.trim().isNotEmpty == true ? (json[key] as String).trim() : null;
     final (server, problem) = serverOf(settings['serverUrl'] as String?);
     return Company(
-      name: text('name') ?? 'BPM',
+      name: text('name') ?? 'Arvord',
       serverUrl: server,
       serverProblem: problem,
       brandColor: colorOf(text('brandColor')) ?? const Color(0xFFFF4013),

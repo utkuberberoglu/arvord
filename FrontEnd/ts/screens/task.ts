@@ -69,7 +69,7 @@ function markProcess(templateId: string): void {
 async function renderStart(templateId: string, fill: string | null, ticket: string | null, back: boolean): Promise<void> {
   const form = await getStartForm(templateId, fill);
   const report = Boolean(form.isReport);
-  document.title = report ? `BPM · ${form.name ?? ""}` : `BPM · ${t("task.startTitle", { name: form.name ?? "" })}`;
+  document.title = report ? `Arvord · ${form.name ?? ""}` : `Arvord · ${t("task.startTitle", { name: form.name ?? "" })}`;
   element("eyebrow").textContent = report ? t("task.report") : t("home.startProcess");
   element("title").textContent = form.name ?? "";
   source = {
@@ -176,7 +176,7 @@ function fieldValue(fieldId: string): unknown {
 async function renderTaskPage(task: TaskDto): Promise<void> {
   const stepId = task.stepId ?? "";
   markProcess(task.templateId ?? "");
-  document.title = `BPM · ${task.stepName ?? t("task.task")}`;
+  document.title = `Arvord · ${task.stepName ?? t("task.task")}`;
   element("eyebrow").textContent = task.workflowName ?? t("task.task");
   element<ProcessId>("process-id").show(task.requestNumber);
   element("title").textContent = task.stepName ?? "";

@@ -39,7 +39,7 @@ abstract interface class TokenSource {
 /// on every request. A 401 refreshes the session once and sends again - except a POST, which is never sent twice by
 /// itself (a process must not start twice, a message must not go twice): it fails and the screen offers to try again.
 class ApiClient {
-  ApiClient(this.company, {String? userAgent}) : _userAgent = userAgent ?? 'BPM-App';
+  ApiClient(this.company, {String? userAgent}) : _userAgent = userAgent ?? 'Arvord-App';
 
   final Company company;
   final String _userAgent;

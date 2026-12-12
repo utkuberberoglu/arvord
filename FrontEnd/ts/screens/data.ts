@@ -22,7 +22,7 @@ export async function renderData(): Promise<void> {
   element<HTMLInputElement>("search").value = query ?? "";
   try {
     const top = await getDataList(listId, { filter, q: query });
-    document.title = `BPM · ${top.title ?? t("data.list")}`;
+    document.title = `Arvord · ${top.title ?? t("data.list")}`;
     element("group").textContent = top.group ?? t("menu.processes");
     element("title").textContent = top.title ?? "";
     element("filters").replaceChildren(...(top.filters ?? []).map((f) => chip(f, f === top.filter)));

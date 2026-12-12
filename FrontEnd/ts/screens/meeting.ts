@@ -353,7 +353,7 @@ function drawHead(): void {
   const where = meeting.channelId ? channelLabel(meeting.channelKind, meeting.channelName) : "";
   const title = where ? t("meetingPage.meetingIn", { where }) : t("messageList.meeting");
   element("meeting-title").textContent = title;
-  document.title = `BPM · ${title}`;
+  document.title = `Arvord · ${title}`;
   const inIt = meeting.people ?? [];
   const parts = [t("meetingPage.startedBy", { name: meeting.startedBy ?? "", moment: formatDate(meeting.startedAt) })];
   if (meeting.isEnded) parts.push(t("meetingPage.endedAt", { moment: formatDate(meeting.endedAt) }));

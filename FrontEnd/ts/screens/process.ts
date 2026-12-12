@@ -44,7 +44,7 @@ function address(view: MonitorView, take: number | null | undefined): string {
 
 function render(): void {
   const name = shown.name ?? "";
-  document.title = `BPM · ${name}`;
+  document.title = `Arvord · ${name}`;
   element("title").textContent = name;
 
   const start = element<HTMLAnchorElement>("start-link");

@@ -21,8 +21,8 @@ Future<void> main() async {
   final info = await PackageInfo.fromPlatform();
   DevelopmentCertificate.trustForCalls();
   final services = await AppServices.create(
-    // The sign-in events name the device: "BPM-App/1.0.0 (Android 14)".
-    userAgent: 'BPM-App/${info.version} (${Platform.operatingSystem} ${Platform.operatingSystemVersion})',
+    // The sign-in events name the device: "Arvord-App/1.0.0 (Android 14)".
+    userAgent: 'Arvord-App/${info.version} (${Platform.operatingSystem} ${Platform.operatingSystemVersion})',
   );
   runApp(BpmApp(services: services));
 }

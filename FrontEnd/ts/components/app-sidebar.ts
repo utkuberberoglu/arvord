@@ -144,7 +144,7 @@ export class AppSidebar extends HTMLElement {
     brand.className = "brand";
     const dot = document.createElement("span");
     dot.textContent = ".";
-    brand.append("BPM", dot);
+    brand.append("Arvord", dot);
 
     const nav = document.createElement("nav");
     nav.className = "nav";

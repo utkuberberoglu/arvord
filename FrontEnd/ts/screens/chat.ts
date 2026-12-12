@@ -506,7 +506,7 @@ function drawChannel(target?: number): void {
 function drawHead(): void {
   const channel = current();
   if (channel === null) return;
-  document.title = `BPM · ${channelLabel(channel.kind, channel.name)}`;
+  document.title = `Arvord · ${channelLabel(channel.kind, channel.name)}`;
   element("chat-mark").textContent = isOneToOne(channel.kind) ? "" : markOf(channel.kind);
   element("chat-title").textContent = channel.name ?? "";
   element("chat-topic").textContent = channel.topic ?? "";

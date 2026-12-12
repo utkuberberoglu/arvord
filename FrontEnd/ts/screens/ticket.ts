@@ -154,7 +154,7 @@ const change = (send: () => Promise<TicketDto>): void => void run(send, true);
 function render(): void {
   const ticket = shown;
   const code = ticket.project?.code ?? "";
-  document.title = `BPM · ${ticket.key ?? ""} ${ticket.title ?? ""}`;
+  document.title = `Arvord · ${ticket.key ?? ""} ${ticket.title ?? ""}`;
   // Opened with a former key (the project's former code, the ticket's key before it moved) or just moved: the address and
   // the requests take the current key (an old one keeps working); a comment the address names stays named.
   if (ticket.key && ticket.key !== key) {

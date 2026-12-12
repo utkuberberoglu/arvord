@@ -84,7 +84,7 @@ export async function renderDesigner(): Promise<void> {
 function render(next: DesignDto): void {
   design = next;
   document.querySelector("bpm-code-state")!.show(next.id ?? "", next.pendingCode, next.codeErrors);
-  document.title = next.name ? `BPM · ${next.name}` : t("title.designer");
+  document.title = next.name ? `Arvord · ${next.name}` : t("title.designer");
   element("process-name").textContent = next.name ?? "";
   element("process-name").title = next.name ?? ""; // a long name is cut ("…"): the whole name on hover
   const state = element("process-state");

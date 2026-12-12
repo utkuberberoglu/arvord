@@ -45,7 +45,7 @@ export async function renderInstance(): Promise<void> {
 }
 
 function renderHeader(flow: InstanceFlowDto): void {
-  document.title = `BPM · ${flow.workflowName ?? t("common.process")}`;
+  document.title = `Arvord · ${flow.workflowName ?? t("common.process")}`;
   element("title").textContent = flow.workflowName ?? "";
   element<ProcessId>("process-id").show(flow.requestNumber);
   element("status").setAttribute("status", flow.status ?? "");

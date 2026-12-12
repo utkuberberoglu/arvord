@@ -184,7 +184,7 @@ async function boot(start: () => Promise<void>): Promise<void> {
     }
     if (!(await checkLanguage())) return;
     await start();
-    tellApp({ type: "page", title: document.title.replace(/^BPM · /, "") });
+    tellApp({ type: "page", title: document.title.replace(/^Arvord · /, "") });
     return;
   }
   if (!PUBLIC_SCREENS.has(screen)) {
