@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" width="1000" height="500" role="img" aria-labelledby="t d">
+<!-- The README's "How it works": what runs where. Everything in the dashed box runs on the company's own servers;
+     only the phones' wake-up call goes through Apple and Google, and it carries no text (the words come from the
+     company's server: Mobile/CLAUDE.md, push). Orange dots travel the lines; with reduced motion they are not shown.
+     Light only. make.py puts the fonts in; edit this file, then run make.py. -->
+<title id="t">How Arvord runs</title>
+<desc id="d">People use Arvord on the web and in the company's own phone app, and the company's own tools call the same API. On the company's servers: the Arvord API with processes, tickets, chat, meetings, search, reports, files and the audit log; the developers' process code in C#; the database (SQL Server or PostgreSQL); the AI assistant's model; and the meetings server. Phone notifications go through Apple and Google with no text in them.</desc>
+<style>
+@font-face { font-family: "Montserrat"; font-weight: 400 800; src: url({{font Montserrat-latin.woff2}}) format("woff2"); }
+@font-face { font-family: "Open Sans"; font-weight: 400 700; src: url({{font OpenSans-latin.woff2}}) format("woff2"); }
+.head { font-family: "Montserrat", "Segoe UI", Helvetica, Arial, sans-serif; }
+.body { font-family: "Open Sans", "Segoe UI", Helvetica, Arial, sans-serif; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; fill: #5c6470; }
+.card { fill: #fff; stroke: #e2e6ea; }
+.name { font-size: 16px; font-weight: 700; fill: #0d2e4e; }
+.sub { font-size: 13px; fill: #5c6470; }
+.chip { fill: #f3f6fb; stroke: #e2e6ea; }
+.chip-t { font-size: 12.5px; font-weight: 600; fill: #0d2e4e; text-anchor: middle; }
+.line { fill: none; stroke: #c4cfdf; stroke-width: 2; }
+.dotted { fill: none; stroke: #c4cfdf; stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; }
+.ico { fill: none; stroke: #0d2e4e; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pk { fill: none; stroke: #ff4013; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 5 200; stroke-dashoffset: 5; display: none; }
+.pk.navy { stroke: #0d2e4e; }
+@keyframes go { from { stroke-dashoffset: 5; } to { stroke-dashoffset: -100; } }
+@media (prefers-reduced-motion: no-preference) {
+  .pk { display: inline; animation: go 2.4s linear infinite; }
+  .d1 { animation-delay: .4s; } .d2 { animation-delay: .8s; } .d3 { animation-delay: 1.2s; }
+  .d4 { animation-delay: 1.6s; } .d5 { animation-delay: 2s; } .slow { animation-duration: 4.8s; }
+}
+</style>
+<defs>
+  <filter id="lift" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0d2e4e" flood-opacity=".10"/></filter>
+  <radialGradient id="glowA" cx=".06" cy="0" r=".7"><stop offset="0" stop-color="#ff4013" stop-opacity=".10"/><stop offset="1" stop-color="#ff4013" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glowB" cx="1" cy="1" r=".7"><stop offset="0" stop-color="#0d2e4e" stop-opacity=".10"/><stop offset="1" stop-color="#0d2e4e" stop-opacity="0"/></radialGradient>
+  <clipPath id="frame"><rect width="1000" height="500" rx="24"/></clipPath>
+  <symbol id="mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0d2e4e"/><path d="M8 9h8v14h7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="23" r="3.6" fill="#ff4013"/></symbol>
+</defs>
+
+<g clip-path="url(#frame)">
+  <rect width="1000" height="500" fill="#f5f7fb"/>
+  <rect width="1000" height="500" fill="url(#glowA)"/>
+  <rect width="1000" height="500" fill="url(#glowB)"/>
+</g>
+<rect x=".5" y=".5" width="999" height="499" rx="24" fill="none" stroke="#e2e6ea"/>
+
+<!-- the company's servers -->
+<rect x="290" y="40" width="670" height="356" rx="20" fill="#fff" fill-opacity=".55" stroke="#9fb0c6" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text class="head eyebrow" x="30" y="66">YOUR PEOPLE AND TOOLS</text>
+<text class="head eyebrow" x="316" y="66">YOUR SERVERS · ON PREMISES OR YOUR OWN CLOUD</text>
+
+<!-- lines first, so the cards sit on them -->
+<path class="line" d="M250 138 C284 138 284 226 316 226"/>
+<path class="line" d="M250 250 C284 250 284 278 316 278"/>
+<path class="line" d="M250 350 C284 350 284 330 316 330"/>
+<path class="line" d="M466 166 V196"/>
+<path class="line" d="M616 230 C640 230 636 136 660 136"/>
+<path class="line" d="M616 280 C640 280 636 243 660 243"/>
+<path class="line" d="M616 337 H660"/>
+<path class="dotted" d="M466 372 V420"/>
+<path class="dotted" d="M316 447 C282 447 284 380 250 380"/>
+
+<path class="pk" pathLength="100" d="M250 138 C284 138 284 226 316 226"/>
+<path class="pk d2" pathLength="100" d="M250 250 C284 250 284 278 316 278"/>
+<path class="pk d4" pathLength="100" d="M250 350 C284 350 284 330 316 330"/>
+<path class="pk d1" pathLength="100" d="M466 166 V196"/>
+<path class="pk d1" pathLength="100" d="M616 230 C640 230 636 136 660 136"/>
+<path class="pk d3" pathLength="100" d="M616 280 C640 280 636 243 660 243"/>
+<path class="pk d5" pathLength="100" d="M616 337 H660"/>
+<path class="pk navy slow" pathLength="100" d="M466 372 V420 V447 H316 C282 447 284 380 250 380"/>
+
+<g filter="url(#lift)">
+  <!-- people and tools -->
+  <rect class="card" x="30" y="92" width="220" height="92" rx="14"/>
+  <rect class="card" x="30" y="204" width="220" height="92" rx="14"/>
+  <rect class="card" x="30" y="316" width="220" height="92" rx="14"/>
+  <!-- on the servers -->
+  <rect class="card" x="316" y="88" width="300" height="78" rx="14"/>
+  <rect class="card" x="316" y="196" width="300" height="176" rx="14" stroke="#c4cfdf"/>
+  <rect class="card" x="660" y="88" width="276" height="96" rx="14"/>
+  <rect class="card" x="660" y="204" width="276" height="78" rx="14"/>
+  <rect class="card" x="660" y="302" width="276" height="70" rx="14"/>
+  <!-- outside: the phones' wake-up call -->
+  <rect class="card" x="316" y="420" width="300" height="56" rx="14"/>
+</g>
+
+<!-- icons: a tile and a 24 px drawing -->
+<g>
+  <rect x="46" y="108" width="34" height="34" rx="10" fill="#e0eafa"/>
+  <g transform="translate(51 113)"><rect class="ico" x="2" y="4" width="20" height="16" rx="2.5"/><path class="ico" d="M2 9h20"/></g>
+  <rect x="46" y="220" width="34" height="34" rx="10" fill="#e0eafa"/>
+  <g transform="translate(51 225)"><path class="ico" d="M5 7l4 5-4 5M12 17h7"/></g>
+  <rect x="46" y="332" width="34" height="34" rx="10" fill="#e0eafa"/>
+  <g transform="translate(51 337)"><rect class="ico" x="6" y="2" width="12" height="20" rx="2.5"/><path class="ico" d="M10.5 18.5h3"/></g>
+
+  <rect x="332" y="104" width="34" height="34" rx="10" fill="#ffe8e3"/>
+  <g transform="translate(337 109)"><path class="ico" d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14" stroke="#c42a05"/></g>
+  <use href="#mark" x="332" y="212" width="34" height="34"/>
+  <rect x="676" y="104" width="34" height="34" rx="10" fill="#f3f6fb"/>
+  <g transform="translate(681 109)"><ellipse class="ico" cx="12" cy="5.5" rx="8" ry="3"/><path class="ico" d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></g>
+  <rect x="676" y="220" width="34" height="34" rx="10" fill="#ffe8e3"/>
+  <g transform="translate(681 225)"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z" fill="#ff4013"/></g>
+  <rect x="676" y="316" width="34" height="34" rx="10" fill="#f3f6fb"/>
+  <g transform="translate(681 321)"><rect class="ico" x="2" y="6" width="13" height="12" rx="2"/><path class="ico" d="M15 10l6-3v10l-6-3z"/></g>
+  <rect x="332" y="431" width="34" height="34" rx="10" fill="#f3f6fb"/>
+  <g transform="translate(337 436)"><path class="ico" d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></g>
+</g>
+
+<!-- names and one line or two about each -->
+<g class="head">
+  <text class="name" x="92" y="131">On the web</text>
+  <text class="name" x="92" y="243">Your own tools</text>
+  <text class="name" x="92" y="355">Your own app</text>
+  <text class="name" x="378" y="127">Your process code</text>
+  <text class="name" x="378" y="236" style="font-size:19px; font-weight:800">Arvord</text>
+  <text class="name" x="722" y="127">Your database</text>
+  <text class="name" x="722" y="243">AI assistant</text>
+  <text class="name" x="722" y="339">Meetings server</text>
+  <text class="name" x="378" y="444">Phone notifications</text>
+</g>
+<g class="body">
+  <text class="sub" x="46" y="164">Every screen in the browser.</text>
+  <text class="sub" x="46" y="270"><tspan x="46">Call the same REST API, with</tspan><tspan x="46" dy="16">the same permissions.</tspan></text>
+  <text class="sub" x="46" y="388">iPhone and Android, your name.</text>
+  <text class="sub" x="378" y="147">Rules in C# against a small SDK.</text>
+  <text class="sub" x="378" y="256">One API behind every screen.</text>
+  <text class="sub" x="722" y="147"><tspan x="722">SQL Server or PostgreSQL,</tspan><tspan x="722" dy="17">your choice. Your backups.</tspan></text>
+  <text class="sub" x="722" y="263">Its model runs next to Arvord.</text>
+  <text class="sub" x="722" y="358">Video and audio, encrypted.</text>
+  <text class="sub" x="378" y="463">Apple and Google carry no text.</text>
+</g>
+
+<!-- what the API holds -->
+<g class="body">
+  <rect class="chip" x="332" y="276" width="86" height="26" rx="13"/><text class="chip-t" x="375" y="293.5">Processes</text>
+  <rect class="chip" x="424" y="276" width="70" height="26" rx="13"/><text class="chip-t" x="459" y="293.5">Tickets</text>
+  <rect class="chip" x="500" y="276" width="54" height="26" rx="13"/><text class="chip-t" x="527" y="293.5">Chat</text>
+  <rect class="chip" x="332" y="308" width="84" height="26" rx="13"/><text class="chip-t" x="374" y="325.5">Meetings</text>
+  <rect class="chip" x="422" y="308" width="66" height="26" rx="13"/><text class="chip-t" x="455" y="325.5">Search</text>
+  <rect class="chip" x="494" y="308" width="72" height="26" rx="13"/><text class="chip-t" x="530" y="325.5">Reports</text>
+  <rect class="chip" x="332" y="340" width="56" height="26" rx="13"/><text class="chip-t" x="360" y="357.5">Files</text>
+  <rect class="chip" x="394" y="340" width="82" height="26" rx="13"/><text class="chip-t" x="435" y="357.5">Audit log</text>
+</g>
+</svg>

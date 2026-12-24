@@ -1,0 +1,11 @@
+@import url("/processes/styles/Inventory/trade.css");
+
+/* Produce, the Production step: Start run / Finish run sit on the line of the Good and Scrap boxes. */
+.bpm-page-root #run-controls .btn-secondary {
+  align-self: end;
+  justify-self: start;
+}
+
+.bpm-page-root #run-controls .bpm-note {
+  margin-top: var(--space-sm);
+}

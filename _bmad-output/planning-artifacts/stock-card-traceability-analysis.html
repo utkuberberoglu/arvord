@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Stok kartı izlenebilirlik</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f5f7fb;
+    --paper: #ffffff;
+    --ink: #1c2433;
+    --muted: #5a6578;
+    --line: #dde2eb;
+    --line-strong: #b9c2d1;
+    --navy: #1f3a68;
+    --cobalt: #2f6fdf;
+    --cobalt-soft: #e9f0fd;
+    --green: #1d7a46;
+    --green-soft: #e7f5ec;
+    --amber: #975f00;
+    --amber-soft: #fdf3e0;
+    --red: #b42318;
+    --red-soft: #fdeceb;
+    --slate: #5b6577;
+    --slate-soft: #eef1f5;
+    --violet: #6b4fbb;
+    --violet-soft: #f1edfb;
+    --on-dark: #ffffff;
+    --band1: #eef3fc;
+    --band2: #eef8f2;
+    --band3: #fbf5ea;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 1080px; margin: 0 auto; padding: 32px 16px 72px; }
+  .kicker { margin: 0; color: var(--muted); font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+  h1 { font-size: 28px; line-height: 1.25; color: var(--navy); margin: 6px 0 8px; }
+  .lead { font-size: 16px; color: var(--muted); margin: 0 0 16px; }
+  h2 { font-size: 21px; line-height: 1.3; color: var(--navy); margin: 44px 0 12px; padding-top: 14px; border-top: 2px solid var(--line); }
+  h3 { font-size: 17px; color: var(--navy); margin: 26px 0 8px; }
+  p { margin: 8px 0; }
+  ul, ol { padding-left: 22px; margin: 8px 0; }
+  li { margin: 5px 0; }
+  code { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: .9em; background: var(--slate-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin: 12px 0; }
+  .callout { border-left: 4px solid var(--cobalt); background: var(--cobalt-soft); border-radius: 8px; padding: 12px 16px; margin: 14px 0; }
+  .callout.warn { border-color: var(--amber); background: var(--amber-soft); }
+  .callout.decision { border-color: var(--violet); background: var(--violet-soft); }
+  .callout.ok { border-color: var(--green); background: var(--green-soft); }
+  .callout > :first-child { margin-top: 0; }
+  .callout > :last-child { margin-bottom: 0; }
+  .wrap { overflow-x: auto; margin: 10px 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { background: var(--slate-soft); color: var(--navy); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  td.nowrap, th.nowrap { white-space: nowrap; }
+  .tag { display: inline-block; font: 700 12px/1.6 Consolas, "Cascadia Mono", monospace; padding: 0 6px; border-radius: 5px; white-space: nowrap; }
+  .tag.add { background: var(--green-soft); color: var(--green); }
+  .tag.chg { background: var(--amber-soft); color: var(--amber); }
+  .tag.del { background: var(--red-soft); color: var(--red); }
+  .tag.same { background: var(--slate-soft); color: var(--slate); }
+  .tag.ask { background: var(--violet-soft); color: var(--violet); }
+  .tablehead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 22px 0 4px; }
+  .tablehead h3 { margin: 0; font-family: Consolas, "Cascadia Mono", monospace; font-size: 16px; }
+  .tablehead .what { color: var(--muted); font-size: 14px; }
+  .rule { font-size: 14px; color: var(--muted); margin: 0 0 4px; }
+  nav.toc { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px 18px; margin: 16px 0 8px; }
+  nav.toc ol { columns: 2; column-gap: 28px; margin: 6px 0 0; }
+  nav.toc a { color: var(--cobalt); text-decoration: none; }
+  nav.toc a:hover { text-decoration: underline; }
+  @media (max-width: 680px) { nav.toc ol { columns: 1; } }
+  pre.tree { font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px; line-height: 1.6; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; margin: 10px 0; }
+  pre.tree .ann { color: var(--violet); }
+  pre.tree .key { color: var(--navy); font-weight: 700; }
+  figure { margin: 12px 0; }
+  figure .canvas { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 8px; overflow-x: auto; }
+  figure svg { display: block; width: 100%; min-width: 760px; height: auto; }
+  figcaption { color: var(--muted); font-size: 13px; margin-top: 6px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+  .muted { color: var(--muted); }
+  .num { font-variant-numeric: tabular-nums; }
+  .k { font-weight: 700; color: var(--violet); white-space: nowrap; }
+
+  /* schema drawing */
+  .schema .band.b1 { fill: var(--band1); }
+  .schema .band.b2 { fill: var(--band2); }
+  .schema .band.b3 { fill: var(--band3); }
+  .schema .bandlbl { fill: var(--navy); font: 700 11px "Segoe UI", system-ui, sans-serif; letter-spacing: .05em; }
+  .schema .body { fill: var(--paper); stroke: var(--line-strong); stroke-width: 1; }
+  .schema .add .head { fill: var(--green); }
+  .schema .chg .head { fill: var(--amber); }
+  .schema .same .head { fill: var(--slate); }
+  .schema .dbo .head { fill: var(--navy); }
+  .schema .h { fill: var(--on-dark); font: 600 12px "Segoe UI", system-ui, sans-serif; }
+  .schema .r { fill: var(--ink); font: 11.5px Consolas, "Cascadia Mono", monospace; }
+  .schema .r.new { fill: var(--green); font-weight: 700; }
+  .schema .r.ask { fill: var(--violet); font-weight: 700; }
+  .schema .fk { fill: none; stroke: var(--slate); stroke-width: 1.4; marker-end: url(#arrow); }
+  .schema .arrowhead { fill: var(--slate); }
+  .schema .lbl { fill: var(--muted); font: 10.5px "Segoe UI", system-ui, sans-serif; }
+  .schema .legend { fill: var(--muted); font: 11.5px "Segoe UI", system-ui, sans-serif; }
+  .schema .lg-add { fill: var(--green); font-weight: 700; }
+  .schema .lg-chg { fill: var(--amber); font-weight: 700; }
+  .schema .lg-same { fill: var(--slate); font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+
+<p class="kicker">BPM · Depo ve ticaret paketi · Veritabanı analizi</p>
+<h1>Stok kartı: marka/model, muadil parça, parti ve seri numarası</h1>
+<p class="lead">Önerilen şema ve gerekçesi · 16 Ekim 2026 · Öneri raporu: kod ve veritabanı değişmedi. Her fazın şeması önce sohbette çizilir, senin onayınla yazılır.</p>
+
+<div class="card">
+  <p><b>Kapsam.</b> Depo modülünün tabloları (<code>App.Processes/Inventory</code>, veritabanında <code>process.*</code>) ve onlara yazan süreçler: Item, Buy, Produce, Sale, Count. <b>Öncelik sırası:</b> normalizasyon (her bilgi tek yerde, türetilebilen saklanmaz), sonra en az parça.</p>
+  <p class="muted">Örneklerdeki kart kodları, numaralar, firmalar ve kişiler uydurmadır; yalnız anlatmak için.</p>
+</div>
+
+<nav class="toc" aria-label="İçindekiler">
+  <b>İçindekiler</b>
+  <ol>
+    <li><a href="#ozet">Kısa cevap ve "ne için ne gerekir"</a></li>
+    <li><a href="#kavramlar">Kavramlar</a></li>
+    <li><a href="#ayirma">Nasıl ayıracağız</a></li>
+    <li><a href="#bugun">Bugün ne var, neden yetmiyor</a></li>
+    <li><a href="#sema">Önerilen şema</a></li>
+    <li><a href="#normal">Normalizasyon</a></li>
+    <li><a href="#senaryo">Senaryolar</a></li>
+    <li><a href="#diger">Kartın diğer eksikleri</a></li>
+    <li><a href="#kod">Kod etkisi</a></li>
+    <li><a href="#faz">Fazlar</a></li>
+    <li><a href="#karar">Açık kararlar</a></li>
+    <li><a href="#ek">Ek: modül ve iki veritabanı notları</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ 1 -->
+<h2 id="ozet">1. Kısa cevap</h2>
+<ul>
+  <li><b>2 yıl sonra gelen ürün.</b> Bitmiş ürüne bir seri numarası verilir ve etiketine basılır. Bu numaranın satırından üç şey okunur: ürünü yapan emir (ne zaman, kim), ürünün kime teslim edildiği (garantinin başladığı gün) ve içine gerçekte takılan parçalar. Parçalar parti ve seri numaralarıyla, markalarıyla ve modelleriyle gelir; alt montajlar kendi içleriyle birlikte gelir. Bunun için <b>üretim anında yazılan bir kayıt</b> gerekir. Bugünkü ürün ağacından türetilemez: ağaç zamanla değişir ve aynı yere iki farklı parça takılabilir.</li>
+  <li><b>Muadil iki türlüdür ve ayrı yerde durur.</b> (1) <i>Aynı parçanın başka markası:</i> her üründe birebir yerine geçer. Tek stok kartı olur, kartta birden çok marka/model durur. Hangisinin takıldığı, o parçanın partisinden okunur. (2) <i>Bir yere takılabilen başka parça:</i> yalnız bazı ürünlerde, mühendislik onayıyla yerine geçer. Ayrı stok kartı olur, ağaç satırında muadil olarak listelenir. Hangisinin takıldığı emrin malzeme listesinden ve ürünün kaydından okunur.</li>
+  <li><b>Parti ile takip olur.</b> Makarayla ya da kutuyla gelen malzemede ve ömrü olan malzemede doğru yol budur. Seri numarası da aynı tabloda durur, çünkü seri numarası tek adetlik bir partidir. Her stok kartı için bir kez seçilir: <b>yok</b>, <b>parti</b> ya da <b>seri</b>.</li>
+  <li><b>Ayırma kuralı.</b> Adetleri tek tek ayırt etmek gerekiyorsa seri, grubun kaynağını bilmek yetiyorsa parti seçilir. Kaynağı bilmenin değeri yoksa hiçbiri. Hangi markanın takıldığını bilmek istediğin parça en az partili olmalı: raf karıştıktan sonra ayırt edilemez.</li>
+  <li><b>Şema.</b> 7 yeni tablo gelir, 2 tablo değişir: <code>Item</code>'a izleme türü, <code>Stock</code>'a parti eklenir. Hepsi depo modülündedir. İş dört faza bölünür. İlk faz yalnız tasarım verisidir (marka/model, muadil, izleme türü) ve hiçbir davranışı değiştirmez.</li>
+  <li><b>Değişen eski karar.</b> 9 ve 11 Ekim'deki "üretimin ayırdığı = emir adedi × ağaç, saklanmaz" kararı muadil ve partiyle tutulamaz; emrin kendi malzeme listesi gerekir. Bu liste bugünkü bir hatayı da kapatır: emir açıkken ağaç değişirse emir yanlış kapanıyor. İstersen <code>Stock.Reserved</code> kolonu da kalkar (<a href="#reserved">6.3</a>).</li>
+</ul>
+
+<h3>Ne için ne gerekir</h3>
+<div class="wrap"><table>
+  <thead><tr><th>İhtiyaç</th><th>Şemadaki karşılığı</th><th class="nowrap">Faz</th></tr></thead>
+  <tbody>
+    <tr><td>Marka / model</td><td><code>Brand</code> + <code>ItemBrand</code></td><td>1</td></tr>
+    <tr><td>Aynı parçanın başka markası (1. tür muadil)</td><td><code>ItemBrand</code>'de ikinci satır; partide <code>ItemBrandId</code></td><td>1, 3</td></tr>
+    <tr><td>Bir yere takılabilen başka parça (2. tür muadil)</td><td><code>ItemComponentAlternate</code></td><td>1</td></tr>
+    <tr><td>Kartın izleme türü (yok / parti / seri)</td><td><code>Item.Tracking</code></td><td>1</td></tr>
+    <tr><td>Emirde hangi muadil, hangi parti kullanıldı</td><td><code>ProductionItemPart</code></td><td>2</td></tr>
+    <tr><td>Emir açıkken ağaç değişirse</td><td><code>ProductionItemPart</code>: emir kendi listesiyle kapanır</td><td>2</td></tr>
+    <tr><td>Parti ve seri numarası</td><td><code>ItemLot</code> (seri = tek adetlik parti)</td><td>3</td></tr>
+    <tr><td>Bir partiden rafta kaç tane var</td><td><code>Stock.ItemLotId</code></td><td>3</td></tr>
+    <tr><td>Kime, ne zaman teslim edildi (garanti)</td><td><code>ItemLotDelivery</code></td><td>3</td></tr>
+    <tr><td>Bu ürünün içinde ne var (2 yıl sonra)</td><td><code>ItemLotComponent</code> + <code>ProductionItemPart</code></td><td>2, 4</td></tr>
+    <tr><td>Tedarikçinin hatalı partisi hangi ürünlerde ve kimlerde</td><td><code>ItemLot.SupplierNumber</code> → <code>ItemLotComponent</code> → <code>ItemLotDelivery</code></td><td>3, 4</td></tr>
+    <tr><td>Onarımda parça değişimi</td><td><code>ItemLotComponent.RemovedStepId</code>: şema hazır, süreç sonra</td><td>4, 5</td></tr>
+  </tbody>
+</table></div>
+
+<div class="callout decision">
+  <p><b>Senin kararın gereken yerler</b> <a href="#karar">bölüm 11</a>'de (K1–K14). Faz 1'e başlamak için K1, K2, K3 ve K13 yeter.</p>
+</div>
+
+<!-- ============================================================ 2 -->
+<h2 id="kavramlar">2. Kavramlar</h2>
+<div class="wrap"><table>
+  <thead><tr><th>Kavram</th><th>Ne demek</th><th>Örnek</th><th>Bizde</th></tr></thead>
+  <tbody>
+    <tr><td><b>Stok kartı</b></td><td>Aynı kodla sayılan, birbirinin yerine konabilen şeylerin tanımı</td><td>"10 kΩ 0603 direnç", "X200 kontrol ünitesi"</td><td><code>Item</code></td></tr>
+    <tr><td><b>Marka</b></td><td>Parçayı yapan firma ya da bizim ürünümüzün markası</td><td>Yageo, Vishay, Mean Well, kendi markamız</td><td>yok → <code>Brand</code></td></tr>
+    <tr><td><b>Model</b></td><td>Üreticinin o parçaya verdiği kod (üretici parça numarası)</td><td>RC0603FR-0710KL</td><td>yok → <code>ItemBrand.Model</code></td></tr>
+    <tr><td><b>Tasarım ağacı</b></td><td>Bir ürünün içinde ne olması gerektiği</td><td>X200 = 1 kart + 1 güç kaynağı + 4 vida</td><td><code>ItemComponent</code></td></tr>
+    <tr><td><b>Yapılmış ağaç</b></td><td>Tek bir ürünün içinde gerçekte ne olduğu</td><td>X200-26-0137'nin içinde PS-88123 seri numaralı güç kaynağı</td><td>yok → <code>ItemLotComponent</code></td></tr>
+    <tr><td><b>Parti</b></td><td>Aynı anda gelen ya da yapılan, kendi içinde ayırt edilmeyen grup</td><td>5.000'lik makara, üretici tarih kodu 2241</td><td>yok → <code>ItemLot</code></td></tr>
+    <tr><td><b>Seri numarası</b></td><td>Tek bir fiziksel ürünün kimliği</td><td>X200-26-0137</td><td>yok → <code>ItemLot</code> (tek adet)</td></tr>
+    <tr><td><b>Muadil, 1. tür</b></td><td>Her yerde birebir yerine geçen, başka markanın aynı parçası</td><td>Yageo yerine Vishay 10 kΩ 0603 %1</td><td>yok → <code>ItemBrand</code>'de ikinci satır</td></tr>
+    <tr><td><b>Muadil, 2. tür</b></td><td>Yalnız bazı ürünlerde, mühendislik onayıyla bir yere takılan başka kart</td><td>PSU-150-A yerine PSU-150-B</td><td>yok → <code>ItemComponentAlternate</code></td></tr>
+    <tr><td><b>Emrin malzeme listesi</b></td><td>Bir üretim emrinin ayırdığı ve harcadığı parçalar: hangi muadil, hangi parti, kaç tane</td><td>Emir 812: 10 × PSU-150-B; L-0287 makarasından 4.000 direnç</td><td>ağaçtan hesaplanıyor → <code>ProductionItemPart</code></td></tr>
+    <tr><td><b>Geriye iz</b></td><td>Üründen parçalarına, oradan tedarikçiye</td><td>"Bu üründeki işlemci hangi partiden?"</td><td>—</td></tr>
+    <tr><td><b>İleriye iz</b></td><td>Tedarikçi partisinden ürünlere, oradan müşterilere</td><td>"Bu parti hangi ürünlere girdi, kimlere gitti?" (geri çağırma)</td><td>—</td></tr>
+  </tbody>
+</table></div>
+
+<!-- ============================================================ 3 -->
+<h2 id="ayirma">3. Nasıl ayıracağız</h2>
+
+<h3>3.1 İzleme türü: yok, parti, seri</h3>
+<p>İzleme türü stok kartının özelliğidir (<code>Item.Tracking</code>) ve kart başına bir kez seçilir. Bu bir mal türü ayrımı değildir (hammadde / yarı mamul / mamul ayrımını istememiştin; bu onu geri getirmez): her kart üç izleme türünden herhangi birinde olabilir.</p>
+<div class="wrap"><table>
+  <thead><tr><th>Kartın türü</th><th>Örnek</th><th>Öneri</th><th>Neden</th></tr></thead>
+  <tbody>
+    <tr><td>Sattığımız bitmiş ürün</td><td>X200 kontrol ünitesi</td><td><b>Seri</b></td><td>Garanti, servis ve iade tek tek yürür; 2 yıl sonra sorulan bu ürün</td></tr>
+    <tr><td>Önemli alt montaj (bizim yaptığımız ya da alınan)</td><td>Kontrol kartı, motor, güç kaynağı, ekran</td><td><b>Seri</b></td><td>Pahalıdır, tek tek arızalanır, serviste değişir; kendi etiketi olur</td></tr>
+    <tr><td>Makarayla, kutuyla gelen elektronik parça</td><td>Direnç, entegre, konnektör</td><td><b>Parti</b></td><td>Binlercesi aynıdır; sorun partiyle gelir (üretici tarih kodu)</td></tr>
+    <tr><td>Ömrü olan malzeme</td><td>Yapıştırıcı, lehim pastası, kimyasal</td><td><b>Parti</b> + son kullanma</td><td>Önce eskisi kullanılır; süresi geçen ayrılır</td></tr>
+    <tr><td>Ucuz bağlantı ve sarf malzemesi</td><td>Vida, pul, etiket, kablo bağı</td><td><b>Yok</b></td><td>Kaynağını bilmenin değeri kayıt yükünden azdır</td></tr>
+    <tr><td>Ağacında muadil olan montaj</td><td>İki tip güç kaynağı alabilen ürün</td><td>En az <b>parti</b></td><td>Raftaki adetlerin içinde hangi muadilin olduğu ancak böyle bilinir (<a href="#embedded">6.4</a>)</td></tr>
+  </tbody>
+</table></div>
+<div class="callout ok">
+  <p><b>Kural:</b> Adetleri tek tek ayırt etmek gerekiyorsa seri, grubun kaynağını bilmek yetiyorsa parti, kaynağı bilmenin değeri yoksa hiçbiri. Kayıt yükü atölyeye düşer: etiket basılır, parça okutulur. Bu yüzden izleme türünü yalnız bu cevaba ihtiyaç duyduğun kartlara ver.</p>
+</div>
+<div class="callout warn">
+  <p><b>İzleme türü stokta adet varken değiştirilmez.</b> Var olan adet önce bir sayımla "açılış partisi"ne yazılır; partiyi sayım adımı açar. Geri dönüşte (parti → yok) parti satırları kartın tek satırında birleşir; geçmiş kayıtlar yerinde kalır.</p>
+</div>
+
+<h3>3.2 Bitmiş ürün: seri mi, parti mi?</h3>
+<p>"Parti parti takip etsek olur mu?" sorusunun bitmiş ürün için cevabı aşağıda. Bitmiş üründe parti, üretim emri demektir: her emre tek bir numara verilir.</p>
+<div class="wrap"><table>
+  <thead><tr><th>Soru</th><th>Seri</th><th>Parti (emir başına)</th></tr></thead>
+  <tbody>
+    <tr><td>Bu ürünün içindeki kart hangisi?</td><td>Kesin: kartın seri numarası</td><td>Emrin kartlarından biri</td></tr>
+    <tr><td>Bu ürün kime, ne zaman teslim edildi?</td><td>Kesin</td><td>Partinin teslim edildiği müşterilerden biri</td></tr>
+    <tr><td>Garanti ne zaman başladı?</td><td>Kesin</td><td>Yaklaşık (partinin ilk ve son teslimi arası)</td></tr>
+    <tr><td>Hatalı bir tedarikçi partisi hangi ürünlerde?</td><td>Kesin ürün listesi</td><td>Emir listesi (gerçekte etkilenmeyenler de çıkar)</td></tr>
+    <tr><td>Etiket ve kayıt yükü</td><td>Her ürüne bir numara</td><td>Her emre bir numara</td></tr>
+  </tbody>
+</table></div>
+<p>Anlattığın durumda tek bir ürün geri geliyor ve içine bakılıyor. Bu seri numarası gerektirir. Parti, ucuz ve çok adetli ürünlerde yeter.</p>
+
+<h3>3.3 Muadil: aynı kart mı, ayrı kart mı?</h3>
+<div class="wrap"><table>
+  <thead><tr><th>Soru</th><th>Evet ise</th><th>Hayır ise</th></tr></thead>
+  <tbody>
+    <tr><td>Teknik olarak birebir aynı mı (değer, tolerans, kılıf, bacak yapısı)?</td><td>Aynı kart olabilir</td><td>Ayrı kart</td></tr>
+    <tr><td>Her üründe, her yerde yerine geçer mi?</td><td>Aynı kart olabilir</td><td>Ayrı kart + ağaçta muadil</td></tr>
+    <tr><td>Stoğunu ya da fiyatını ayrı saymak gerekiyor mu?</td><td>Ayrı kart</td><td>Aynı kart olabilir</td></tr>
+  </tbody>
+</table></div>
+<p>Üç soru da "aynı kart olabilir" diyorsa tek kart açılır ve markalar kartın marka/model listesine yazılır. Biri bile "ayrı kart" diyorsa ayrı kart açılır ve ağaç satırına muadil olarak eklenir.</p>
+<div class="wrap"><table>
+  <thead><tr><th></th><th>1. tür: aynı kart + marka/model</th><th>2. tür: ayrı kart + ağaçta muadil</th></tr></thead>
+  <tbody>
+    <tr><td><b>Nerede yazılır</b></td><td><code>ItemBrand</code> (kartta Brands listesi)</td><td><code>ItemComponentAlternate</code> (ağaç satırında Alternates)</td></tr>
+    <tr><td><b>Stok</b></td><td>Tek havuz</td><td>Her kartın kendi stoğu</td></tr>
+    <tr><td><b>Hangisi takıldı</b></td><td>Partinin markasından (<code>ItemLot.ItemBrandId</code>); kart en az partili olmalı</td><td>Emrin listesinden (<code>ProductionItemPart.ItemId</code>); seri ürünlerde ürünün kaydından</td></tr>
+    <tr><td><b>Kim karar verir</b></td><td>Satınalma: hangi markadan alınacak</td><td>Mühendislik: hangi üründe hangi yere ne takılabilir</td></tr>
+    <tr><td><b>Örnek</b></td><td>10 kΩ 0603 %1: Yageo RC0603FR-0710KL ya da Vishay CRCW060310K0FKEA</td><td>Güç kaynağı yeri: PSU-150-A (asıl) ya da PSU-150-B (muadil; yalnız X200'de)</td></tr>
+  </tbody>
+</table></div>
+
+<h3>3.4 Kayıt ne kadar ince: emir düzeyi, ürün düzeyi</h3>
+<p>Partili bir parça seri numaralı bir ürüne girerken iki düzeyde yazılabilir:</p>
+<div class="wrap"><table>
+  <thead><tr><th></th><th>Emir düzeyi</th><th>Ürün düzeyi</th></tr></thead>
+  <tbody>
+    <tr><td><b>Ne yazılır</b></td><td>"Emir 812, L-0287'den 4.000, L-0311'den 1.000 kullandı"</td><td>"X200-26-0137'ye L-0287 takıldı"</td></tr>
+    <tr><td><b>Ürüne sorulunca</b></td><td>"L-0287 ya da L-0311" (emir iki parti kullandıysa)</td><td>Kesin parti</td></tr>
+    <tr><td><b>Yük</b></td><td>Emir başına bir kez</td><td>Her ürün için okutma</td></tr>
+    <tr><td><b>Tablo</b></td><td><code>ProductionItemPart</code></td><td><code>ItemLotComponent</code></td></tr>
+  </tbody>
+</table></div>
+<div class="callout">
+  <p><b>Öneri:</b> Seri numaralı parçalar hep ürün düzeyinde yazılır; bir ürüne bir motor takıldığı için okutmak doğaldır. Partili parçalar varsayılan olarak emir düzeyinde yazılır. Bir parça için ürün başına kesin parti gerekiyorsa iki yol var: o parça ürün başına okutulur ya da emir küçük tutulur (bir emir, bir makara).</p>
+</div>
+
+<h3>3.5 Hangi soruya hangi kayıt cevap verir</h3>
+<div class="wrap"><table>
+  <thead><tr><th>Soru</th><th>Gereken en az izleme</th><th>Cevabın kaynağı</th></tr></thead>
+  <tbody>
+    <tr><td>Ürün kime, ne zaman satıldı?</td><td>Ürün: seri</td><td><code>ItemLotDelivery</code></td></tr>
+    <tr><td>İçinde hangi motor var?</td><td>Ürün ve motor: seri</td><td><code>ItemLotComponent</code></td></tr>
+    <tr><td>İçinde hangi markanın direnci var?</td><td>Ürün: seri; direnç: parti</td><td>Ürün düzeyinde <code>ItemLotComponent</code> → partinin markası; emir düzeyinde <code>ProductionItemPart</code> → "şunlardan biri"</td></tr>
+    <tr><td>Güç kaynağı yerine hangisi takıldı, A mı B mi?</td><td>Ürün: seri ya da parti</td><td><code>ProductionItemPart.ItemId</code>; emirde tek muadil kuralıyla (K10) kesin</td></tr>
+    <tr><td>Kaç vida takıldı?</td><td>Hiçbiri</td><td><code>ProductionItemPart</code>: emrin listesi ÷ emir adedi</td></tr>
+    <tr><td>Hatalı tedarikçi partisi nerelerde?</td><td>Parça: parti</td><td><code>ItemLot.SupplierNumber</code> → <code>ItemLotComponent</code> / <code>ProductionItemPart</code> → ürünler → <code>ItemLotDelivery</code></td></tr>
+  </tbody>
+</table></div>
+
+<!-- ============================================================ 4 -->
+<h2 id="bugun">4. Bugün ne var, neden yetmiyor</h2>
+<div class="wrap"><table>
+  <thead><tr><th>Tablo</th><th>Tuttuğu</th><th>İzlenebilirlik için eksiği</th></tr></thead>
+  <tbody>
+    <tr><td><code>Item</code></td><td>Kod, ad, birim, satılık</td><td>Marka/model ve izleme türü yok</td></tr>
+    <tr><td><code>ItemComponent</code></td><td>Ağaç: üst mal, parça, adet</td><td>Muadil yok; ağaç değişince geçmiş de değişmiş gibi okunur</td></tr>
+    <tr><td><code>Stock</code></td><td>Depo başına Ready / Embedded / Reserved</td><td>Parti yok: raf tek havuz</td></tr>
+    <tr><td><code>ProductionItem</code></td><td>Emrin hangi maldan kaç tane yapacağı</td><td>Hangi parçaları ayırdığı ve harcadığı yazılmıyor, ağaçtan hesaplanıyor</td></tr>
+    <tr><td><code>PurchaseLine</code>, <code>SaleLine</code></td><td>Sipariş satırları</td><td>Kabulde ve teslimde hangi adetlerin geldiği ya da gittiği yazılmıyor (11 Ekim kararı)</td></tr>
+  </tbody>
+</table></div>
+<ol>
+  <li><b>Her şey bugünkü ağaçtan hesaplanıyor.</b> <code>StockBook.PartsOf</code> (ayrılan ve harcanan) ve <code>RebuildEmbedded</code> (ürünlerin içindekiler) ağacın şu anki halini kullanır. Ağaç değişince geçmiş üretim de yeni ağaçla yapılmış gibi görünür.</li>
+  <li><b>Açık emir yeni ağaçla kapanıyor (bugünkü hata).</b> Emir açılırken parçaları o günkü ağaca göre ayırır. Ağaç sonradan değişirse Done ve Cancel yeni ağaca göre harcar ya da geri verir. Ağaç büyüdüyse emir kapanamaz; küçüldüyse fark <code>Reserved</code>'da asılı kalır (<a href="#s-tree">7.4</a>).</li>
+  <li><b>Raf tek havuz.</b> Aynı kartın farklı markaları ve farklı teslimatları karışır; hangisinin kullanıldığı sonradan bilinemez.</li>
+  <li><b>Üretilen ürünün kimliği yok.</b> "10 tane yapıldı" yazılır, hangi on tane olduğu yazılmaz.</li>
+  <li><b>Teslimde ne gittiği yazılmıyor.</b> Hangi ürünün hangi müşteriye gittiği bilinmez.</li>
+</ol>
+<div class="callout warn">
+  <p><b>Yan bulgu (bu işten bağımsız):</b> Yönetici bir üretim sürecini Process monitor'den iptal ederse süreç kodu çalışmaz: <code>WorkflowEngine.CancelAsync</code> durumu yazar ama koda haber vermez, SDK'da da iptal kancası yok. Emrin ayırdığı parçalar <code>Reserved</code>'da kalır, rafa dönmez. Ayrı bir iş olarak not ediyorum.</p>
+</div>
+
+<!-- ============================================================ 5 -->
+<h2 id="sema">5. Önerilen şema</h2>
+
+<h3>5.1 Genel resim</h3>
+<figure>
+<div class="canvas">
+<svg class="schema" viewBox="0 0 1000 700" role="img" aria-labelledby="schema-title schema-desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="schema-title">Önerilen şemanın genel resmi</title>
+  <desc id="schema-desc">Tasarım, kayıt ve kullanım bantlarındaki tablolar ve aralarındaki yabancı anahtarlar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="arrowhead" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+
+  <rect class="band b1" x="0" y="30" width="1000" height="200" rx="8"/>
+  <rect class="band b2" x="0" y="240" width="1000" height="215" rx="8"/>
+  <rect class="band b3" x="0" y="462" width="1000" height="200" rx="8"/>
+  <text class="bandlbl" x="12" y="48">TASARIM · ne olmalı</text>
+  <text class="bandlbl" x="12" y="258">KAYIT · ne oldu</text>
+  <text class="bandlbl" x="12" y="482">KULLANIM · nereye gitti</text>
+
+  <!-- foreign keys -->
+  <path class="fk" d="M185,150 H160"/>
+  <path class="fk" d="M360,130 H390"/>
+  <path class="fk" d="M590,140 H560"/>
+  <text class="lbl" x="567" y="133">×2</text>
+  <path class="fk" d="M800,130 H775"/>
+  <path class="fk" d="M895,70 V56 H475 V70"/>
+  <text class="lbl" x="660" y="51">ItemId (muadil kart)</text>
+  <path class="fk" d="M475,270 V186"/>
+  <text class="lbl" x="481" y="234">ItemId</text>
+  <path class="fk" d="M380,370 H270 V206"/>
+  <text class="lbl" x="284" y="364">ItemBrandId</text>
+  <path class="fk" d="M625,370 H595"/>
+  <path class="fk" d="M815,350 H845"/>
+  <path class="fk" d="M200,495 V478 H400 V446"/>
+  <text class="lbl" x="212" y="473">ParentLotId · ComponentLotId</text>
+  <path class="fk" d="M430,495 V446"/>
+  <text class="lbl" x="436" y="474">ItemLotId</text>
+  <path class="fk" d="M560,495 V446"/>
+  <text class="lbl" x="566" y="474">ItemLotId</text>
+  <path class="fk" d="M665,555 H690"/>
+
+  <!-- Brand -->
+  <g class="box add" transform="translate(10,70)">
+    <rect class="body" width="150" height="96" rx="6"/>
+    <rect class="head" width="150" height="26" rx="6"/><rect class="head" y="14" width="150" height="12"/>
+    <text class="h" x="8" y="18">Brand</text><text class="h" x="142" y="18" text-anchor="end">[+]</text>
+    <text class="r" x="8" y="44">Id · PK</text>
+    <text class="r" x="8" y="64">Name · UQ</text>
+    <text class="r" x="8" y="84">IsDeleted</text>
+  </g>
+  <!-- ItemBrand -->
+  <g class="box add" transform="translate(185,70)">
+    <rect class="body" width="175" height="136" rx="6"/>
+    <rect class="head" width="175" height="26" rx="6"/><rect class="head" y="14" width="175" height="12"/>
+    <text class="h" x="8" y="18">ItemBrand</text><text class="h" x="167" y="18" text-anchor="end">[+]</text>
+    <text class="r" x="8" y="44">Id · PK</text>
+    <text class="r" x="8" y="64">ItemId · FK</text>
+    <text class="r" x="8" y="84">BrandId · FK</text>
+    <text class="r" x="8" y="104">Model · UQ</text>
+    <text class="r" x="8" y="124">IsDeleted</text>
+  </g>
+  <!-- Item -->
+  <g class="box chg" transform="translate(390,70)">
+    <rect class="body" width="170" height="116" rx="6"/>
+    <rect class="head" width="170" height="26" rx="6"/><rect class="head" y="14" width="170" height="12"/>
+    <text class="h" x="8" y="18">Item</text><text class="h" x="162" y="18" text-anchor="end">[~]</text>
+    <text class="r" x="8" y="44">Id · PK</text>
+    <text class="r" x="8" y="64">Code · UQ</text>
+    <text class="r" x="8" y="84">Name, Unit, IsForSale</text>
+    <text class="r new" x="8" y="104">+ Tracking</text>
+  </g>
+  <!-- ItemComponent -->
+  <g class="box same" transform="translate(590,70)">
+    <rect class="body" width="185" height="116" rx="6"/>
+    <rect class="head" width="185" height="26" rx="6"/><rect class="head" y="14" width="185" height="12"/>
+    <text class="h" x="8" y="18">ItemComponent</text><text class="h" x="177" y="18" text-anchor="end">[=]</text>
+    <text class="r" x="8" y="44">Id · PK</text>
+    <text class="r" x="8" y="64">ParentItemId · FK</text>
+    <text class="r" x="8" y="84">ComponentItemId · FK</text>
+    <text class="r" x="8" y="104">Quantity</text>
+  </g>
+  <!-- ItemComponentAlternate -->
+  <g class="box add" transform="translate(800,70)">
+    <rect class="body" width="190" height="96" rx="6"/>
+    <rect class="head" width="190" height="26" rx="6"/><rect class="head" y="14" width="190" height="12"/>
+    <text class="h" x="8" y="18">ItemComponentAlternate</text><text class="h" x="182" y="18" text-anchor="end">[+]</text>
+    <text class="r" x="8" y="44">Id · PK</text>
+    <text class="r" x="8" y="64">ItemComponentId · FK</text>
+    <text class="r" x="8" y="84">ItemId · FK</text>
+  </g>
+  <!-- ItemLot -->
+  <g class="box add" transform="translate(380,270)">
+    <rect class="body" width="215" height="176" rx="6"/>
+    <rect class="head" width="215" height="26" rx="6"/><rect class="head" y="14" width="215" height="12"/>
+    <text class="h" x="8" y="18">ItemLot (parti / seri)</text><text class="h" x="207" y="18" text-anchor="end">[+]</text>
+    <text class="r" x="8" y="44">Id · PK</text>
+    <text class="r" x="8" y="64">ItemId · FK</text>
+    <text class="r" x="8" y="84">Number · UQ</text>
+    <text class="r" x="8" y="104">ItemBrandId · FK</text>
+    <text class="r" x="8" y="124">SupplierNumber</text>
+    <text class="r" x="8" y="144">ExpiresAt</text>
+    <text class="r" x="8" y="164">WorkflowStepId → adım</text>
+  </g>
+  <!-- Stock -->
+  <g class="box chg" transform="translate(625,270)">
+    <rect class="body" width="190" height="156" rx="6"/>
+    <rect class="head" width="190" height="26" rx="6"/><rect class="head" y="14" width="190" height="12"/>
+    <text class="h" x="8" y="18">Stock</text><text class="h" x="182" y="18" text-anchor="end">[~]</text>
+    <text class="r" x="8" y="44">Id · PK</text>
+    <text class="r" x="8" y="64">ItemId → Item</text>
+    <text class="r" x="8" y="84">WarehouseId · FK</text>
+    <text class="r new" x="8" y="104">+ ItemLotId · FK</text>
+    <text class="r" x="8" y="124">Ready, Embedded</text>
+    <text class="r ask" x="8" y="144">Reserved · K5</text>
+  </g>
+  <!-- Warehouse -->
+  <g class="box same" transform="translate(845,270)">
+    <rect class="body" width="145" height="96" rx="6"/>
+    <rect class="head" width="145" height="26" rx="6"/><rect class="head" y="14" width="145" height="12"/>
+    <text class="h" x="8" y="18">Warehouse</text><text class="h" x="137" y="18" text-anchor="end">[=]</text>
+    <text class="r" x="8" y="44">Id · PK</text>
+    <text class="r" x="8" y="64">Name</text>
+    <text class="r" x="8" y="84">IsDefault</text>
+  </g>
+  <!-- ItemLotComponent -->
+  <g class="box add" transform="translate(10,495)">
+    <rect class="body" width="215" height="156" rx="6"/>
+    <rect class="head" width="215" height="26" rx="6"/><rect class="head" y="14" width="215" height="12"/>
+    <text class="h" x="8" y="18">ItemLotComponent</text><text class="h" x="207" y="18" text-anchor="end">[+]</text>
+    <text class="r" x="8" y="44">Id · PK</text>
+    <text class="r" x="8" y="64">ParentLotId · FK</text>
+    <text class="r" x="8" y="84">ComponentLotId · FK</text>
+    <text class="r" x="8" y="104">Quantity</text>
+    <text class="r" x="8" y="124">WorkflowStepId → adım</text>
+    <text class="r" x="8" y="144">RemovedStepId → adım</text>
+  </g>
+  <!-- ItemLotDelivery -->
+  <g class="box add" transform="translate(245,495)">
+    <rect class="body" width="200" height="116" rx="6"/>
+    <rect class="head" width="200" height="26" rx="6"/><rect class="head" y="14" width="200" height="12"/>
+    <text class="h" x="8" y="18">ItemLotDelivery</text><text class="h" x="192" y="18" text-anchor="end">[+]</text>
+    <text class="r" x="8" y="44">Id · PK</text>
+    <text class="r" x="8" y="64">ItemLotId · FK</text>
+    <text class="r" x="8" y="84">WorkflowStepId → adım</text>
+    <text class="r" x="8" y="104">Quantity</text>
+  </g>
+  <!-- ProductionItemPart -->
+  <g class="box add" transform="translate(465,495)">
+    <rect class="body" width="200" height="136" rx="6"/>
+    <rect class="head" width="200" height="26" rx="6"/><rect class="head" y="14" width="200" height="12"/>
+    <text class="h" x="8" y="18">ProductionItemPart</text><text class="h" x="192" y="18" text-anchor="end">[+]</text>
+    <text class="r" x="8" y="44">Id · PK</text>
+    <text class="r" x="8" y="64">ProductionItemId · FK</text>
+    <text class="r" x="8" y="84">ItemId → Item</text>
+    <text class="r" x="8" y="104">ItemLotId · FK</text>
+    <text class="r" x="8" y="124">Quantity</text>
+  </g>
+  <!-- ProductionItem -->
+  <g class="box same" transform="translate(690,495)">
+    <rect class="body" width="165" height="116" rx="6"/>
+    <rect class="head" width="165" height="26" rx="6"/><rect class="head" y="14" width="165" height="12"/>
+    <text class="h" x="8" y="18">ProductionItem</text><text class="h" x="157" y="18" text-anchor="end">[=]</text>
+    <text class="r" x="8" y="44">Id · PK</text>
+    <text class="r" x="8" y="64">ProductionId · FK</text>
+    <text class="r" x="8" y="84">ItemId → Item</text>
+    <text class="r" x="8" y="104">Quantity</text>
+  </g>
+  <!-- WorkflowSteps -->
+  <g class="box dbo" transform="translate(870,495)">
+    <rect class="body" width="120" height="96" rx="6"/>
+    <rect class="head" width="120" height="26" rx="6"/><rect class="head" y="14" width="120" height="12"/>
+    <text class="h" x="8" y="18">WorkflowSteps</text>
+    <text class="r" x="8" y="44">dbo · mevcut</text>
+    <text class="r" x="8" y="64">kim, ne zaman</text>
+    <text class="r" x="8" y="84">hangi süreç</text>
+  </g>
+
+  <text class="legend" x="12" y="688"><tspan class="lg-add">■ yeni</tspan>   <tspan class="lg-chg">■ değişen</tspan>   <tspan class="lg-same">■ değişmeyen</tspan>   ·   "+" yeni kolon   ·   "→ adım" = dbo.WorkflowSteps   ·   ok: yabancı anahtar, başvurulan tabloya gider</text>
+</svg>
+</div>
+<figcaption>Çizgisi çizilmeyen yabancı anahtarlar satırda "→" ile yazılıdır. "adım" mevcut <code>dbo.WorkflowSteps</code> tablosudur: işi kimin, ne zaman, hangi süreçte ve hangi emirde yaptığı oradan okunur.</figcaption>
+</figure>
+
+<div class="grid2">
+  <div class="card"><p><b>Tasarım</b> neyin olması gerektiğini tutar: kart, marka/model, ağaç ve muadiller. Bu tablolar değişebilir.</p></div>
+  <div class="card"><p><b>Kayıt ve kullanım</b> olanı tutar: parti ve seri, rafta kaç tane olduğu, emrin listesi, ürünün içi ve teslim. Bunlar tarihtir; yazıldıktan sonra değişmez (onarımda yalnız söküm işaretlenir).</p></div>
+</div>
+<div class="callout ok">
+  <p><b>Ayrımın özü:</b> Geçmişe ait hiçbir kayıt tasarım satırına (ağaç ya da muadil satırına) bakmaz. Bu yüzden ağaç değişse de geçmiş değişmez. Bugünkü sorunların hepsi bu kuralın olmamasından çıkıyor.</p>
+</div>
+
+<h3>5.2 Tablolar</h3>
+<p class="muted">Tipler, çekirdeğin modül tablolarını kurarken verdiği tiplerdir. "Çekirdek yazar" yazan zaman kolonlarını satırın kendi zamanları kuralı doldurur. "StockBook" yazan kurallar tek kapıdadır (<a href="#guard">5.3</a>).</p>
+
+<div class="tablehead"><span class="tag add">[+]</span><h3>Brand</h3><span class="what">Marka: parçayı yapan firmanın ya da bizim ürünümüzün markası. Adı tek yerde durur, kartlar ona bakar.</span></div>
+<div class="wrap"><table>
+  <thead><tr><th>Kolon</th><th>Tip</th><th>Kural</th><th>Ne / neden</th></tr></thead>
+  <tbody>
+    <tr><td><code>Id</code></td><td class="nowrap">UNIQUEIDENTIFIER, NOT NULL</td><td>PK</td><td></td></tr>
+    <tr><td><code>Name</code></td><td class="nowrap">NVARCHAR(100), NOT NULL</td><td><code>UQ_Brand_ActiveName</code> (Name) WHERE IsDeleted = 0</td><td>Marka adı bir kez yazılır; "YAGEO" ile "Yageo" iki ayrı marka olmaz</td></tr>
+    <tr><td><code>IsDeleted</code></td><td class="nowrap">BIT, NOT NULL, DF 0</td><td></td><td>Marka kullanımdan kalkabilir; ona bakan modeller ve partiler yerinde kalır</td></tr>
+    <tr><td><code>CreatedAt</code></td><td class="nowrap">DATETIME2(0), NOT NULL</td><td>çekirdek yazar</td><td>Satırın kendi zamanları kuralı (<code>Company</code> ve <code>Warehouse</code> gibi)</td></tr>
+    <tr><td><code>UpdatedAt</code></td><td class="nowrap">DATETIME2(0), NULL</td><td>çekirdek yazar</td><td></td></tr>
+  </tbody>
+</table></div>
+
+<div class="tablehead"><span class="tag add">[+]</span><h3>ItemBrand</h3><span class="what">Kartın onaylı marka/modelleri. Birden çok satır, aynı parçanın muadil markaları demektir (1. tür muadil).</span></div>
+<div class="wrap"><table>
+  <thead><tr><th>Kolon</th><th>Tip</th><th>Kural</th><th>Ne / neden</th></tr></thead>
+  <tbody>
+    <tr><td><code>Id</code></td><td class="nowrap">UNIQUEIDENTIFIER, NOT NULL</td><td>PK; <code>UQ_ItemBrand_Item</code> (Id, ItemId)</td><td>İkinci tekil anahtara partinin birleşik yabancı anahtarı bakar (<a href="#repeat">6.2</a>)</td></tr>
+    <tr><td><code>ItemId</code></td><td class="nowrap">UNIQUEIDENTIFIER, NOT NULL</td><td>FK → <code>Item</code></td><td></td></tr>
+    <tr><td><code>BrandId</code></td><td class="nowrap">UNIQUEIDENTIFIER, NOT NULL</td><td>FK → <code>Brand</code></td><td></td></tr>
+    <tr><td><code>Model</code></td><td class="nowrap">NVARCHAR(100), NOT NULL</td><td><code>UQ_ItemBrand_ActiveModel</code> (BrandId, Model) WHERE IsDeleted = 0</td><td>Üreticinin parça numarası. Bir markanın bir modeli tek karta ait olur; aynı model iki kartta görünürse aynı parça için iki kart açılmış demektir</td></tr>
+    <tr><td><code>IsDeleted</code></td><td class="nowrap">BIT, NOT NULL, DF 0</td><td></td><td>Onay kalktığında (bu markadan artık alınmaz) satır silinmez: o markayla gelmiş partiler ona bakmaya devam eder</td></tr>
+    <tr><td><code>UpdatedAt</code></td><td class="nowrap">DATETIME2(0), NULL</td><td>çekirdek yazar</td><td>Modelin yazımı düzeltilebilir</td></tr>
+  </tbody>
+</table></div>
+
+<div class="tablehead"><span class="tag chg">[~]</span><h3>Item</h3><span class="what">Stok kartına izleme türü eklenir; öteki kolonlar değişmez.</span></div>
+<div class="wrap"><table>
+  <thead><tr><th></th><th>Kolon</th><th>Tip</th><th>Kural</th><th>Ne / neden</th></tr></thead>
+  <tbody>
+    <tr><td><span class="tag add">+</span></td><td><code>Tracking</code></td><td class="nowrap">NVARCHAR(100), NOT NULL, DF N'None'</td><td><code>CK_Item_Tracking</code>: N'None', N'Lot', N'Serial'</td><td>İzleme türü (C#'ta <code>ItemTracking</code> enum'u). Stokta adet varken değişmez (<a href="#ayirma">3.1</a>)</td></tr>
+    <tr><td><span class="tag same">=</span></td><td colspan="4"><code>Id</code>, <code>Code</code>, <code>Name</code>, <code>Unit</code>, <code>IsForSale</code>, <code>IsDeleted</code>, <code>CreatedAt</code>, <code>UpdatedAt</code></td></tr>
+  </tbody>
+</table></div>
+
+<div class="tablehead"><span class="tag same">[=]</span><h3>ItemComponent</h3><span class="what">Değişmez. Asıl parça satırda kalır ve planlama önce onu ayırır.</span></div>
+<p class="rule">Bir ağaç satırı silinince muadilleri de silinir: <code>StockBook.SetComponents</code> ikisini birlikte yazar.</p>
+
+<div class="tablehead"><span class="tag add">[+]</span><h3>ItemComponentAlternate</h3><span class="what">Ağaç satırının muadilleri (2. tür): bu yere asıl parça yerine takılabilecek başka kartlar.</span></div>
+<div class="wrap"><table>
+  <thead><tr><th>Kolon</th><th>Tip</th><th>Kural</th><th>Ne / neden</th></tr></thead>
+  <tbody>
+    <tr><td><code>Id</code></td><td class="nowrap">UNIQUEIDENTIFIER, NOT NULL</td><td>PK</td><td></td></tr>
+    <tr><td><code>ItemComponentId</code></td><td class="nowrap">UNIQUEIDENTIFIER, NOT NULL</td><td>FK → <code>ItemComponent</code></td><td>Hangi ağaç satırının, yani hangi üründe hangi yerin muadili</td></tr>
+    <tr><td><code>ItemId</code></td><td class="nowrap">UNIQUEIDENTIFIER, NOT NULL</td><td>FK → <code>Item</code>; UQ (ItemComponentId, ItemId)</td><td>Asıl parça yerine takılabilecek kart. Adedi satırınkiyle aynıdır</td></tr>
+  </tbody>
+</table></div>
+<p class="rule">StockBook: muadil, asıl parça ya da üst malın kendisi olamaz ve döngü kuramaz (asıl parçadaki kuralın aynısı). Satır eklenir ya da silinir, hiç değişmez; bu yüzden <code>UpdatedAt</code> yok.</p>
+
+<div class="tablehead"><span class="tag add">[+]</span><h3>ItemLot</h3><span class="what">Parti ya da seri numarası: izlenen bir kartın, kaynağı belli bir grubu (parti) ya da tek adedi (seri). Hangisi olduğu kartın izleme türünden okunur.</span></div>
+<div class="wrap"><table>
+  <thead><tr><th>Kolon</th><th>Tip</th><th>Kural</th><th>Ne / neden</th></tr></thead>
+  <tbody>
+    <tr><td><code>Id</code></td><td class="nowrap">UNIQUEIDENTIFIER, NOT NULL</td><td>PK; <code>UQ_ItemLot_Item</code> (Id, ItemId)</td><td>Ürünün iç kimliği; istenirse etiketteki QR koduna da basılır. İkinci tekil anahtar birleşik yabancı anahtarlar içindir (<a href="#repeat">6.2</a>)</td></tr>
+    <tr><td><code>ItemId</code></td><td class="nowrap">UNIQUEIDENTIFIER, NOT NULL</td><td>FK → <code>Item</code></td><td>Hangi kartın partisi ya da serisi. Hiç değişmez</td></tr>
+    <tr><td><code>Number</code></td><td class="nowrap">NVARCHAR(50), NOT NULL</td><td><code>UQ_ItemLot_Number</code> (ItemId, Number)</td><td>Etikette yazan parti ya da seri numarası (K6)</td></tr>
+    <tr><td><code>ItemBrandId</code></td><td class="nowrap">UNIQUEIDENTIFIER, NULL</td><td>FK (ItemBrandId, ItemId) → <code>ItemBrand</code> (Id, ItemId)</td><td>Bu partinin markası/modeli. Kabulde yazılır; raf karıştıktan sonra bilinemez</td></tr>
+    <tr><td><code>SupplierNumber</code></td><td class="nowrap">NVARCHAR(50), NULL</td><td></td><td>Üreticinin parti ya da tarih kodu; alınan seri numaralı malda onun seri numarası. Tedarikçiyle bu numara üzerinden konuşulur (K8)</td></tr>
+    <tr><td><code>ExpiresAt</code></td><td class="nowrap">DATETIME2(0), NULL</td><td></td><td>Son kullanma günü; yalnız ömürlü malzemede (K8)</td></tr>
+    <tr><td><code>WorkflowStepId</code></td><td class="nowrap">UNIQUEIDENTIFIER, NOT NULL</td><td>FK → <code>dbo.WorkflowSteps</code></td><td>Partiyi açan adım: alış kabulü, üretimin Done'ı ya da sayım. Tedarikçi, emir, kim ve ne zaman buradan okunur (<a href="#derived">6.5</a>); hiçbiri kopyalanmaz</td></tr>
+    <tr><td><code>UpdatedAt</code></td><td class="nowrap">DATETIME2(0), NULL</td><td>çekirdek yazar</td><td>Son kullanma ya da tedarikçi kodu düzeltilirse</td></tr>
+  </tbody>
+</table></div>
+<p class="rule">StockBook: yalnız izleme türü Lot ya da Serial olan kart için açılır.</p>
+
+<div class="tablehead"><span class="tag chg">[~]</span><h3>Stock</h3><span class="what">Sayılar parti başına da tutulur; izlenmeyen kartta hiçbir şey değişmez.</span></div>
+<div class="wrap"><table>
+  <thead><tr><th></th><th>Kolon</th><th>Tip</th><th>Kural</th><th>Ne / neden</th></tr></thead>
+  <tbody>
+    <tr><td><span class="tag add">+</span></td><td><code>ItemLotId</code></td><td class="nowrap">UNIQUEIDENTIFIER, NULL</td><td>FK (ItemLotId, ItemId) → <code>ItemLot</code> (Id, ItemId)</td><td>Sayının ait olduğu parti ya da seri; izlenmeyen kartta NULL</td></tr>
+    <tr><td><span class="tag chg">~</span></td><td>tekil anahtar</td><td></td><td>UQ (ItemId, WarehouseId) → UQ (ItemId, WarehouseId, ItemLotId)</td><td>Depo başına kartın bir partisiz satırı, bir de her parti için birer satır olur. Eski anahtarı modül göçü düşürür (çekirdek yalnız ekler)</td></tr>
+    <tr><td><span class="tag ask">?</span></td><td><code>Reserved</code></td><td class="nowrap">INT</td><td>K5</td><td>Kalır (A) ya da kalkar (B, önerim): <a href="#reserved">6.3</a></td></tr>
+    <tr><td><span class="tag same">=</span></td><td colspan="4"><code>Id</code>, <code>ItemId</code>, <code>WarehouseId</code>, <code>Ready</code>, <code>Embedded</code>, <code>UpdatedAt</code></td></tr>
+  </tbody>
+</table></div>
+<p class="rule">StockBook: İzlenen kartta Ready (A seçeneğinde Reserved de) parti satırında durur. Embedded kartın partisiz satırında kalır, çünkü bir hesap sayısıdır (<a href="#embedded">6.4</a>). Seri satırında Ready + Reserved en çok 1 olur. Sıfıra inen parti satırı silinir.</p>
+
+<div class="tablehead"><span class="tag add">[+]</span><h3>ProductionItemPart</h3><span class="what">Emrin malzeme listesi: emir açılınca ayrılan, Done'da harcanan parçalar. Hangi muadil, hangi parti ya da seri, kaç tane.</span></div>
+<div class="wrap"><table>
+  <thead><tr><th>Kolon</th><th>Tip</th><th>Kural</th><th>Ne / neden</th></tr></thead>
+  <tbody>
+    <tr><td><code>Id</code></td><td class="nowrap">UNIQUEIDENTIFIER, NOT NULL</td><td>PK</td><td></td></tr>
+    <tr><td><code>ProductionItemId</code></td><td class="nowrap">UNIQUEIDENTIFIER, NOT NULL</td><td>FK → <code>ProductionItem</code></td><td>Emrin hangi satırı için, yani hangi ürün için</td></tr>
+    <tr><td><code>ItemId</code></td><td class="nowrap">UNIQUEIDENTIFIER, NOT NULL</td><td>FK → <code>Item</code></td><td>Gerçekten kullanılan kart: asıl parça ya da muadil</td></tr>
+    <tr><td><code>ItemLotId</code></td><td class="nowrap">UNIQUEIDENTIFIER, NULL</td><td>FK (ItemLotId, ItemId) → <code>ItemLot</code> (Id, ItemId)</td><td>Hangi parti ya da seri; izlenen kartta dolu</td></tr>
+    <tr><td><code>Quantity</code></td><td class="nowrap">INT, NOT NULL</td><td>CK &gt; 0; UQ (ProductionItemId, ItemId, ItemLotId)</td><td>Kaç tane</td></tr>
+    <tr><td><code>UpdatedAt</code></td><td class="nowrap">DATETIME2(0), NULL</td><td>çekirdek yazar</td><td>Done'dan önce muadil ya da parti değiştirildiyse</td></tr>
+  </tbody>
+</table></div>
+<p class="rule">Hayatı: Emir açılınca ağaçtan yazılır; seçilen muadil ve önerilen partiler girer. Done'a kadar değişebilir. Done'dan sonra harcamanın kaydıdır ve değişmez; Cancel'da silinir, çünkü hiçbir şey harcanmadı. Ağaç satırına bakmaz: ağaç değişse de liste değişmez. Bugünkü "emir adedi × ağaç, saklanmaz" kuralının yerine geçer.</p>
+
+<div class="tablehead"><span class="tag add">[+]</span><h3>ItemLotComponent</h3><span class="what">Yapılmış ağaç: bir seri numarasının (ya da üretilmiş bir partinin) içine gerçekte takılan izlenen parçalar.</span></div>
+<div class="wrap"><table>
+  <thead><tr><th>Kolon</th><th>Tip</th><th>Kural</th><th>Ne / neden</th></tr></thead>
+  <tbody>
+    <tr><td><code>Id</code></td><td class="nowrap">UNIQUEIDENTIFIER, NOT NULL</td><td>PK</td><td></td></tr>
+    <tr><td><code>ParentLotId</code></td><td class="nowrap">UNIQUEIDENTIFIER, NOT NULL</td><td>FK → <code>ItemLot</code>; IX (geriye iz)</td><td>İçine takıldığı ürünün seri numarası (ya da üretilen partinin numarası)</td></tr>
+    <tr><td><code>ComponentLotId</code></td><td class="nowrap">UNIQUEIDENTIFIER, NOT NULL</td><td>FK → <code>ItemLot</code>; IX (ileriye iz); CK ParentLotId &lt;&gt; ComponentLotId</td><td>Takılan parçanın parti ya da seri numarası</td></tr>
+    <tr><td><code>Quantity</code></td><td class="nowrap">INT, NOT NULL</td><td>CK &gt; 0</td><td>Seri numaralı parçada 1</td></tr>
+    <tr><td><code>WorkflowStepId</code></td><td class="nowrap">UNIQUEIDENTIFIER, NOT NULL</td><td>FK → <code>dbo.WorkflowSteps</code></td><td>Takıldığı adım (üretimin Done'ı ya da onarım): kim, ne zaman</td></tr>
+    <tr><td><code>RemovedStepId</code></td><td class="nowrap">UNIQUEIDENTIFIER, NULL</td><td>FK → <code>dbo.WorkflowSteps</code></td><td>Söküldüğü adım (onarım); NULL ise parça hâlâ içinde</td></tr>
+    <tr><td><code>UpdatedAt</code></td><td class="nowrap">DATETIME2(0), NULL</td><td>çekirdek yazar</td><td>Söküldüğünde (satırın kendi zamanları kuralı)</td></tr>
+  </tbody>
+</table></div>
+<p class="rule">StockBook: Döngü olmaz; bir seri hiçbir derinlikte kendi içinde olamaz. Bir seri aynı anda tek bir ürünün içinde bulunur. Bu tabloya yalnız izlenen parçalar yazılır; izlenmeyenler emrin listesinde durur.</p>
+
+<div class="tablehead"><span class="tag add">[+]</span><h3>ItemLotDelivery</h3><span class="what">İzlenen malın müşteriye çıkışı: hangi parti ya da seri, hangi teslimde, kaç tane.</span></div>
+<div class="wrap"><table>
+  <thead><tr><th>Kolon</th><th>Tip</th><th>Kural</th><th>Ne / neden</th></tr></thead>
+  <tbody>
+    <tr><td><code>Id</code></td><td class="nowrap">UNIQUEIDENTIFIER, NOT NULL</td><td>PK</td><td></td></tr>
+    <tr><td><code>ItemLotId</code></td><td class="nowrap">UNIQUEIDENTIFIER, NOT NULL</td><td>FK → <code>ItemLot</code></td><td>Teslim edilen parti ya da seri</td></tr>
+    <tr><td><code>WorkflowStepId</code></td><td class="nowrap">UNIQUEIDENTIFIER, NOT NULL</td><td>FK → <code>dbo.WorkflowSteps</code>; UQ (ItemLotId, WorkflowStepId)</td><td>Teslim adımı: hangi satış ve müşteri, ne zaman (garantinin başladığı gün), kim. Satış satırı satıştan ve partinin kartından bulunur (<code>SaleLine</code>'da SaleId + ItemId tekildir)</td></tr>
+    <tr><td><code>Quantity</code></td><td class="nowrap">INT, NOT NULL</td><td>CK &gt; 0</td><td>Seride 1</td></tr>
+  </tbody>
+</table></div>
+<p class="rule">Bir kez yazılır, hiç değişmez; bu yüzden <code>UpdatedAt</code> yok. Yalnız izlenen kartlar yazılır; izlenmeyenlerin teslimi bugünkü gibi yazılmaz.</p>
+
+<h3 id="guard">5.3 Kuralları kim korur</h3>
+<div class="wrap"><table>
+  <thead><tr><th>Kural</th><th>Veritabanı</th><th>StockBook (tek kapı)</th></tr></thead>
+  <tbody>
+    <tr><td>Marka adı tekil; bir model tek kartta</td><td>Filtreli tekil indeksler</td><td></td></tr>
+    <tr><td>Partinin markası kendi kartının markası</td><td>Birleşik FK</td><td></td></tr>
+    <tr><td>Stok satırının, emir satırının partisi kendi kartının partisi</td><td>Birleşik FK</td><td></td></tr>
+    <tr><td>İzleme türü yalnız None / Lot / Serial</td><td>CHECK</td><td></td></tr>
+    <tr><td>Adetler artı, stok eksiye düşmez</td><td>CHECK (bugünkü)</td><td>✓ (bugünkü)</td></tr>
+    <tr><td>Seri satırında en çok 1</td><td>—</td><td>✓ (izleme türü başka tabloda)</td></tr>
+    <tr><td>Muadil asıl parça ya da üst mal olamaz; döngü yok</td><td>—</td><td>✓</td></tr>
+    <tr><td>Bir seri aynı anda tek ürünün içinde; yapılmış ağaçta döngü yok</td><td>CHECK (kendisi değil)</td><td>✓ (her derinlikte)</td></tr>
+    <tr><td>İzleme türü stokta adet varken değişmez</td><td>—</td><td>✓</td></tr>
+    <tr><td>Parti yalnız izlenen kart için açılır</td><td>—</td><td>✓</td></tr>
+  </tbody>
+</table></div>
+
+<!-- ============================================================ 6 -->
+<h2 id="normal">6. Normalizasyon</h2>
+
+<h3>6.1 Bağımlılıklar ve normal formlar</h3>
+<div class="wrap"><table>
+  <thead><tr><th>Tablo</th><th>Aday anahtarlar</th><th>Fonksiyonel bağımlılıklar</th><th>Normal form</th></tr></thead>
+  <tbody>
+    <tr><td><code>Brand</code></td><td>Id; Name (silinmemişler)</td><td>Id → Name, IsDeleted</td><td>BCNF</td></tr>
+    <tr><td><code>ItemBrand</code></td><td>Id; (BrandId, Model)</td><td>Id → ItemId, BrandId, Model, IsDeleted</td><td>BCNF</td></tr>
+    <tr><td><code>Item</code></td><td>Id; Code (silinmemişler)</td><td>Id → Code, Name, Unit, IsForSale, Tracking</td><td>BCNF</td></tr>
+    <tr><td><code>ItemComponentAlternate</code></td><td>Id; (ItemComponentId, ItemId)</td><td>Id → ItemComponentId, ItemId</td><td>BCNF</td></tr>
+    <tr><td><code>ItemLot</code></td><td>Id; (ItemId, Number)</td><td>Id → ItemId, Number, ItemBrandId, SupplierNumber, ExpiresAt, WorkflowStepId · <b>ItemBrandId → ItemId</b></td><td>3NF (<a href="#repeat">6.2</a>)</td></tr>
+    <tr><td><code>Stock</code></td><td>Id; (ItemId, WarehouseId, ItemLotId)</td><td>anahtar → Ready, Embedded (, Reserved) · <b>ItemLotId → ItemId</b></td><td>3NF (<a href="#repeat">6.2</a>)</td></tr>
+    <tr><td><code>ProductionItemPart</code></td><td>Id; (ProductionItemId, ItemId, ItemLotId)</td><td>anahtar → Quantity · <b>ItemLotId → ItemId</b></td><td>3NF (<a href="#repeat">6.2</a>)</td></tr>
+    <tr><td><code>ItemLotComponent</code></td><td>Id</td><td>Id → ParentLotId, ComponentLotId, Quantity, WorkflowStepId, RemovedStepId</td><td>BCNF</td></tr>
+    <tr><td><code>ItemLotDelivery</code></td><td>Id; (ItemLotId, WorkflowStepId)</td><td>anahtar → Quantity</td><td>BCNF</td></tr>
+  </tbody>
+</table></div>
+<ul>
+  <li><b>1NF:</b> Tekrar eden grup yoktur. Birden çok marka, birden çok muadil ve birden çok parti hep alt tabloda tutulur; kartta "Brand1, Brand2" gibi kolonlar açılmaz.</li>
+  <li><b>2NF ve 3NF:</b> Her kolon kendi satırının kimliğine bağlıdır. Marka adı markada, tedarikçi alışta, kim ve ne zaman adımda durur. Kopyalanan ad, tarih ya da tedarikçi yoktur.</li>
+</ul>
+
+<h3 id="repeat">6.2 Bilerek tekrarlanan tek bilgi: ItemId</h3>
+<p>Üç tabloda bir alt kimlik üst kimliği belirler. <code>ItemLot</code>'ta marka/model kartı belirler; <code>Stock</code> ve <code>ProductionItemPart</code>'ta parti kartı belirler. Bu tablolarda iki kolon satırda birlikte durur ve birleşik yabancı anahtarla bağlanır: <code>(ItemLotId, ItemId) → ItemLot (Id, ItemId)</code>.</p>
+<ul>
+  <li>Bir partinin kartı hiç değişmez; parti açıldığı kartın partisidir. Bu yüzden tekrarlanan değer güncelleme anomalisi doğuramaz.</li>
+  <li>Birleşik anahtar sayesinde "bu parti bu kartın partisi" kuralını uygulama değil veritabanı korur.</li>
+  <li><code>ItemId</code> bu tablolarda anahtarın parçasıdır. Bu yüzden tablolar 3NF'tedir; BCNF'yi yalnız bu bağımlılık bozar.</li>
+  <li>Bu tekrarı kaldırmanın yolu <code>ItemId</code>'yi yalnız partisiz satırda tutmaktır. O zaman her okuma iki yollu olur ("partisizse kendi kolonundan, partiliyse partiden"). Önermiyorum.</li>
+</ul>
+
+<h3 id="reserved">6.3 Normalizasyonun getirdiği sadeleşme: Stock.Reserved <span class="k">K5</span></h3>
+<p>Emrin listesi gelince "ayrılan" iki yerde yazılmış olur: açık emirlerin listesinde ve <code>Stock.Reserved</code>'da. İkincisi birincisinin toplamıdır.</p>
+<div class="wrap"><table>
+  <thead><tr><th></th><th>A: Reserved kalır</th><th>B: Reserved kalkar (önerim)</th></tr></thead>
+  <tbody>
+    <tr><td><b>Ayrılanın kaynağı</b></td><td>Liste ve Stock'taki toplam. İkisini StockBook birlikte yazar, <code>depo-kontrol.sql</code> karşılaştırır</td><td>Yalnız liste; ekran açık emirlerin listesini toplar</td></tr>
+    <tr><td><b>Raftaki toplam</b></td><td>Ready + Reserved + Embedded</td><td>Ready + açık emirlerin listesi + Embedded</td></tr>
+    <tr><td><b>Bugünkü kod</b></td><td>Az değişir</td><td>Raporlar ve sayım denetimi bir toplama sorgusu okur (indeksli, ucuz)</td></tr>
+    <tr><td><b>Normalizasyon</b></td><td>Türetilebilen bir sayı saklanır</td><td>Tek kaynak</td></tr>
+  </tbody>
+</table></div>
+<p>"Açık emir", üretim talebinin Running olması demektir; <code>ItemTree.OfProduction</code> bugün de böyle bakıyor. Cancel'da emrin listesi silinir. Done'dan sonra liste harcamanın kaydı olarak kalır.</p>
+<p class="muted">Bölüm 4'teki yönetici iptali sorunu iki seçenekte de sürer: A'da parçalar Reserved'da asılı kalır, B'de hiçbir sayıda görünmez. Çözümü, iptalin süreç koduna haber vermesidir ve ayrı bir iştir.</p>
+
+<h3 id="embedded">6.4 Embedded'ın doğru kaynağı</h3>
+<p><code>Embedded</code>, buradaki ürünlerin içindeki parça sayısıdır ve bugün ağaçtan hesaplanır. Muadil gelince bu hesap gerçeği göstermez: içine B takılmış bir ürün rafta dururken ağaç A der ve sayı A'ya yazılır. Ağaç değişince de eski ürünler yeni ağaçla yapılmış gibi sayılır. Doğru kaynak, buradaki ürünlerin gerçekte içindekilerdir, yani emirlerin listesi. Bu ancak raftaki ürünün hangi emirden geldiği biliniyorsa okunabilir; bunun için ürün partili ya da serili olmalıdır.</p>
+<ul>
+  <li>Ağacında muadil olan montaj en az partili olur (parti = üretim emri). Onun Embedded sayısı emrin listesinden yürür.</li>
+  <li>Muadili olmayan, izlenmeyen montajda bugünkü ağaç hesabı sürer.</li>
+  <li>Embedded parti başına tutulmaz; kartın partisiz satırında kalır. Bir hesap sayısıdır, bir partinin fiziksel bilgisi değildir. Bir partinin hangi ürünlerin içinde olduğu yapılmış ağaçtan okunur.</li>
+  <li>Emirde bir yer için tek muadil kullanılırsa (K10) emrin bütün ürünleri aynı olur ve hesap kesinleşir.</li>
+</ul>
+
+<h3 id="derived">6.5 Saklanmayanlar (türetilir)</h3>
+<div class="wrap"><table>
+  <thead><tr><th>Bilgi</th><th>Nereden okunur</th></tr></thead>
+  <tbody>
+    <tr><td>Seri numarası şu an nerede: rafta mı, bir ürünün içinde mi, müşteride mi</td><td>Stock satırı / açık <code>ItemLotComponent</code> satırı / <code>ItemLotDelivery</code>. Durum kolonu yoktur</td></tr>
+    <tr><td>Kim yaptı, kim aldı, ne zaman</td><td><code>WorkflowStepId</code> → adımın aksiyonu</td></tr>
+    <tr><td>Partinin tedarikçisi, alış numarası, fiyatı</td><td>Adım → <code>Purchase</code> → <code>Company</code>; satır <code>PurchaseLine</code> (PurchaseId, ItemId tekil)</td></tr>
+    <tr><td>Seri numarasını yapan emir</td><td>Adım → <code>Production</code> → <code>ProductionItem</code> (ProductionId, ItemId tekil)</td></tr>
+    <tr><td>Garantinin başladığı gün</td><td><code>ItemLotDelivery</code>'nin adımının zamanı</td></tr>
+    <tr><td>Partiden kalan</td><td>Partinin Stock satırlarının toplamı</td></tr>
+    <tr><td>Partinin ilk adedi</td><td>Kabul adımının form kaydı (bugünkü "alınan miktar saklanmaz" kararıyla aynı)</td></tr>
+    <tr><td>Hangi muadil kullanıldı</td><td><code>ProductionItemPart.ItemId</code>; ürün düzeyinde takılan partinin kartı</td></tr>
+    <tr><td>Ürünün içindeki markalar</td><td>Parti → <code>ItemBrand</code> → <code>Brand</code></td></tr>
+    <tr><td>Nerede kullanılıyor (ters ağaç)</td><td><code>ItemComponent</code> + <code>ItemComponentAlternate</code></td></tr>
+    <tr><td>Ayrılan (B seçeneğinde)</td><td>Açık emirlerin <code>ProductionItemPart</code> toplamı</td></tr>
+    <tr><td>Fire (izlenen parçada)</td><td>Emrin harcadığı − ürünlere takılan</td></tr>
+  </tbody>
+</table></div>
+
+<h3>6.6 Düşünülüp önerilmeyenler</h3>
+<ol>
+  <li><b>Ayrı bir seri numarası tablosu.</b> Stock'ta, emrin listesinde, yapılmış ağaçta ve teslimde her yere iki yabancı anahtar ve "tam biri dolu" kuralı gelirdi. Seri tek adetlik bir parti sayılınca tek tablo, tek yol yeter.</li>
+  <li><b>Ağaç satırını "yer" yapıp bütün seçenekleri alt tabloya almak</b> (asıl parça kolonu kalmadan). Daha düzgün görünür ama bugünkü ağaç, StockBook ve kartın tamamı yeniden yazılır; muadilsiz olağan durumda da iki satır gerekir. Asıl parça satırda kalır.</li>
+  <li><b>Muadile ayrı adet</b> (1 büyük yerine 2 küçük kondansatör). Nadir bir durum; gerekirse <code>ItemComponentAlternate.Quantity</code> eklenir, yalnız ekleme olur.</li>
+  <li><b>Tek bir tüketim tablosu</b> (emrin listesi + hangi ürüne gittiği aynı yerde). Onarım bir emir değildir. Ayrılan ile takılan da ayrı bilgilerdir: kırılan parça harcanır ama hiçbir ürüne girmez. İki tablo, iki sorumluluk.</li>
+  <li><b>Embedded'ı parti başına tutmak.</b> Emir düzeyindeki partiler ürün başına bilinmez; uydurma bir dağıtım gerekirdi.</li>
+  <li><b>Seri numarasına durum kolonu</b> (InStock / Installed / Sold). Üç tablodan türetilir; kolon olursa ikinci bir kaynak olur.</li>
+  <li><b>Ağaç sürümleri (revizyon) şimdi.</b> Neyin kullanıldığını emrin listesi ve yapılmış ağaç zaten saklar. "Ürün hangi revizyonla yapıldı" sorusu gelirse <code>ItemRevision</code> sonra eklenir.</li>
+  <li><b>Hareket tablosu.</b> Yine yok (11 Ekim kararı). Bu tablolar her sayı değişimini yazmaz; yalnız izlenen malın nereye gittiğini yazar ve bu bilgi başka yerden bilinemez.</li>
+  <li><b>Kartta marka metin kolonu.</b> 1NF'yi (birden çok marka) ve 3NF'yi (marka adının tekrarı) bozar.</li>
+  <li><b>Geçmiş kaydından ağaç satırına bağ</b> (<code>ItemComponentId</code>). Ağaç satırı silinince geçmiş ya kopar ya ağacın silinmesini engeller. Hangi kartın kullanıldığı zaten yazılı.</li>
+</ol>
+
+<!-- ============================================================ 7 -->
+<h2 id="senaryo">7. Senaryolar</h2>
+
+<h3>7.1 İki yıl sonra gelen ürün (geriye iz)</h3>
+<p>Ekim 2028: servise bir X200 geliyor; etiketinde X200-26-0137 yazıyor.</p>
+<pre class="tree"><span class="key">X200-26-0137 · X200 kontrol ünitesi</span>                      <span class="ann">← ItemLot (Number)</span>
+├─ Yapıldı   Produce No. 812 · 3 Kasım 2026 · Ayşe K.     <span class="ann">← ItemLot.WorkflowStepId → adım → emir</span>
+├─ Teslim    Sale No. 1450 · ABC Ltd. · 20 Kasım 2026     <span class="ann">← ItemLotDelivery → adım → satış, müşteri</span>
+│            garanti başlangıcı: 20 Kasım 2026
+├─ İçindekiler (ürün düzeyi, kesin)                      <span class="ann">← ItemLotComponent (ParentLotId = bu ürün)</span>
+│  ├─ Güç kaynağı PSU-150-B · seri PS-88123              <span class="ann">← asıl parça PSU-150-A idi: muadil takılmış</span>
+│  │     Mean Well LRS-150-24 · Buy No. 640 · XYZ Elk.   <span class="ann">← partinin ItemBrandId'si ve kabul adımı</span>
+│  └─ Kontrol kartı CB-01 · seri CB-26-0451              <span class="ann">← kendi üretimimiz: Produce No. 798</span>
+│        ├─ STM32F030 · parti L-0311                     <span class="ann">← kartın emrinin listesi (No. 798)</span>
+│        │     ST STM32F030C8T6 · üretici partisi GH7Q2
+│        └─ 10 kΩ direnç · parti L-0287 · Yageo RC0603FR-0710KL
+└─ Emrin listesinden (emir düzeyi)                       <span class="ann">← ProductionItemPart (Produce No. 812)</span>
+   ├─ Kablo seti · parti CBL-0098 ya da CBL-0101         <span class="ann">← emir iki partiyi de kullandı</span>
+   └─ M3×8 vida · 4 tane                                 <span class="ann">← izlenmeyen parça: liste ÷ emir adedi</span></pre>
+<p><b>Kesinlik:</b> Seri numaralı parçalar kesindir. Partili parçalar, emir tek parti kullandıysa kesindir; iki parti kullandıysa "şunlardan biri" diye görünür. Alt montajın içi, alt montajın kendi emrinden aynı yolla okunur; ağaç kaç kat olursa olsun yol aynıdır.</p>
+
+<h3>7.2 Tedarikçi "GH7Q2 partisi hatalı" diyor (ileriye iz)</h3>
+<ol>
+  <li><code>ItemLot</code> tablosunda SupplierNumber = GH7Q2 aranır: bizim L-0311 partimiz (STM32F030) çıkar.</li>
+  <li>L-0311'i kullananlar bulunur. Ürün düzeyinde <code>ItemLotComponent</code>'te ComponentLotId = L-0311 olan satırlara, emir düzeyinde <code>ProductionItemPart</code>'ta ItemLotId = L-0311 olanlara bakılır. Bu emirlerin yaptığı kartlar Produce No. 798 ve 803'ten çıkar: 120 kart.</li>
+  <li>Kartların yeri bulunur. Raftakiler Stock'tan (serinin satırı), bir ürüne takılanlar açık <code>ItemLotComponent</code> satırından okunur: 118 kart ürünlerin içinde, 2'si hâlâ rafta.</li>
+  <li>Ürünlerin kimde olduğu <code>ItemLotDelivery</code>'den okunur: 37 müşteri. 9 ürün henüz teslim edilmedi ve rafta.</li>
+  <li>Partiden kalan, L-0311'in Stock satırlarından okunur: rafta 1.800 tane var, ayrılır.</li>
+</ol>
+
+<h3>7.3 Emir açılırken muadil seçimi <span class="k">K10</span></h3>
+<p>X200 ağacında güç kaynağı yerinin asıl parçası PSU-150-A, muadili PSU-150-B. 10 tane için emir açılıyor; rafta 3 tane A, 20 tane B var.</p>
+<ul>
+  <li><b>Bugün:</b> A yetmediği için emir reddedilir.</li>
+  <li><b>Öneri:</b> Sistem önce asıl parçayı, o yetmezse muadili önerir. Bir emirde bir yer için tek muadil kullanılır: 10 × B. Liste <code>ProductionItemPart</code>'a (PSU-150-B, 10) yazılır ve Done'a kadar elle değiştirilebilir.</li>
+  <li><b>Karışık kullanım</b> (3 A + 7 B) istenirse, hangi ürüne hangisinin takıldığı yalnız ürün düzeyindeki kayıtla (<code>ItemLotComponent</code>) bilinir. Güç kaynağı serili bir parça olduğu için bu doğal bir kayıttır.</li>
+</ul>
+
+<h3 id="s-tree">7.4 Ağaç değişti, emir açık (bugünkü hata)</h3>
+<p>Emir 900 açılıyor: 10 × X200, ağaçta ürün başına 4 vida var, emir 40 vida ayırıyor. Emir açıkken ağaç 6 vidaya çıkarılıyor.</p>
+<div class="wrap"><table>
+  <thead><tr><th></th><th>Bugün</th><th>Emrin listesiyle</th></tr></thead>
+  <tbody>
+    <tr><td><b>Done</b></td><td>60 vida harcamak ister, ayrılan 40: reddedilir, emir kapanamaz</td><td>Listedeki 40'ı harcar</td></tr>
+    <tr><td><b>Cancel</b></td><td>60 vidayı rafa döndürmek ister, ayrılan 40: sayı eksiye düşeceği için reddedilir</td><td>Listedeki 40'ı rafa döndürür</td></tr>
+    <tr><td><b>Ağaç küçülseydi</b> (2 vida)</td><td>20 harcanır, 20 vida <code>Reserved</code>'da sonsuza dek asılı kalır</td><td>Listedeki 40'ı harcar ya da döndürür</td></tr>
+  </tbody>
+</table></div>
+
+<h3>7.5 Onarım (sonra, Faz 5)</h3>
+<p>Ürün serviste: güç kaynağı PS-88123 sökülüyor, yerine PS-91002 takılıyor. Onarım süreci iki şey yazar: eski satıra <code>RemovedStepId</code> (söküldü) ve yeni bir satır (takıldı). Ürünün ilk hali de bugünkü hali de okunur: açık satırlar bugünkü hali, satırların hepsi geçmişi verir. Şema bunu Faz 4'ten itibaren taşır; onarım süreci ayrı bir karardır (K12).</p>
+
+<!-- ============================================================ 8 -->
+<h2 id="diger">8. Kartın diğer eksikleri: ne için ne gerekir</h2>
+<p>Bunlar önceki konuşmadaki eksik listesinin şemadaki yerleridir. İzlenebilirlikten bağımsızdırlar ve her biri ayrı onayla gelir.</p>
+<div class="wrap"><table>
+  <thead><tr><th>Ne için</th><th>Önerilen yer</th><th>Not</th><th>Öncelik</th></tr></thead>
+  <tbody>
+    <tr><td>Ne zaman sipariş verileceği (kritik stok)</td><td><code>Item.ReorderPoint</code> INT NULL</td><td>Kart başına. Depo başına gerekirse ayrı tablo olur; Stock satırları parti başına olduğu için oraya konmaz</td><td>Orta</td></tr>
+    <tr><td>Tedarik süresi, en az sipariş</td><td><code>SupplierItem.LeadTimeDays</code>, <code>MinOrderQuantity</code> (INT NULL)</td><td>Tedarikçiye ve karta birlikte bağlı bilgi; yeri orası</td><td>Orta</td></tr>
+    <tr><td>Satış fiyatı</td><td><code>ItemPrice</code> (ItemId, Currency, UnitPrice, ValidFrom)</td><td>Fiyatın geçmişi kalır; satış satırı kendi fiyatını bugünkü gibi tutar</td><td>Orta</td></tr>
+    <tr><td>Son alış fiyatı</td><td>kolon yok</td><td><code>PurchaseLine</code>'dan okunur</td><td>—</td></tr>
+    <tr><td>Maliyet (ortalama, ağaç maliyeti)</td><td>şimdilik kolon yok</td><td>Ağaç maliyeti listeden ve alış fiyatlarından hesaplanır; ortalama maliyet bir yöntem kararıdır</td><td>Sonra</td></tr>
+    <tr><td>KDV</td><td><code>TaxRate</code> (Name, Rate) + <code>Item.TaxRateId</code></td><td>Oran kanunla değişir; o zaman tek satır değişir (3NF)</td><td>Fatura gelince</td></tr>
+    <tr><td>Grup / kategori</td><td><code>ItemGroup</code> (Name, ParentGroupId NULL) + <code>Item.ItemGroupId</code></td><td>Ağaç mı düz liste mi, karar gerekir</td><td>Orta</td></tr>
+    <tr><td>Barkod</td><td>Kendi etiketimize kod, parti ve seri numarası barkod olarak basılır (kolon gerekmez). Dışarıdan gelen barkodlar için <code>ItemBarcode</code> (ItemId, Code tekil)</td><td></td><td>Düşük</td></tr>
+    <tr><td>Birim ve çevrim</td><td><code>Unit</code> (Code, Name) + <code>Item.UnitId</code>; <code>ItemUnit</code> (ItemId, UnitId, Factor INT)</td><td>"adet" ve "Adet" ikiliği biter; tam sayı kararıyla uyumlu</td><td>Düşük</td></tr>
+    <tr><td>Ağırlık, ölçüler</td><td><code>Item.WeightGrams</code>, <code>LengthMm</code>, <code>WidthMm</code>, <code>HeightMm</code> (INT NULL)</td><td>Küçük birimle tam sayı</td><td>Düşük</td></tr>
+    <tr><td>Teknik doküman (datasheet)</td><td><code>ItemDocument</code> (ItemId, FileId, SortOrder)</td><td><code>ItemImage</code>'in aynısı; genel dosya türleri sohbet Faz 2'de geldi</td><td>Orta</td></tr>
+    <tr><td>Garanti süresi</td><td><code>Item.WarrantyMonths</code> INT NULL</td><td>Bitiş = teslim günü + süre; saklanmaz (K14)</td><td>Seriyle birlikte</td></tr>
+    <tr><td>Raf yeri</td><td>sonra</td><td>Depo içi yerler ayrı bir konu</td><td>Düşük</td></tr>
+  </tbody>
+</table></div>
+
+<!-- ============================================================ 9 -->
+<h2 id="kod">9. Kod etkisi (özet; bu raporla kod yazılmadı)</h2>
+<div class="wrap"><table>
+  <thead><tr><th>Yer</th><th>Ne değişir</th></tr></thead>
+  <tbody>
+    <tr><td><code>StockBook</code></td><td>Receive / Deliver / Count parti ve seri bilir. StartProduction / Produce / Cancel emrin listesiyle çalışır. Muadil seçimi eklenir. SetComponents muadilleri de yazar. Açık emir ağaç değişikliğinden etkilenmez</td></tr>
+    <tr><td>Item (kart)</td><td>Brands listesi (marka + model), Tracking, bileşen satırında Alternates</td></tr>
+    <tr><td>Buy (kabul)</td><td>Gelen her satır için parti ya da seri numarası, marka/model, tedarikçi kodu ve (ömürlü malda) son kullanma</td></tr>
+    <tr><td>Produce</td><td>Emir açılınca liste (muadil ve parti önerisi). Done'da üretilen seri numaraları ve seri parçaların hangi ürüne takıldığı</td></tr>
+    <tr><td>Sale (teslim)</td><td>İzlenen malda hangi parti ya da seri gittiği</td></tr>
+    <tr><td>Count</td><td>Parti ve seri başına sayım; bilinmeyen adet için açılış partisi</td></tr>
+    <tr><td>Yeni rapor: <b>Trace</b></td><td>Seri ya da parti numarasıyla geriye ve ileriye iz; yapılmış ağacın diyagramı (mevcut <code>&lt;bpm-diagram&gt;</code>)</td></tr>
+    <tr><td>Stock report</td><td>Satır ▸ ile parti satırları</td></tr>
+    <tr><td><code>db/dev/depo-kontrol.sql</code></td><td>Parti toplamları, seri ≤ 1, yapılmış ağaçta döngü denetimi</td></tr>
+  </tbody>
+</table></div>
+<p class="muted">Kartın kod kusurları da (bileşen ve tedarikçi kodunun elle yazılması, tedarikçi bağının kaldırılamaması, bileşenlerin toptan silinememesi, kodun değiştirilememesi) Faz 1'in kod adımında düzeltilebilir; kart o adımda zaten değişecek. Arayüz kelimeleri: Brands, Model, Alternates, Tracking (None / Lot / Serial), Lot No., Serial No., Trace.</p>
+
+<!-- ============================================================ 10 -->
+<h2 id="faz">10. Fazlar</h2>
+<div class="wrap"><table>
+  <thead><tr><th>Faz</th><th>Şema</th><th>Sonunda yapabildiğin</th><th>Değişen davranış</th><th>Göç notu</th></tr></thead>
+  <tbody>
+    <tr><td><b>1</b> · Tasarım verisi</td><td><code>Brand</code>, <code>ItemBrand</code>, <code>ItemComponentAlternate</code>, <code>Item.Tracking</code></td><td>Kartta marka/model listesi, bileşen satırında muadiller ve izleme türü</td><td>Yok; yalnız kayıt</td><td>Yalnız ekleme; bütün kartlar None ile başlar</td></tr>
+    <tr><td><b>2</b> · Emrin listesi</td><td><code>ProductionItemPart</code> (+ K5)</td><td>Muadil emirde seçilir; açık emir ağaç değişikliğinden etkilenmez</td><td>Üretim</td><td>Göç anında açık olan emirlerin listesi o anki ağaçtan yazılır (bugünkü varsayımla aynı)</td></tr>
+    <tr><td><b>3</b> · Parti ve seri</td><td><code>ItemLot</code>, <code>Stock.ItemLotId</code>, <code>ItemLotDelivery</code> (+ K14)</td><td>Kabulde parti ve seri, üretimde seri numarası, teslimde hangi seri; parti başına stok</td><td>Alış, satış, sayım, üretim</td><td>Stock'un tekil anahtarı göçte değişir; henüz hiçbir parti yoktur</td></tr>
+    <tr><td><b>4</b> · Yapılmış ağaç</td><td><code>ItemLotComponent</code></td><td>2 yıl sonra gelen ürünün içi; tedarikçi partisi için geri çağırma listesi (Trace)</td><td>Üretimde seri parça okutma</td><td>Yalnız ekleme</td></tr>
+    <tr><td><b>5</b> · Sonra</td><td>ayrı karar</td><td>Servis / iade, onarım, garanti; marka başına tedarikçi kodu; model ailesi</td><td></td><td></td></tr>
+  </tbody>
+</table></div>
+<p>Her fazda sıra şöyledir: şema sohbette çizilir, sen onaylarsın, sonra modül göçü ve çalışması için gereken en az kod yazılır. Ekranlar ayrı adımdır.</p>
+
+<!-- ============================================================ 11 -->
+<h2 id="karar">11. Açık kararlar</h2>
+<div class="wrap"><table>
+  <thead><tr><th class="nowrap">No.</th><th>Soru</th><th>Önerim</th><th>Faz</th></tr></thead>
+  <tbody>
+    <tr><td class="k">K1</td><td>Muadilin iki türü (aynı kart + marka/model; ayrı kart + ağaçta muadil) senin işine uyuyor mu?</td><td>Evet. Elindeki 3–5 gerçek muadil örneğiyle sınayalım; hangisinin hangi türe düştüğünü birlikte yazalım</td><td>1</td></tr>
+    <tr><td class="k">K2</td><td>"Model" ne demek?</td><td>Alınan parçada üreticinin parça numarası (<code>ItemBrand.Model</code>), kendi ürünümüzde marka + model satırı. Varyant ailesi (bir model, birden çok kart: 24 V / 48 V gibi) varsa ayrı bir <code>Model</code> tablosu konuşulur; yoksa gerekmez</td><td>1</td></tr>
+    <tr><td class="k">K3</td><td>Hangi kartlar seri, hangileri parti?</td><td>Bölüm 3.1'deki tablo. Yeni kart None ile açılır; türü kartı açan kişi seçer</td><td>1</td></tr>
+    <tr><td class="k">K4</td><td>Partili parçalar emir düzeyinde mi yazılsın?</td><td>Varsayılan emir düzeyi. Ürün başına kesin parti gereken parça varsa listesini çıkaralım</td><td>2–4</td></tr>
+    <tr><td class="k">K5</td><td><code>Stock.Reserved</code> kalsın mı?</td><td>B: kalksın; ayrılan, açık emirlerin listesinden toplanır (<a href="#reserved">6.3</a>)</td><td>2</td></tr>
+    <tr><td class="k">K6</td><td>Seri numarasını kim verir, biçimi ne olur?</td><td>Sistem verir: kart kodu-yıl-sıra (X200-26-00137). Sıra uygulamada, kilit altında, en büyük numara + 1 ile bulunur; sayaç tablosu gerekmez. Etiketiyle alınan mallarda numara okutulur. Tekillik kart başınadır</td><td>3</td></tr>
+    <tr><td class="k">K7</td><td>Seri numaralı alt montaj kendi emriyle mi yapılsın?</td><td>Evet; alt üretim için <code>ProductionRelation</code> zaten var. Serisiz ara montaj bugünkü gibi emrin içinde yapılır</td><td>3</td></tr>
+    <tr><td class="k">K8</td><td>Son kullanma tarihi ve tedarikçi parti kodu kolonları olsun mu?</td><td>İkisi de boş bırakılabilen kolon olsun. Ömürlü malzemen yoksa <code>ExpiresAt</code>'i çıkaralım</td><td>3</td></tr>
+    <tr><td class="k">K9</td><td>Kesirli miktar (kablo, kimyasal)</td><td>Tam sayı kararı kalsın; böyle mallar küçük birimle sayılır (cm, g)</td><td>3</td></tr>
+    <tr><td class="k">K10</td><td>Emir açılırken muadil nasıl seçilsin?</td><td>Önce asıl parça, yetmezse sıradaki muadil. Bir emirde bir yer için tek muadil; Done'a kadar elle değiştirilebilir. Seçenek: yetmezse bugünkü gibi ret ve elle seçim</td><td>2</td></tr>
+    <tr><td class="k">K11</td><td>Tedarikçinin kodu marka/model başına mı olsun?</td><td>Şimdilik hayır; <code>SupplierItem</code> kart başına kalsın</td><td>5</td></tr>
+    <tr><td class="k">K12</td><td>Servis, iade ve onarım süreci</td><td>Faz 5'te ayrı karar; şema (RemovedStepId) hazır</td><td>5</td></tr>
+    <tr><td class="k">K13</td><td>Tablo adları</td><td><code>Brand</code>, <code>ItemBrand</code>, <code>ItemComponentAlternate</code>, <code>ItemLot</code>, <code>ItemLotComponent</code>, <code>ItemLotDelivery</code>, <code>ProductionItemPart</code>. Seçenekler: ItemLot yerine ItemBatch ya da ItemSerial; ItemBrand yerine ItemModel</td><td>1</td></tr>
+    <tr><td class="k">K14</td><td>Garanti süresi (<code>Item.WarrantyMonths</code>)</td><td>Seriyle birlikte, Faz 3'te; bitiş tarihi türetilir</td><td>3</td></tr>
+  </tbody>
+</table></div>
+
+<!-- ============================================================ 12 -->
+<h2 id="ek">12. Ek: modül ve iki veritabanı notları</h2>
+<ul>
+  <li><b>Modül tabloları:</b> Çekirdek tabloları <code>[DataModel]</code> sınıflarından kurar ve yalnız ekler. Enum kolonu <code>NVARCHAR(100)</code> olur; CHECK modül göçüyle gelir. <code>[Unique]</code> düz bir tekil anahtardır. Filtreli tekil indeksler, birleşik yabancı anahtarlar ve CHECK'ler modül göçüyle gelir (<code>0001_rules.sql</code>'deki gibi). Stock'un tekil anahtarının değişmesi de göçle olur; çekirdek anahtar kaldırmaz. Sıradaki modül göçü <code>0014</code>.</li>
+  <li><b>İki veritabanı:</b>
+    <ul>
+      <li>Filtreli tekil indeks PostgreSQL'de kısmi indekstir; ikisinde de var.</li>
+      <li>NULL içeren tekil anahtarlar (<code>Stock</code>, <code>ProductionItemPart</code>) farklı davranır: SQL Server NULL'ları eşit sayar ve tek bir partisiz satıra izin verir; PostgreSQL ayrı sayar. Geçiş gününde PostgreSQL'de <code>NULLS NOT DISTINCT</code> (sürüm 15 ve üstü) ya da iki kısmi indeks kullanılır.</li>
+      <li>Birleşik yabancı anahtar ikisinde de var.</li>
+      <li>İz sorguları uygulamada LINQ ile yazılır; özyinelemeli SQL yazılmaz (ham T-SQL yok kuralı).</li>
+    </ul></li>
+  <li><b>Hacim:</b> Yılda 10.000 ürün × 5 izlenen parça ≈ 50.000 <code>ItemLotComponent</code> satırı. Rafta duran her seri için bir Stock satırı olur; sıfırlanan satır silinir. Küçük bir hacim.</li>
+  <li><b>Zaman:</b> Bütün zamanlar UTC. <code>ExpiresAt</code> bir gündür (saat 00:00).</li>
+  <li><b>Etkilenen eski kararlar:</b>
+    <ul>
+      <li>9 ve 11 Ekim'deki "ayrılan = adet × ağaç, saklanmaz" kararı yerini emrin listesine bırakır (Faz 2).</li>
+      <li>Hareket tablosu yok, alınan ve teslim edilen miktar saklanmaz (11 Ekim): değişmez.</li>
+      <li>Adetler tam sayı (11 Ekim): değişmez (K9).</li>
+      <li>Mal türü ayrımı yok: değişmez, izleme türü bir mal türü değildir.</li>
+    </ul></li>
+</ul>
+
+</main>
+</body>
+</html>

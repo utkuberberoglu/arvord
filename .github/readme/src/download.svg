@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 208 52" width="208" height="52" role="img" aria-labelledby="t">
+<!-- The README's one button: the website's primary button (orange pill, white words, an arrow). GitHub shows no buttons,
+     so it is a picture inside a link. make.py puts the font in; edit this file, then run make.py. -->
+<title id="t">Download free</title>
+<style>
+@font-face { font-family: "Montserrat"; font-weight: 400 800; src: url({{font Montserrat-latin.woff2}}) format("woff2"); }
+text { font-family: "Montserrat", "Segoe UI", Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 700; fill: #fff; }
+</style>
+<rect x="0" y="0" width="208" height="52" rx="26" fill="#ff4013"/>
+<text x="28" y="31.5">Download free</text>
+<path d="M162 26h16M172 20l6 6-6 6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

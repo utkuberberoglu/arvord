@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only real certificates; a company with its own certificate authority puts it in Mobile/company/ca.pem and the build
+     script adds it here (@raw/company_ca). A debug build also trusts the certificates installed on the device by hand
+     (the API's development certificate on an emulator). -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+            <!-- bpm:company-ca -->
+        </trust-anchors>
+    </base-config>
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="user" />
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>

@@ -1,0 +1,99 @@
+/* Home (Sally, 2026-11-15): who you are and what day it is, the delegations running now as one strip that says what
+   they mean, the three numbers as shortcuts to their lists, your work on the left (what waits for you, the processes you
+   started), what you only follow on the right (steps you watch, your tickets). Only index.html links this file. */
+
+/* Delegations running now: a line each, the people and the last day in bold; one link to manage them */
+.home-delegations {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-lg);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-left: var(--space-xs) solid var(--home-delegation);
+  border-radius: var(--radius-md);
+  background: var(--home-delegation-bg);
+}
+
+.home-delegations ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-delegations li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--color-text);
+}
+
+.home-delegation-icon {
+  flex: none;
+  width: var(--nav-icon);
+  height: var(--nav-icon);
+  fill: none;
+  stroke: var(--home-delegation);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.home-delegations-link {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* The numbers are shortcuts to their lists */
+.home a.stat {
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.home a.stat:hover {
+  border-color: var(--color-border-hover);
+  box-shadow: var(--shadow-2);
+}
+
+.home a.stat:focus-visible {
+  outline: 2px solid var(--color-cobalt);
+  outline-offset: 2px;
+}
+
+/* Your work on the left, what you follow on the right; one column when there is nothing to follow or no room */
+.home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--home-aside-width);
+  align-items: start;
+  gap: var(--space-lg);
+}
+
+.home-grid.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.home-main,
+.home-aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  min-width: 0;
+}
+
+.home-main > .card,
+.home-aside > .card {
+  scroll-margin-top: var(--space-lg);
+}
+
+@media (max-width: 1024px) {
+  .home-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Home's lists are the shared list rows (components.css "List rows"; dom.ts → listRow) */

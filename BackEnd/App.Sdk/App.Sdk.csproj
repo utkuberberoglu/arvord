@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The contract between the BPM core and process code (README decision 8).
+       No project or package references on purpose: process code sees only this (the analyzer below is build-time
+       only, never shipped). Change it only by adding; a breaking change means a new major version. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Version>1.18.0</Version>
+    <AssemblyVersion>1.18.0.0</AssemblyVersion>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- A removed or changed member (RS0017), or a new one not yet listed (RS0016), stops the build. -->
+    <WarningsAsErrors>$(WarningsAsErrors);RS0016;RS0017</WarningsAsErrors>
+  </PropertyGroup>
+
+  <!-- The guard of "only by adding": every public member is listed in PublicAPI.Shipped.txt (released) or
+       PublicAPI.Unshipped.txt (new in the coming release). Removing or changing a listed member breaks the build;
+       a new member must be added to Unshipped (the IDE offers the fix). At a release, Unshipped moves to Shipped. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="3.3.4" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+
+  <!-- The core connects Include (DataQueries) to its database layer through an internal hook: process code cannot reach it,
+       and the contract stays free of any package. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="App.Persistence" />
+  </ItemGroup>
+
+</Project>

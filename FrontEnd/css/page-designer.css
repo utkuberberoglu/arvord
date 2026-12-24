@@ -1,0 +1,1213 @@
+/* Page designer: palette on the left, the page (sections as grids) on the right. The page never
+   scrolls; each column scrolls inside itself (like the process designer). Mode badges use the
+   same meaning everywhere: hidden (muted, dashed), read-only (slate), editable (plain), required
+   (cobalt). */
+
+body[data-screen="page-designer"] {
+  height: 100vh;
+  overflow: hidden;
+}
+
+body[data-screen="page-designer"] .content {
+  min-height: 0;
+}
+
+/* The palette's pickers. */
+.page-palette select {
+  padding: 4px 8px;
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-label-md);
+}
+
+.page-designer {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto; /* palette - page - settings (each folds away) */
+  grid-template-rows: auto auto auto auto minmax(0, 1fr);
+}
+
+/* The layout is a draft until "Save page": said next to the button (the same amber as a step's changes; its words in the
+   amber ink that reads on the tint) */
+.unsaved-mark {
+  padding: 2px var(--space-sm);
+  border: 1px solid var(--scope-step);
+  border-radius: var(--radius);
+  background: var(--scope-step-bg);
+  color: var(--scope-on-step);
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.unsaved-mark[hidden] {
+  display: none;
+}
+
+.page-designer > .designer-error,
+.page-designer > .page-note {
+  grid-column: 1 / -1;
+}
+
+.page-note {
+  margin: var(--space-sm) var(--space-md) 0;
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--status-pending-bg);
+  border-radius: var(--radius);
+  color: var(--status-pending);
+  font-size: var(--text-body-sm);
+}
+
+.page-hint {
+  margin: var(--space-xs) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+}
+
+/* ---- Palette --------------------------------------------------------------------------------- */
+
+.page-designer > bpm-side-panel {
+  grid-row: 5;
+  grid-column: 1;
+}
+
+.page-designer > bpm-side-panel[side="right"] {
+  grid-column: 3;
+}
+
+.page-palette {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  overflow-y: auto;
+}
+
+.page-palette .design-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 0;
+}
+
+.palette-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.palette-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  font-size: var(--text-body-sm);
+  cursor: grab;
+}
+
+.palette-item:hover {
+  border-color: var(--color-cobalt);
+}
+
+.palette-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palette-type {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+}
+
+/* ---- The page: drawn as people get it (WYSIWYG, owner's request 2026-12-02; Sally) --------------------
+   The canvas draws the real page - its sections, grids, fields and pieces with components.css and page.css (kept to the
+   canvas, #canvas-styles) - on a sheet like the task page's card. The designer's own marks lie over it and never take
+   room: guides, hover and selection are outlines, handles and step marks are placed absolutely, drop marks are bars in the
+   gaps. Nothing moves when something is hovered, selected or dragged (a drag ends when what is held slides away:
+   BackEnd/CLAUDE.md, the board's pitfall). Every rule is kept to the canvas. */
+
+.page-canvas {
+  --page-guide-gap: var(--space-xs); /* how far outside its box a guide, hover or selection line runs */
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-md);
+  overflow-y: auto;
+  background: var(--color-canvas);
+}
+
+/* The page's sheet (the canvas and Preview): the task page's card and form (.card > .form) */
+.page-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+}
+
+/* Where nothing is yet: an empty section's or row's grid (the page leaves it out), and the end of the page */
+.page-empty,
+.page-canvas-end {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: var(--space-sm);
+  border: 1px dashed var(--color-border-hover);
+  border-radius: var(--radius);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+  text-align: center;
+}
+
+/* The designer's box round a field or a piece: the piece's place in the page's grid. Inside it the piece sits in a grid of
+   one column, as in the page's cell (a span or column line the piece names itself stays in that column); the piece is
+   inert, so the box takes the pointer. */
+.page-canvas .page-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-columns: 0;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.page-canvas .page-block,
+.page-canvas .page-row,
+.page-canvas .page-tabs {
+  position: relative;
+}
+
+/* A section that starts folded on the page: its title says so (▸), its grid stays open to be designed */
+.page-canvas .bpm-section.is-folded > .bpm-grid {
+  display: grid;
+}
+
+/* Guides: a section, a row and tabs show where they are (the page draws no line there), a spacer its height */
+.page-canvas :where(.page-block, .page-row, .page-tabs) {
+  outline: 1px dashed var(--color-border);
+  outline-offset: var(--page-guide-gap);
+}
+
+.page-canvas :where(.page-item.is-spacer) {
+  outline: 1px dashed var(--color-border);
+}
+
+/* A divider is a line: its box answers the pointer a little above and below it too */
+.page-canvas .page-item.is-divider::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--space-sm)) 0;
+}
+
+/* On a step: what the step hides, faded with a dashed line (its marks stay clear); left out with "Show hidden items" off */
+.page-canvas :where(.mode-hidden) {
+  outline: 1px dashed var(--color-border-strong);
+  outline-offset: var(--page-guide-gap);
+}
+
+.page-canvas .page-item.mode-hidden > :not(.page-marks),
+.page-canvas :is(.page-block, .page-row).mode-hidden > :not(.page-marks, .page-handle) {
+  opacity: 0.55;
+}
+
+/* Under the pointer: the innermost box (not every box around it) */
+.page-canvas :where(.page-block, .page-row, .page-tabs, .page-item):where(:hover:not(:has(.page-item:hover, .page-row:hover, .page-block:hover))) {
+  outline: 1px dashed var(--color-border-strong);
+  outline-offset: var(--page-guide-gap);
+}
+
+/* Selected (its settings on the right), then the keyboard's focus in the product's focus line */
+.page-canvas .is-selected {
+  outline: 2px solid var(--color-cobalt);
+  outline-offset: var(--page-guide-gap);
+}
+
+.page-canvas :is(.page-block, .page-row, .page-tabs, .page-item):focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--page-guide-gap);
+}
+
+/* A text, heading, note, link or title typed in place (double-click) */
+.page-canvas [contenteditable] {
+  outline: 2px solid var(--color-cobalt);
+  outline-offset: 2px;
+  cursor: text;
+}
+
+/* A section's, a row's or tabs' handle: a tab above its top edge, on hover, selection, focus or round the selection - it
+   drags, selects and opens the menu of what it is on */
+.page-handle {
+  position: absolute;
+  bottom: calc(100% + var(--page-guide-gap));
+  left: calc(-1 * var(--page-guide-gap));
+  z-index: 2;
+  display: none;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-border-hover);
+  border-bottom: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font: 600 var(--text-label-sm) / var(--leading-label-sm) var(--font-body);
+  font-style: normal;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  white-space: nowrap;
+  cursor: grab;
+}
+
+.page-canvas :where(.page-block, .page-row, .page-tabs):where(:hover:not(:has(.page-item:hover, .page-row:hover, .page-block:hover)), :focus-visible, .is-selected, :has(.is-selected)) > .page-handle {
+  display: inline-flex;
+}
+
+/* A tab's section starts right under the tab names: its handle sits at the right end, clear of them */
+.page-canvas .page-tabs > .page-block > .page-handle {
+  right: calc(-1 * var(--page-guide-gap));
+  left: auto;
+}
+
+.page-canvas .is-selected > .page-handle {
+  border-color: var(--color-cobalt);
+  background: var(--color-cobalt);
+  color: var(--color-text-inverse);
+}
+
+.drag-grip {
+  color: inherit;
+  letter-spacing: -2px;
+  cursor: grab;
+}
+
+/* A box's marks over the page (on a step its mode there and ↺; ✎): in its top-right corner, on a field's label line; a
+   section's or a row's above its top edge, where they do not sit on a field's own corner */
+.page-marks {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: 400 var(--text-label-sm) / var(--leading-label-sm) var(--font-body);
+  font-style: normal;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.page-marks:empty {
+  display: none;
+}
+
+.page-marks.is-above {
+  top: auto;
+  right: calc(-1 * var(--page-guide-gap));
+  bottom: calc(100% + var(--page-guide-gap));
+}
+
+/* A field's or a piece's marks whose corner its own words run under (a narrow column): on its top edge, in the gap above */
+.page-item > .page-marks.is-above {
+  right: 0;
+  bottom: 100%;
+}
+
+/* What the page does not show but the designer must: an image with no address yet, a field name no field has */
+.page-placeholder {
+  padding: var(--space-md);
+  border: 1px dashed var(--color-border-hover);
+  border-radius: var(--radius);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+  text-align: center;
+}
+
+.page-unknown {
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px dashed var(--color-error);
+  border-radius: var(--radius);
+  background: var(--color-error-bg);
+  color: var(--color-error);
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+}
+
+/* × of a grid's column in the field dialog */
+.page-remove {
+  padding: 0 var(--space-xs);
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-body-lg);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.page-remove:hover:not(:disabled) {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+.page-remove:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* How the chosen step shows a field */
+.page-mode {
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius);
+  font-size: var(--text-eyebrow);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.page-mode.is-hidden {
+  border: 1px dashed var(--color-border-hover);
+  color: var(--color-text-muted);
+}
+
+.page-mode.is-readonly {
+  background: var(--org-off-chart);
+  color: var(--org-on-off-chart);
+}
+
+.page-mode.is-editable {
+  background: var(--color-canvas);
+  color: var(--color-text);
+}
+
+.page-mode.is-required {
+  background: var(--org-position);
+  color: var(--org-on-position);
+}
+
+/* The field (and the same field in the left list) selected; the list's row under the pointer */
+.palette-field:hover {
+  border-color: var(--color-cobalt);
+}
+
+.palette-item.is-selected {
+  border-color: var(--color-cobalt);
+  box-shadow: 0 0 0 2px var(--page-selected-ring);
+}
+
+/* A field's ✎ (edit), among its marks: under the pointer, selected or focused */
+.page-edit {
+  display: none;
+  padding: 0 var(--space-xs);
+  border: 0;
+  background: none;
+  color: var(--color-cobalt);
+  font: inherit;
+  cursor: pointer;
+}
+
+.page-canvas .page-item:is(:hover, .is-selected, :focus-within) .page-edit {
+  display: inline;
+}
+
+/* Dragging: where the drop lands, laid over the page - a bar in the gap before an item, above a section, tabs or a
+   top-level piece; a dashed line round the grid, row or tabs it goes into, or round the end of the page */
+.page-canvas .is-drop-before::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--space-md) / -2 - 1px);
+  width: 3px;
+  border-radius: var(--radius-full);
+  background: var(--color-cobalt);
+  pointer-events: none;
+}
+
+.page-canvas :is(.page-block, .page-tabs, [data-block]).is-drop-before::after {
+  top: calc(var(--space-lg) / -2 - 1px);
+  right: 0;
+  bottom: auto;
+  left: 0;
+  width: auto;
+  height: 3px;
+}
+
+.page-canvas .is-drop-into,
+.page-canvas .page-canvas-end.is-drop-before {
+  outline: 2px dashed var(--color-cobalt);
+  outline-offset: var(--page-guide-gap);
+}
+
+.page-canvas .page-canvas-end.is-drop-before::after {
+  content: none;
+}
+
+.context-menu-title {
+  margin: 0;
+  padding: var(--space-xs) var(--space-md);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+}
+
+/* A table's columns in the field dialog */
+.table-columns {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.table-column-add {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.table-column-add input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius);
+  font: inherit;
+}
+
+.table-column-add select {
+  padding: 4px 8px;
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  font: inherit;
+}
+
+/* ---- HTML page (page.html) ------------------------------------------------------------------ */
+
+.page-note.is-warning {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+/* The toolbar, one line at the product's normal sizes (Sally, 2026-12-01): "Open file ▾", the message, "Layout not saved",
+   Save page, Save version. The message takes the room between "Open file" and the saves (right-aligned, cut with "…", the
+   whole text on hover) and adds nothing to the toolbar's width, so nothing beside it moves when it or "Layout not saved"
+   changes, and the Flow | Pages switch stays where the flow designer has it. */
+.designer-toolbar .toolbar-right .save-status {
+  flex: 1 1 0;
+  width: 0;
+  max-width: none;
+  text-align: right;
+}
+
+/* ---- The process's C# code (open in VS / VS Code): Form data and Process class in the toolbar's "Open file", the
+   commands in the Code panel ------------------------------------------------------------------------ */
+
+.code-group {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: var(--space-sm) 0 var(--space-xs);
+  font-size: var(--text-label-sm);
+}
+
+.code-item {
+  cursor: pointer;
+}
+
+/* Written but not in the running API yet (it runs as soon as it compiles): a command's row. */
+.code-item.is-pending {
+  border-style: dashed;
+}
+
+.code-item.is-pending .palette-label {
+  font-weight: 400;
+}
+
+/* ---- Data panel: the product's tables to drag onto the page; the dialog that asks what to make ---- */
+
+/* A palette section that opens with one click (closed by default), like the organization lists:
+   arrow, title, a muted count; the arrow turns down when open. */
+.palette-section > summary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.palette-section > summary::-webkit-details-marker {
+  display: none;
+}
+
+.palette-section > summary::before {
+  content: "▸";
+  color: var(--color-text-muted);
+  transition: transform 0.15s;
+}
+
+.palette-section[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.palette-section-title {
+  color: var(--color-text);
+  font-size: var(--text-label-md);
+  font-weight: 600;
+}
+
+/* Tables: a group inside it (this process, shared, product), a step in from its edge */
+.table-group {
+  margin-top: var(--space-sm);
+  padding-left: var(--space-sm);
+}
+
+.table-group > .palette-list {
+  margin-top: var(--space-xs);
+}
+
+
+
+.data-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-body-sm);
+}
+
+.data-options li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* A list's related columns (2026-12-06): under an Id column, folded, the columns of the table it points to. */
+.data-related {
+  flex: 1;
+  margin-left: var(--space-md);
+}
+
+.data-related > summary {
+  cursor: pointer;
+  color: var(--color-text-muted);
+}
+
+.data-related > .data-options {
+  margin: var(--space-xs) 0 0 var(--space-md);
+}
+
+.data-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-sm);
+}
+
+.data-check {
+  font-size: var(--text-body-sm);
+}
+
+/* ---- Preview (the page drawn by <bpm-page>, on the canvas's sheet) and the Settings panel (right) ------- */
+
+.page-preview {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-md);
+  background: var(--color-canvas);
+}
+
+.page-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  overflow-y: auto;
+  font-size: var(--text-body-sm);
+}
+
+.inspector-title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-label-md);
+  font-weight: 700;
+}
+
+.inspector-group {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-xs);
+}
+
+.inspector-group > summary {
+  color: var(--color-text-muted);
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.inspector-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-top: var(--space-sm);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+}
+
+.inspector-row input[type="text"],
+.inspector-row input[type="url"],
+.inspector-row textarea,
+.inspector-row select {
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-body-sm);
+}
+
+.inspector-row textarea {
+  resize: vertical;
+}
+
+/* A setting with a few choices: one line of buttons, the current one filled */
+.inspector-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.inspector-chips button {
+  padding: 2px var(--space-sm);
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-label-sm);
+  cursor: pointer;
+}
+
+.inspector-chips button.is-on {
+  border-color: var(--color-cobalt);
+  background: var(--color-cobalt);
+  color: var(--color-on-primary);
+}
+
+/* Colours: the product's palette as swatches, then a free colour */
+.inspector-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.inspector-swatches button {
+  width: var(--space-lg);
+  height: var(--space-lg);
+  padding: 0;
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.inspector-swatches button.is-on {
+  outline: 2px solid var(--color-cobalt);
+  outline-offset: 1px;
+}
+
+.inspector-swatches input[type="color"] {
+  width: var(--space-xl);
+  height: var(--space-lg);
+  padding: 0;
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+}
+
+/* A number setting: a slider from 0 (not set) and its value */
+.inspector-slider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.inspector-slider input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--color-cobalt);
+  cursor: pointer;
+}
+
+.inspector-slider output {
+  min-width: var(--space-xl);
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+/* Margin / padding per side: the side's name, then its slider */
+.inspector-side {
+  display: grid;
+  grid-template-columns: var(--space-xl) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-xs);
+  margin-left: var(--space-sm);
+}
+/* A setting's name, and its reset (↺) when it has a value */
+.inspector-row-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.inspector-reset {
+  padding: 0 var(--space-xs);
+  border: 0;
+  background: none;
+  color: var(--color-cobalt);
+  font: inherit;
+  font-size: var(--text-label-md);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.inspector-reset:hover {
+  color: var(--color-primary);
+}
+
+/* ---- Scope: the step tabs, the strip saying where changes go, the page framed in the scope's
+   colour (navy: All steps, the shared page; amber: one step, changes for that step only) ---------- */
+
+.page-stage {
+  --scope: var(--scope-all);
+  --scope-bg: var(--scope-all-bg);
+  --scope-ink: var(--scope-all);
+  grid-row: 5;
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.page-stage.is-step {
+  --scope: var(--scope-step);
+  --scope-bg: var(--scope-step-bg);
+  --scope-ink: var(--scope-on-step);
+}
+
+/* The page bar: All steps | Select step (the chosen one in its scope's colour), and at its end Preview - the page as
+   people on that step see it (Sally, 2026-12-01: beside the step it previews; the toolbar keeps one line) */
+.page-stage-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  /* Room for the left panel's fold button, which stands out onto the page (open: half, folded: whole) */
+  padding-left: calc(var(--side-toggle-size) + var(--space-md));
+  background: var(--color-surface);
+}
+
+.page-scope {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.page-stage-head > .btn-secondary {
+  margin-left: auto;
+}
+
+.scope-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-label-md);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.scope-choice:hover {
+  background: var(--color-canvas);
+}
+
+.scope-choice.is-all[aria-pressed="true"] {
+  border-color: var(--scope-all);
+  background: var(--scope-all-bg);
+  color: var(--scope-all);
+}
+
+.scope-choice.is-step[aria-pressed="true"] {
+  border-color: var(--scope-step);
+  background: var(--scope-step-bg);
+  color: var(--scope-on-step);
+}
+
+/* A long step name is cut (its whole name on hover) */
+.scope-choice-label {
+  min-width: 0;
+  max-width: var(--org-card-width);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scope-choice-caret {
+  color: var(--color-text-muted);
+}
+
+.scope-mark {
+  color: var(--scope-step);
+  font-weight: 700;
+}
+
+/* The step picker: opens above the page and pushes it down; the flow scrolls inside it */
+.step-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  flex: none;
+  height: var(--step-picker-height);
+  padding: 0 var(--space-md) var(--space-sm);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.step-picker .page-hint {
+  margin: 0;
+}
+
+.step-picker-flow {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-canvas);
+}
+
+.step-picker bpm-flow .node {
+  cursor: pointer;
+}
+
+/* One line: the message takes the room left and is cut with "…"; the controls keep their size */
+.scope-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+  padding: var(--space-xs) var(--space-md);
+  border-top: var(--scope-frame) solid var(--scope);
+  background: var(--scope-bg);
+  color: var(--scope-ink);
+  font-size: var(--text-body-sm);
+}
+
+.scope-note .btn-link {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.scope-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scope-note .btn-link,
+.scope-toggle {
+  flex: none;
+  white-space: nowrap;
+}
+
+.scope-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* The page's frame (the strip above is its top edge) */
+.page-stage > .page-canvas,
+.page-stage > .page-preview {
+  box-shadow:
+    inset var(--scope-frame) 0 0 var(--scope),
+    inset calc(-1 * var(--scope-frame)) 0 0 var(--scope),
+    inset 0 calc(-1 * var(--scope-frame)) 0 var(--scope);
+}
+
+/* On a step with "Show hidden items" off: what the step hides is left out, as on the page (faded: .mode-hidden above) */
+.page-canvas.hide-hidden .mode-hidden {
+  display: none;
+}
+
+/* Changed for this step only: the amber ↺ undoes it */
+.scope-revert {
+  flex: none;
+  padding: 0 var(--space-xs);
+  border: 1px solid var(--scope-step);
+  border-radius: var(--radius-full);
+  background: var(--scope-step);
+  color: var(--color-text-inverse);
+  font: inherit;
+  font-size: var(--text-label-sm);
+  font-weight: 700;
+  line-height: var(--leading-label-sm);
+  cursor: pointer;
+}
+
+.scope-revert:hover {
+  background: var(--scope-on-step);
+  border-color: var(--scope-on-step);
+}
+
+/* A layout change on a step sharing the page: two big choices in the two scope colours */
+.layout-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.layout-choice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  border: var(--scope-frame) solid var(--scope-all);
+  border-radius: var(--radius-lg);
+  background: var(--scope-all-bg);
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-body-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.layout-choice strong {
+  color: var(--scope-all);
+  font-size: var(--text-body-md);
+}
+
+.layout-choice.is-step {
+  border-color: var(--scope-step);
+  background: var(--scope-step-bg);
+}
+
+.layout-choice.is-step strong {
+  color: var(--scope-on-step);
+}
+
+.layout-choice:hover {
+  box-shadow: var(--shadow-2);
+}
+
+/* The process's own tables (Data panel): one written but not made yet (API not restarted) is dashed */
+.palette-item.is-pending {
+  border-style: dashed;
+  color: var(--color-text-muted);
+}
+
+/* "+ Add table": a grid of column rows (name, type, points to, length, required, remove) */
+.table-dialog {
+  width: min(100%, var(--table-dialog-width));
+}
+
+.table-columns-head,
+.table-column-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1.6fr) minmax(0, 0.8fr) auto auto;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.table-columns-head {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+}
+
+.table-column-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.table-column-row input:not([type="checkbox"]),
+.table-column-row select {
+  min-width: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: var(--text-label-md);
+}
+
+/* A hidden control keeps its grid cell, so the columns stay lined up */
+.table-column-row [hidden] {
+  display: block !important;
+  visibility: hidden;
+}
+
+/* "Edit table…": a column marked to be removed - struck through and muted until Save; its ↺ keeps it after all */
+.table-column-row.is-removed input:not([type="checkbox"]),
+.table-column-row.is-removed select {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+/* What saving the table does (a .confirm-bar above the buttons): the changes as a list, a value that is lost in the danger ink */
+.table-edit-plan ul {
+  margin: 0;
+  padding-left: var(--space-lg);
+}
+
+.table-edit-plan .table-edit-loss {
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+/* The Add palette: two items a row, so every kind of thing fits without scrolling */
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.palette-grid .palette-item {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* A closed section's own button (+ Add) sits at the end of its title line */
+.palette-section-action {
+  margin-left: auto;
+}
+
+/* The Add list's search */
+.add-search {
+  width: 100%;
+  margin-bottom: var(--space-sm);
+  padding: 4px 8px;
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: var(--text-label-md);
+}
+
+/* The Add box: its options (a checkbox with what it means), and their own settings under them */
+.add-option {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-border);
+}
+
+.add-option > label,
+label.add-option {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  flex-direction: row;
+}
+
+.add-option small {
+  color: var(--color-text-muted);
+}
+
+.add-sub {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-left: calc(var(--space-md) + var(--space-xs));
+}
+
+.add-sub-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+
+.add-sub select {
+  min-width: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: var(--text-label-md);
+}
+
+.add-sub-check {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+}
+
+/* "Write to a table" (or a ready value) refused for a step's Post-work: the sentence gives the lines to add by hand, one
+   under another (2026-12-01). Only the error lines of the dialogs that write to a table. */
+#add-dialog .error,
+#data-dialog .error,
+#write-dialog .error,
+#grid-dialog .error,
+#value-dialog .error {
+  white-space: pre-line;
+}
+
+/* The page's start buttons (2026-12-05), where the start and task pages put them: at the right of the header, above the page. */
+.page-start-buttons {
+  justify-content: flex-end;
+}
+
+.palette-item.is-filtered {
+  display: none;
+}
+
+
+/* A table of the process whose table could not take what its class says (the last start or compile): amber, as the
+   notes under it (2026-11-27); each note says what to do. */
+.palette-item.has-warning {
+  border-color: var(--status-pending);
+}
+
+.palette-list .page-note.table-warning {
+  margin: 0;
+}

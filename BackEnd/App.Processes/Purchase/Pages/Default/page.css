@@ -1,0 +1,19 @@
+@import url("/processes/styles/Inventory/trade.css");
+
+/* Buy's pages (Default: Quote, Order, Approve; ReceiveGoods imports this file): where page.js puts the totals and the
+   warnings that stop nothing, under the lines. */
+.bpm-page-root .trade-totals-place:not(:empty) {
+  margin-top: var(--space-sm);
+}
+
+.bpm-page-root [data-trade-warnings] .bpm-note {
+  margin-top: var(--space-sm);
+}
+
+/* Lines' 9th column is "Tax Id" (db/package-inventory.sql: the last of the package's columns, after Amount): the Id of the
+   tax a line is written from, filled with Tax by the tax and item choices and never shown - the name is in Tax. By its
+   place, as CSS cannot read a column's heading; here, not in page.js, so a submitted step's page (no script) hides it too.
+   A column put before it in Design moves it: then this number follows. */
+.bpm-page-root bpm-field[name="Lines"] tr > :nth-child(9) {
+  display: none;
+}

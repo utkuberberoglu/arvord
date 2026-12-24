@@ -1,0 +1,67 @@
+/* The sign-in and password pages (Sally, 2026-10-27): one calm card in the middle of the page, the brand above it. */
+
+.auth-page {
+  color-scheme: light;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: var(--space-md);
+}
+
+.auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  width: min(var(--auth-card-width), 100%);
+}
+
+.auth-brand {
+  color: var(--color-primary);
+  text-align: center;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-xl) var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-2);
+}
+
+.auth-form h1 {
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-heading-md);
+  line-height: var(--leading-heading-md);
+}
+
+.auth-submit {
+  width: 100%;
+  text-align: center;
+  text-decoration: none;
+}
+
+.auth-note {
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius);
+  background: var(--status-completed-bg);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.auth-help,
+.auth-muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+}
+
+.auth-links {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}

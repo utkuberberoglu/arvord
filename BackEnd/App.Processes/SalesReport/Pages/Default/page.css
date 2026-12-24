@@ -1,0 +1,11 @@
+@import url("/processes/styles/Inventory/trade.css");
+
+/* Sales report: an amount and a delivery's progress are numbers written as words ("EUR 23,271.12", "1 of 3 lines"), so the
+   list does not right-align them by itself; they line up on the right as numbers do. The list fills again by itself when a
+   Find field changes (the report works its From and To out as the period changes, so the page is drawn again). */
+.bpm-page-root td[data-col="Amount"],
+.bpm-page-root td[data-col="Delivery"] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

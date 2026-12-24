@@ -1,0 +1,14 @@
+@import url("/processes/styles/Inventory/trade.css");
+
+/* Stock report: the product's tree. Its numbers are words with as many decimals as the item's unit has ("31.250"), so their
+   columns - and their headings - are lined up as numbers are; Total is the sum of the three before it, in bold. */
+.bpm-page-root bpm-tree :is(td[data-col="Ready"], td[data-col="Embedded"], td[data-col="Reserved"], td[data-col="Total"]),
+.bpm-page-root bpm-tree thead th:is(:nth-child(5), :nth-child(6), :nth-child(7), :nth-child(8)) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bpm-page-root bpm-tree td[data-col="Total"] {
+  font-weight: 700;
+}

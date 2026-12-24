@@ -1,0 +1,405 @@
+/* Administration → Assistant (2026-11-07): the assistant's computers, one card each, and the card that connects one. */
+
+.assistant-page {
+  display: grid;
+  gap: var(--space-md);
+  max-width: var(--assistant-width);
+}
+
+.assistant-intro {
+  margin: 0;
+}
+
+.assistant-card > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.assistant-card > header h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0;
+}
+
+.assistant-body {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+}
+
+.assistant-body h3 {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  color: var(--color-text);
+}
+
+.assistant-body p {
+  margin: 0;
+}
+
+/* A part of a computer's card: the model's choices */
+.assistant-section {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+/* The guide: a card that folds, its title the summary */
+.assistant-guide > summary {
+  padding: 14px var(--space-lg);
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-heading-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.assistant-guide[open] > summary {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.assistant-guide ul,
+.assistant-guide ol {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding-left: var(--space-lg);
+}
+
+.assistant-guide dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-xs) var(--space-md);
+  margin: 0;
+}
+
+.assistant-guide dt {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.assistant-guide dd {
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .assistant-guide dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The guide's pictures: our own drawings, every colour a token */
+.assistant-figure {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+}
+
+.assistant-figure svg,
+.assistant-guide-step svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* A wide drawing keeps a size it reads at; on a narrow screen it scrolls sideways in its own box, never the page */
+.assistant-figure-wide {
+  overflow-x: auto;
+}
+
+.assistant-figure-wide svg {
+  min-width: var(--assistant-figure-min);
+}
+
+.assistant-figure figcaption {
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+}
+
+.fig-box { fill: var(--color-surface); stroke: var(--color-border-hover); stroke-width: 1.5; }
+.fig-panel { fill: var(--color-canvas); stroke: var(--color-border); }
+.fig-soft { fill: var(--color-cobalt-soft); }
+.fig-navy { fill: var(--color-primary); }
+.fig-accent { fill: var(--color-accent); }
+.fig-cobalt { fill: var(--color-cobalt); }
+.fig-ready { fill: var(--assistant-on); }
+.fig-track { fill: var(--assistant-bar-track); }
+.fig-line { fill: none; stroke: var(--color-border-strong); stroke-width: 2; }
+.fig-line-out { stroke: var(--color-cobalt); }
+.fig-line-thin { fill: none; stroke: var(--color-border-hover); stroke-width: 1.5; }
+.fig-check { fill: none; stroke: var(--color-on-primary); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.fig-arrow-head { fill: var(--color-border-strong); }
+.fig-text { fill: var(--color-text); font-family: var(--font-body); }
+.fig-muted { fill: var(--color-text-muted); font-family: var(--font-body); }
+.fig-title { fill: var(--color-text); font-family: var(--font-heading); font-weight: 600; }
+.fig-mono { fill: var(--color-text); font-family: var(--font-mono); }
+.fig-on-dark { fill: var(--color-on-primary); font-family: var(--font-heading); font-weight: 600; }
+.fig-on-accent { fill: var(--color-on-accent); font-family: var(--font-heading); font-weight: 600; }
+.fig-cobalt-text { fill: var(--color-cobalt); font-family: var(--font-body); font-weight: 600; }
+.fig-good { fill: var(--assistant-on); font-family: var(--font-body); font-weight: 600; }
+.fig-busy { fill: var(--assistant-busy); font-family: var(--font-body); }
+
+/* Setting it up: a card per step, its picture on top */
+.assistant-guide .assistant-guide-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: var(--space-md);
+  padding: 0;
+  list-style: none;
+}
+
+.assistant-guide-step {
+  display: grid;
+  align-content: start;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+}
+
+.assistant-guide-step strong {
+  color: var(--color-text);
+}
+
+.assistant-guide-step p {
+  font-size: var(--text-body-sm);
+}
+
+/* What the colours mean: the page's own dots */
+.assistant-guide .assistant-legend {
+  padding: 0;
+  list-style: none;
+}
+
+.assistant-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* When something is wrong: the app's window beside what each problem means */
+.assistant-trouble {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .assistant-trouble {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A computer's state: a dot in its colour and a sentence */
+.assistant-dot {
+  flex: none;
+  width: var(--assistant-dot-size);
+  height: var(--assistant-dot-size);
+  border-radius: var(--radius-full);
+  background: var(--assistant-off);
+}
+
+.assistant-dot[data-state="Ready"] { background: var(--assistant-on); }
+.assistant-dot[data-state="Downloading"],
+.assistant-dot[data-state="Loading"],
+.assistant-dot[data-state="NoModel"] { background: var(--assistant-busy); }
+.assistant-dot[data-state="Failed"] { background: var(--assistant-failed); }
+
+.assistant-state {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.assistant-state[data-state="Failed"] {
+  color: var(--color-error);
+}
+
+.assistant-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+}
+
+.assistant-speed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--text-body-sm);
+}
+
+/* The on/off switch */
+.assistant-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.assistant-switch-track {
+  position: relative;
+  width: var(--assistant-switch-width);
+  height: var(--assistant-switch-height);
+  border-radius: var(--radius-full);
+  background: var(--assistant-off);
+  transition: background-color 0.15s;
+}
+
+.assistant-switch-track::after {
+  content: "";
+  position: absolute;
+  top: calc((var(--assistant-switch-height) - var(--assistant-knob-size)) / 2);
+  left: calc((var(--assistant-switch-height) - var(--assistant-knob-size)) / 2);
+  width: var(--assistant-knob-size);
+  height: var(--assistant-knob-size);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  transition: transform 0.15s;
+}
+
+.assistant-switch[aria-checked="true"] .assistant-switch-track {
+  background: var(--assistant-on);
+}
+
+.assistant-switch[aria-checked="true"] .assistant-switch-track::after {
+  transform: translateX(calc(var(--assistant-switch-width) - var(--assistant-switch-height)));
+}
+
+.assistant-switch:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* A download's progress */
+.assistant-bar {
+  height: var(--assistant-bar-height);
+  border-radius: var(--radius-full);
+  background: var(--assistant-bar-track);
+  overflow: hidden;
+}
+
+.assistant-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--assistant-bar);
+}
+
+/* The models offered: one row each, its button at the end */
+.assistant-models {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.assistant-model {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+}
+
+.assistant-model + .assistant-model {
+  border-top: 1px solid var(--color-border);
+}
+
+.assistant-model strong {
+  color: var(--color-text);
+}
+
+.assistant-model-note {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+}
+
+.assistant-model-mark {
+  color: var(--assistant-on);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.assistant-other {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-sm);
+}
+
+.assistant-other .field {
+  flex: 1 1 16rem;
+  margin: 0;
+}
+
+.assistant-disk summary {
+  cursor: pointer;
+  color: var(--color-text);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+}
+
+.assistant-disk .assistant-models {
+  margin-top: var(--space-sm);
+}
+
+.assistant-model-confirm {
+  grid-column: 1 / -1;
+}
+
+/* Connecting a computer: three steps */
+.assistant-steps {
+  display: grid;
+  gap: var(--space-md);
+  margin: 0;
+  padding-left: var(--space-lg);
+}
+
+.assistant-steps li > * + * {
+  margin-top: var(--space-xs);
+}
+
+.assistant-code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.assistant-code code {
+  flex: 1 1 20rem;
+  min-width: 0;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--assistant-code-bg);
+  color: var(--color-text);
+  font-size: var(--text-body-sm);
+  overflow-wrap: anywhere;
+}
+
+.assistant-card .card-actions {
+  padding: 0 var(--space-lg) var(--space-md);
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .assistant-model {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

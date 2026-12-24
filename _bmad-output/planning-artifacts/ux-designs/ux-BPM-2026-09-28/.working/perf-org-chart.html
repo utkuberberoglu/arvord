@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organizasyon · stres mock</title>
+<style>
+/* Key-screen + stress mock for the Organization screen.
+   Governed by EXPERIENCE.md: Information Architecture, Component Patterns (Chart viewport,
+   Department box, Position card, Person line, Unassigned box, Toolbar, Search),
+   State Patterns (Large organization), Interaction Primitives (pan, zoom, fit, search).
+   Deliberate deviation from key-screens.md "no JS": data is generated so render time can be
+   measured at 100 / 1000 / 3000 / 10000 people (?n=). Drag and drop is not part of this mock. */
+:root {
+  color-scheme: light;
+  --color-primary: #0e1f3d; --color-on-primary: #fff; --color-accent: #f37023;
+  --color-accent-soft: #ffdbcc; --color-cobalt: #1e3a8a;
+  --color-canvas: #f5f7fa; --color-surface: #fff; --color-border: #e2e8f0; --color-border-hover: #cbd5e1;
+  --color-text: #0e1f3d; --color-text-body: #334155; --color-text-muted: #5a6b82;
+  --font-heading: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --space-xs: 4px; --space-sm: 8px; --space-md: 16px;
+  --radius: 4px; --radius-lg: 8px;
+  --line: 1px solid var(--color-border-hover);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--color-canvas); color: var(--color-text-body); font: 13px/20px var(--font-body); }
+button, input { font: inherit; }
+
+/* Shell: sidebar + content, the page itself never scrolls */
+.shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); height: 100vh; }
+.sidebar { background: var(--color-primary); color: #fff; padding: 24px 16px; }
+.sidebar b { font: 700 22px var(--font-heading); } .sidebar b span { color: var(--color-accent); }
+.sidebar nav { margin-top: 40px; display: grid; gap: 4px; }
+.sidebar a { padding: 8px 16px; border-radius: var(--radius); color: rgba(255,255,255,.72); font-weight: 600; font-size: 14px; }
+.sidebar a.on { background: rgba(255,255,255,.1); color: #fff; box-shadow: inset 3px 0 0 var(--color-accent); }
+.content { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+
+/* Toolbar: one row, everything the screen needs */
+.toolbar { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap;
+  padding: var(--space-sm) var(--space-md); background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+.toolbar h1 { margin: 0 var(--space-sm) 0 0; font: 600 18px/26px var(--font-heading); color: var(--color-text); }
+.muted { color: var(--color-text-muted); font-size: 12px; }
+.spacer { flex: 1; }
+.search { display: flex; align-items: center; gap: var(--space-xs); }
+.search input { width: 220px; height: 30px; padding: 0 var(--space-sm); border: 1px solid var(--color-border-hover); border-radius: var(--radius); background: #fff; }
+.search input:focus-visible { outline: 1.5px solid var(--color-primary); outline-offset: 0; }
+.btn { height: 30px; padding: 0 10px; border: 1px solid var(--color-border-hover); border-radius: var(--radius);
+  background: #fff; color: var(--color-text); font-weight: 600; font-size: 12px; cursor: pointer; }
+.btn:hover { border-color: var(--color-primary); }
+.group { display: inline-flex; } .group .btn { border-radius: 0; margin-left: -1px; }
+.group .btn:first-child { border-radius: var(--radius) 0 0 var(--radius); margin-left: 0; }
+.group .btn:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+.zoom-label { min-width: 48px; }
+.perf { font-weight: 700; color: var(--color-cobalt); }
+
+/* Chart viewport: takes all remaining height, scrolls and pans inside itself */
+.viewport { flex: 1; min-height: 0; overflow: auto; cursor: grab; }
+.viewport.is-panning { cursor: grabbing; user-select: none; }
+.canvas { display: inline-flex; align-items: flex-start; gap: var(--space-md); padding: var(--space-md); min-width: 100%; }
+.canvas > .tree:first-child { margin-left: auto; } .canvas > .tree:last-child { margin-right: auto; }
+
+/* Trees: horizontal fan-out, leaf children stacked vertically to keep width small */
+.tree, .tree-children, .tree-stack { margin: 0; padding: 0; list-style: none; }
+.tree, .tree-children { display: flex; justify-content: center; }
+.tree-item { position: relative; display: flex; flex-direction: column; align-items: center; }
+.tree-children { position: relative; padding-top: 12px; }
+.tree-children::before { content: ""; position: absolute; top: 0; left: 50%; height: 12px; border-left: var(--line); }
+.tree-children > .tree-item { padding: 12px 4px 0; }
+.tree-children > .tree-item::before, .tree-children > .tree-item::after {
+  content: ""; position: absolute; top: 0; right: 50%; width: 50%; height: 12px; border-top: var(--line); }
+.tree-children > .tree-item::after { right: auto; left: 50%; border-left: var(--line); }
+.tree-children > .tree-item:only-child { padding-top: 0; }
+.tree-children > .tree-item:only-child::before, .tree-children > .tree-item:only-child::after { display: none; }
+.tree-children > .tree-item:first-child::before, .tree-children > .tree-item:last-child::after { border: 0; }
+.tree-children > .tree-item:last-child::before { border-right: var(--line); }
+.tree-stack { align-self: stretch; padding-left: 12px; }
+.tree-stack > .tree-item { align-items: flex-start; padding-top: 6px; }
+.tree-stack > .tree-item::before { content: ""; position: absolute; left: -6px; top: 0; bottom: 0; border-left: var(--line); }
+.tree-stack > .tree-item:last-child::before { bottom: auto; height: 18px; }
+.tree-stack > .tree-item::after { content: ""; position: absolute; left: -6px; top: 18px; width: 6px; border-top: var(--line); }
+
+/* Department box: light, no shadow */
+.dept { background: var(--color-canvas); border: 1px solid var(--color-border-hover); border-radius: var(--radius-lg); }
+.dept-head { display: flex; align-items: baseline; gap: var(--space-sm); padding: 4px var(--space-sm);
+  background: var(--color-primary); color: #fff; border-radius: var(--radius-lg) var(--radius-lg) 0 0; cursor: pointer; }
+.dept-head strong { font: 600 13px/20px var(--font-heading); white-space: nowrap; }
+.dept-head span { color: rgba(255,255,255,.72); font-size: 11px; white-space: nowrap; }
+.dept-body { display: flex; justify-content: center; align-items: flex-start; gap: var(--space-sm); padding: var(--space-sm); }
+
+/* Position card: fixed width, 1px border, people as plain lines */
+.card { width: 168px; background: #fff; border: 1px solid var(--color-border); border-top: 2px solid var(--color-cobalt);
+  border-radius: var(--radius); padding: 4px 8px 6px; }
+.card-name { display: block; font: 600 12px/18px var(--font-heading); color: var(--color-text); cursor: pointer;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-up { display: block; font-size: 11px; line-height: 14px; color: var(--color-text-muted); }
+.people { margin: 2px 0 0; padding: 0; list-style: none; }
+.people li { font-size: 12px; line-height: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.people li:hover, .card-name:hover { color: var(--color-cobalt); text-decoration: underline; }
+.vacant { color: var(--color-text-muted); font-size: 12px; font-style: italic; }
+.unassigned .dept-head { background: var(--color-text-muted); }
+
+/* Search */
+.is-match { background: var(--color-accent-soft); border-radius: 2px; }
+.is-current { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar"><b>BPM<span>.</span></b>
+    <nav><a>Anasayfa</a><a class="on">Organizasyon</a><a>Süreçler</a></nav>
+  </aside>
+  <div class="content">
+    <div class="toolbar">
+      <h1>Organizasyon</h1>
+      <span class="muted" id="counts"></span>
+      <label class="search"><input id="q" type="search" placeholder="Kişi, pozisyon, departman ara" autocomplete="off"><span class="muted" id="hits"></span></label>
+      <span class="spacer"></span>
+      <button class="btn" type="button">+ Departman</button>
+      <button class="btn" type="button">+ Pozisyon</button>
+      <button class="btn" type="button">+ Kişi</button>
+      <span class="group">
+        <button class="btn" type="button" id="zoom-out" aria-label="Uzaklaştır">−</button>
+        <button class="btn zoom-label" type="button" id="zoom-reset" title="%100'e dön">100%</button>
+        <button class="btn" type="button" id="zoom-in" aria-label="Yakınlaştır">+</button>
+        <button class="btn" type="button" id="zoom-fit">Sığdır</button>
+      </span>
+    </div>
+    <div class="toolbar" style="padding-block:4px">
+      <span class="muted">Stres testi:</span>
+      <a href="?n=100">100</a> · <a href="?n=1000">1000</a> · <a href="?n=3000">3000</a> · <a href="?n=10000">10000</a> kişi
+      <span class="spacer"></span><span class="perf" id="perf"></span>
+    </div>
+    <div class="viewport" id="viewport"><div class="canvas" id="canvas"></div></div>
+  </div>
+</div>
+<script>
+// ---- Fake data shaped like OrganizationDto -------------------------------------------------
+const N = Math.max(1, Number(new URLSearchParams(location.search).get("n")) || 1000);
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const pick = (a) => a[Math.floor(rnd() * a.length)];
+const FIRST = ["Ayşe","Mehmet","Zeynep","Can","Elif","Burak","Selin","Emre","Deniz","Umut","Yavuz","Ece","Kerem","Derya","Onur","Gizem","Serkan","Pınar","Tolga","Nazlı"];
+const LAST = ["Yılmaz","Kaya","Demir","Şahin","Çelik","Yıldız","Aydın","Öztürk","Arslan","Doğan","Kılıç","Aslan","Koç","Kurt","Özdemir"];
+const DEPTS = ["Yazılım","İnsan Kaynakları","Finans","Satış","Pazarlama","Operasyon","Hukuk","Satın Alma","Lojistik","Müşteri Hizmetleri"];
+const ROLES = ["Uzman","Kıdemli Uzman","Analist","Geliştirici","Asistan","Temsilci"];
+
+const scale = Math.max(1, Math.round(N / 1000 * 36));        // ~37 departments per 1000 people
+const departments = [{ id: "d0", name: "Genel Müdürlük", parent: null }];
+const topCount = Math.min(10, Math.max(3, Math.round(Math.sqrt(scale))));
+for (let i = 0; i < topCount; i++) departments.push({ id: "d" + departments.length, name: DEPTS[i % DEPTS.length], parent: "d0" });
+while (departments.length < scale + 1) {
+  const parent = departments[1 + Math.floor(rnd() * topCount)];
+  departments.push({ id: "d" + departments.length, name: parent.name + " " + (departments.length), parent: parent.id });
+}
+const positions = []; const leaves = [];
+for (const d of departments) {
+  const head = { id: "p" + positions.length, name: d.parent ? d.name + " Müdürü" : "Genel Müdür", dept: d.id, manager: null };
+  positions.push(head);
+  const leads = 1 + Math.floor(rnd() * 2);
+  for (let l = 0; l < leads; l++) {
+    const lead = { id: "p" + positions.length, name: "Takım Lideri " + (l + 1), dept: d.id, manager: head.id };
+    positions.push(lead);
+    const kids = 1 + Math.floor(rnd() * 3);
+    for (let k = 0; k < kids; k++) { const p = { id: "p" + positions.length, name: pick(ROLES), dept: d.id, manager: lead.id }; positions.push(p); leaves.push(p); }
+  }
+}
+const users = [];
+for (const p of positions) if (!leaves.includes(p)) users.push({ id: "u" + users.length, name: pick(FIRST) + " " + pick(LAST), pos: p.id });
+const unassignedCount = Math.round(N * 0.015);
+while (users.length < N) users.push({ id: "u" + users.length, name: pick(FIRST) + " " + pick(LAST), pos: users.length > N - unassignedCount ? null : pick(leaves).id });
+
+// ---- Rendering (same structure the real <bpm-org-chart> will use) ---------------------------
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const groupBy = (items, key) => { const m = new Map(); for (const i of items) { const k = key(i); (m.get(k) ?? m.set(k, []).get(k)).push(i); } return m; };
+
+function forest(items, idOf, parentOf, draw) {
+  const ids = new Set(items.map(idOf));
+  const children = groupBy(items, (i) => (ids.has(parentOf(i)) ? parentOf(i) : ""));
+  const drawn = new Set();
+  const branch = (item) => {
+    drawn.add(idOf(item));
+    const li = el("li", "tree-item"); li.append(draw(item));
+    const kids = (children.get(idOf(item)) ?? []).filter((k) => !drawn.has(idOf(k)));
+    if (kids.length > 0) {
+      // Leaf siblings stack vertically: the chart grows down, not sideways.
+      const stack = kids.every((k) => !(children.get(idOf(k)) ?? []).length);
+      const ul = el("ul", stack ? "tree-stack" : "tree-children"); ul.append(...kids.map(branch)); li.append(ul);
+      if (stack) li.style.alignItems = "flex-start";
+    }
+    return li;
+  };
+  const trees = [];
+  for (const item of [...(children.get("") ?? []), ...items]) {
+    if (drawn.has(idOf(item))) continue;
+    const ul = el("ul", "tree"); ul.append(branch(item)); trees.push(ul);
+  }
+  return trees;
+}
+
+function render() {
+  const t0 = performance.now();
+  const posByDept = groupBy(positions, (p) => p.dept);
+  const usersByPos = groupBy(users, (u) => u.pos ?? "");
+  const posById = new Map(positions.map((p) => [p.id, p]));
+  const countByDept = new Map();
+  for (const u of users) if (u.pos) { const d = posById.get(u.pos).dept; countByDept.set(d, (countByDept.get(d) ?? 0) + 1); }
+
+  const card = (p) => {
+    const c = el("div", "card");
+    c.append(el("span", "card-name", p.name));
+    const m = posById.get(p.manager);
+    if (m && m.dept !== p.dept) c.append(el("span", "card-up", "↑ " + m.name));
+    const people = usersByPos.get(p.id) ?? [];
+    if (people.length === 0) c.append(el("span", "vacant", "Boş"));
+    else { const ul = el("ul", "people"); for (const u of people) ul.append(el("li", null, u.name)); c.append(ul); }
+    return c;
+  };
+  const box = (d) => {
+    const b = el("section", "dept");
+    const h = el("header", "dept-head"); h.append(el("strong", null, d.name), el("span", null, (countByDept.get(d.id) ?? 0) + " kişi"));
+    const body = el("div", "dept-body");
+    body.append(...forest(posByDept.get(d.id) ?? [], (p) => p.id, (p) => p.manager ?? "", card));
+    b.append(h, body); return b;
+  };
+  const unassigned = () => {
+    const b = el("section", "dept unassigned");
+    const people = usersByPos.get("") ?? [];
+    const h = el("header", "dept-head"); h.append(el("strong", null, "Atanmamış"), el("span", null, people.length + " kişi"));
+    const body = el("div", "dept-body"); const c = el("div", "card"); const ul = el("ul", "people");
+    for (const u of people) ul.append(el("li", null, u.name));
+    c.append(people.length ? ul : el("span", "vacant", "Herkes bir pozisyonda")); body.append(c); b.append(h, body);
+    const t = el("ul", "tree"); const li = el("li", "tree-item"); li.append(b); t.append(li); return t;
+  };
+
+  const frag = document.createDocumentFragment();
+  frag.append(...forest(departments, (d) => d.id, (d) => d.parent ?? "", box), unassigned());
+  canvas.replaceChildren(frag);
+  void canvas.offsetHeight;                       // force style + layout
+  const t1 = performance.now();
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const t2 = performance.now();
+    perf.textContent = `DOM+yerleşim ${Math.round(t1 - t0)} ms · ekranda ${Math.round(t2 - t0)} ms · ${document.getElementsByTagName("*").length} eleman`;
+    indexSearch();
+  }));
+  counts.textContent = `${departments.length} departman · ${positions.length} pozisyon · ${users.length} kişi`;
+}
+
+// ---- Zoom (CSS zoom keeps scrollbars and hit-testing correct) --------------------------------
+let zoom = 1;
+function setZoom(z, anchor) {
+  const old = zoom; zoom = Math.min(2, Math.max(0.1, Math.round(z * 100) / 100));
+  const ax = anchor?.x ?? viewport.clientWidth / 2, ay = anchor?.y ?? viewport.clientHeight / 2;
+  const cx = (viewport.scrollLeft + ax) / old, cy = (viewport.scrollTop + ay) / old;
+  canvas.style.zoom = zoom;
+  viewport.scrollLeft = cx * zoom - ax; viewport.scrollTop = cy * zoom - ay;
+  document.getElementById("zoom-reset").textContent = Math.round(zoom * 100) + "%";
+}
+document.getElementById("zoom-in").onclick = () => setZoom(zoom * 1.25);
+document.getElementById("zoom-out").onclick = () => setZoom(zoom / 1.25);
+document.getElementById("zoom-reset").onclick = () => setZoom(1);
+document.getElementById("zoom-fit").onclick = () => {
+  const w = canvas.scrollWidth / zoom, h = canvas.scrollHeight / zoom;
+  setZoom(Math.min(1, viewport.clientWidth / w, viewport.clientHeight / h)); viewport.scrollTo(0, 0);
+};
+viewport.addEventListener("wheel", (e) => {
+  if (!e.ctrlKey) return;                         // plain wheel scrolls; Ctrl+wheel (and pinch) zooms
+  e.preventDefault();
+  const r = viewport.getBoundingClientRect();
+  setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1), { x: e.clientX - r.left, y: e.clientY - r.top });
+}, { passive: false });
+
+// ---- Pan by dragging empty space --------------------------------------------------------------
+let pan = null;
+viewport.addEventListener("pointerdown", (e) => {
+  if (e.button !== 0 || e.target.closest(".card, .dept-head, .people li")) return;
+  pan = { x: e.clientX, y: e.clientY, l: viewport.scrollLeft, t: viewport.scrollTop };
+  viewport.setPointerCapture(e.pointerId); viewport.classList.add("is-panning");
+});
+viewport.addEventListener("pointermove", (e) => {
+  if (!pan) return;
+  viewport.scrollLeft = pan.l - (e.clientX - pan.x); viewport.scrollTop = pan.t - (e.clientY - pan.y);
+});
+const endPan = () => { pan = null; viewport.classList.remove("is-panning"); };
+viewport.addEventListener("pointerup", endPan); viewport.addEventListener("pointercancel", endPan);
+
+// ---- Search ------------------------------------------------------------------------------------
+let index = [], hitsList = [], current = -1;
+const norm = (s) => s.toLocaleLowerCase("tr-TR");
+function indexSearch() { index = [...canvas.querySelectorAll(".card-name, .dept-head strong, .people li")].map((e) => [e, norm(e.textContent)]); }
+function runSearch() {
+  for (const e of hitsList) e.classList.remove("is-match", "is-current");
+  const q = norm(document.getElementById("q").value.trim());
+  hitsList = q.length < 2 ? [] : index.filter(([, t]) => t.includes(q)).map(([e]) => e);
+  for (const e of hitsList) e.classList.add("is-match");
+  current = -1; next();
+}
+function next() {
+  hits.textContent = hitsList.length ? "" : (document.getElementById("q").value.trim().length >= 2 ? "Bulunamadı" : "");
+  if (!hitsList.length) return;
+  hitsList[current]?.classList.remove("is-current");
+  current = (current + 1) % hitsList.length;
+  const e = hitsList[current]; e.classList.add("is-current");
+  e.scrollIntoView({ block: "center", inline: "center" });
+  hits.textContent = `${current + 1}/${hitsList.length}`;
+}
+let timer; const q = document.getElementById("q");
+q.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(runSearch, 150); });
+q.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); next(); } });
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+// The company the app is built for. release/build-mobile.sh rewrites this in its temporary copy from
+// Mobile/company/company.json (with the bundle ids, the Apple team and the keychain group); these are a plain run's.
+BPM_APP_NAME = BPM
+BPM_KEYCHAIN_GROUP =

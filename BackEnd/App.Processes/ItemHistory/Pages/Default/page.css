@@ -1,0 +1,10 @@
+@import url("/processes/styles/Inventory/trade.css");
+
+/* Item history: plain words and signs, no colours (EXPERIENCE.md "Item history"). The quantity and "Ready after" are words in
+   the item's unit ("+20", "31.250"), lined up as the numbers are, their headings over them. */
+.bpm-page-root bpm-tree :is(td[data-col="Quantity"], td[data-col="ReadyAfter"]),
+.bpm-page-root bpm-tree thead th:is(:nth-child(4), :nth-child(5)) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

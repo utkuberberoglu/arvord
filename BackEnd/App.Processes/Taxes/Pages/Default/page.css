@@ -1,0 +1,16 @@
+@import url("/processes/styles/Inventory/trade.css");
+
+/* Taxes: the list and the dialog it edits, as Warehouses (DESIGN.md "The record": the tax dialog is its small form). Every piece
+   is the product's; these only place them. */
+
+/* "New tax" at the end of the Find row, level with the search box. */
+.bpm-page-root [data-new-tax-cell] {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+/* Which tax a row's Edit opened: carried by the page's address, never typed. */
+.bpm-page-root bpm-field[name="Tax"] {
+  display: none;
+}

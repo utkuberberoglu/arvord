@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Process code: forms, path conditions, action handlers, pages (README decisions 2 and 8).
+       Owned by the team that installs the product: product updates never write here. The build rules are the
+       product's (../Processes.targets); this file only imports them, so it never has to change.
+       Process code references App.Sdk only - never App.Application, App.Domain or App.Persistence. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <Import Project="..\Processes.targets" />
+
+</Project>

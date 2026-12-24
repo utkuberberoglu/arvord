@@ -1,0 +1,54 @@
+<section class="bpm-section" data-bpm-section="" data-columns="4" id="company">
+  <div class="bpm-grid">
+    <bpm-field name="CompanyCode"></bpm-field>
+    <bpm-field name="OpenedCompany"></bpm-field>
+    <bpm-field name="CompanyName" data-span="2"></bpm-field>
+    <bpm-field name="Owner"></bpm-field>
+    <bpm-field name="Phone"></bpm-field>
+    <bpm-field name="Email"></bpm-field>
+    <bpm-field name="Customer"></bpm-field>
+    <bpm-field name="Supplier"></bpm-field>
+    <bpm-field name="OwnCompany"></bpm-field>
+  </div>
+</section>
+<section class="bpm-section" data-bpm-section="" data-columns="1" data-collapsible="closed" id="company-contacts">
+  <h2 class="bpm-section-title">Contacts</h2>
+  <div class="bpm-grid">
+    <bpm-field name="Contacts"></bpm-field>
+  </div>
+</section>
+<section class="bpm-section" data-bpm-section="" data-columns="1" data-collapsible="closed" id="company-addresses">
+  <h2 class="bpm-section-title">Addresses</h2>
+  <div class="bpm-grid">
+    <bpm-field name="Addresses"></bpm-field>
+  </div>
+</section>
+<section class="bpm-section" data-bpm-section="" data-columns="4" data-collapsible="closed" id="company-terms">
+  <h2 class="bpm-section-title">Terms and prices</h2>
+  <div class="bpm-grid">
+    <bpm-field name="PaymentDays"></bpm-field>
+    <bpm-field name="PriceList"></bpm-field>
+  </div>
+</section>
+<section class="bpm-section" data-bpm-section="" data-columns="4" data-collapsible="closed" id="company-registration">
+  <h2 class="bpm-section-title">Registration and group</h2>
+  <div class="bpm-grid">
+    <bpm-field name="TaxNumber"></bpm-field>
+    <bpm-field name="TaxOffice"></bpm-field>
+    <bpm-field name="Website"></bpm-field>
+    <bpm-field name="ParentCompany"></bpm-field>
+  </div>
+</section>
+<div data-company-remove="" hidden>
+  <hr class="bpm-divider">
+  <label class="field bpm-local is-check"><span>Remove from use</span><input type="checkbox" name="company-remove-from-use"></label>
+  <p class="bpm-text" data-remove-problem="" hidden></p>
+  <div class="confirm-bar" data-remove-confirm="" hidden>
+    <p data-remove-text=""></p>
+    <div class="confirm-actions">
+      <button type="button" class="btn-secondary" data-remove-keep="">Keep it in use</button>
+      <button type="button" class="btn-danger" data-remove-yes="">Remove from use</button>
+    </div>
+  </div>
+  <bpm-field name="RemoveFromUse"></bpm-field>
+</div>

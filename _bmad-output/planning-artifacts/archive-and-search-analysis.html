@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arşiv ve arama analizi</title>
+<style>
+  :root { color-scheme: light; --navy:#0e1f3d; --cobalt:#1e40af; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; --bg:#f4f6fa; --surface:#fff; --ok:#047857; --ok-bg:#ecfdf5; --warn:#b45309; --warn-bg:#fef3c7; --bad:#b91c1c; --bad-bg:#fef2f2; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, "Segoe UI", sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { color: var(--navy); margin: 0 0 4px; font-size: 26px; }
+  h2 { color: var(--navy); margin: 32px 0 8px; font-size: 20px; border-bottom: 2px solid var(--border); padding-bottom: 4px; }
+  h3 { color: var(--navy); margin: 18px 0 6px; font-size: 16px; }
+  .meta { color: var(--muted); margin: 0 0 16px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin: 10px 0; }
+  .verdict { border-left: 4px solid var(--cobalt); }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); margin: 8px 0; font-size: 14px; }
+  th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f8fafc; color: var(--navy); }
+  .ok { color: var(--ok); background: var(--ok-bg); }
+  .warn { color: var(--warn); background: var(--warn-bg); }
+  .bad { color: var(--bad); background: var(--bad-bg); }
+  code, pre { font-family: Consolas, monospace; font-size: 13px; }
+  pre { background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 10px; overflow-x: auto; }
+  ul { margin: 6px 0; }
+  a { color: var(--cobalt); }
+</style>
+</head>
+<body>
+<main>
+<h1>Bitmiş süreçler: saklama, talep numarası, arama — kararlar</h1>
+<p class="meta">BPM · 2026-10-03 · Analiz + savcı (adversarial) incelemesinden çıkan kararlar. Ayrıntılı analiz en altta, kapalı.</p>
+
+<h2>Yapacağız</h2>
+<table>
+<tr><th>#</th><th>Karar</th><th>Neden</th></tr>
+<tr><td>1</td><td><b>Okuma yetkisi tek kural:</b> bir talebi talep eden, adımlarında işlem yapan/atanan kişiler ve admin görür. Görev ve akış okuma uçları bu kuraldan geçer.</td><td>Bugün <code>GET api/Tasks/{id}</code> yetki denetlemiyor; arama bu açığı büyütürdü.</td></tr>
+<tr><td>2</td><td><b>Bitmiş talebe yazma yasak:</b> iskele CRUD uçları Completed/Cancelled talebin ve adımlarının güncellenmesini/silinmesini reddeder.</td><td>Değişmezlik yalnız motora bağlıydı.</td></tr>
+<tr><td>3</td><td><b>Talep numarası:</b> <code>WorkflowInstances.RequestNumber BIGINT</code>, tekil, SEQUENCE'tan; mevcut talepler açılış sırasıyla numaralanır. Her sayfada görünür, numarayla arama anında. Id GUID kalır.</td><td>İnsanın okuduğu, söylediği numara; SQL Server ve PostgreSQL'de aynı.</td></tr>
+<tr><td>4</td><td><b>Sürüm tablosu (DB):</b> süreç yayınlanınca bir satır — sayfa iskeleti (<code>page.html</code>), CSS, JS, alan tanımları (GUID → etiket, tip), adım modları. Talep, başladığı sürümü taşır. HTML talep başına değil, <b>sürüm başına</b> saklanır.</td><td>Sayfa ileride aynen yeniden kurulabilsin; maliyeti ihmal edilebilir (aşağıda).</td></tr>
+<tr><td>5</td><td><b>Adım değerleri:</b> adım kapanınca <code>WorkflowSteps.Values</code> — JSON, alan GUID'i → değer (yalnız o adımda görünen alanlar). Yorum burada ve aramada <b>yok</b>.</td><td>Hangi değerin hangi alanda olduğu belli; sayfa = sürümün HTML'i + alan tanımları + bu JSON.</td></tr>
+<tr><td>5b</td><td><b>Arama aynı satırda, ayrı tablo yok:</b> PostgreSQL'de <code>Values</code>'dan oluşturulan <code>tsvector</code> kolonu (<code>jsonb_to_tsvector('turkish', Values, '["string","numeric"]')</code>) + GIN dizini; SQL Server'da motorun JSON'la birlikte yazdığı türetilmiş <code>SearchText</code> (yalnız değerler, Türkçe küçük harf) + tam metin dizini. Bulunan satırda hangi alanın eşleştiği JSON'dan okunur. Sonuçlar okuma kuralıyla süzülür; <code>IArchiveSearch</code> arayüzü.</td><td>Dizin (ters dizin) kelimeden satıra gider; milyonlarca satırda milisaniyeler. Kayıt ve dizin aynı yerde, tek kaynak <code>Values</code>.</td></tr>
+<tr><td>6</td><td><b>Desteklenen en düşük platform:</b> SQL Server 2025 Express (tam metin dahil, 50 GB) ya da PostgreSQL. Milyon ölçek: PostgreSQL ya da SQL Server Standard.</td><td>2022 Express'te tam metin yok, 10 GB sınır; PostgreSQL'de sınır ve lisans yok.</td></tr>
+<tr><td>7</td><td><b>Ekler (gelince):</b> veritabanı dışında, içerik özetiyle adlanan ve üzerine yazılamayan depo; DB'de üst bilgi + özet + çıkarılmış metin; iki depo birlikte yedeklenir.</td><td>Milyon ölçekte ekler TB'lar eder.</td></tr>
+<tr><td>8</td><td><b>KVKK "unut" işlemi:</b> kişisel alanları maskeler; kaydı, arama metnini ve ekleri birlikte kapsar.</td><td>Değişmezlik ile silme hakkı çelişkisi.</td></tr>
+<tr><td>9</td><td><b>PostgreSQL'e hazırlık:</b> yeni ham SQL yazılmaz (yazılırsa lehçe arayüzünden); mevcut 4 dosya dokunulduğunda taşınır.</td><td>Geçişi bugünden ucuzlatmak.</td></tr>
+</table>
+
+<h2>Yapmayacağız</h2>
+<ul>
+  <li>Sayfanın çizilmiş HTML kopyasını saklamak (milyon talepte ~120 GB; tasarım + değer + alan tanımı yeter).</li>
+  <li>Ayrı arşiv kopya tabloları (kayıt yerinde kalır, tekrar yok).</li>
+  <li>Adım değerlerini "yalnız değişenler" olarak saklamak (paralel kollarda taban belirsiz).</li>
+  <li>Ayrı arama metni tablosu ya da her alan için satır (EAV): aynı veri iki kez, milyon talepte ~80 milyon satır; JSON hem küçük hem hızlı.</li>
+  <li>Yorumu aramaya katmak.</li>
+  <li>Talep başına HTML kopyası (sürüm başına yeter).</li>
+  <li>BaseX ve şimdilik OpenSearch (ayrı sunucu, ikinci kopya); <code>LIKE</code> ile arama geri dönüşü.</li>
+  <li>Yıl önekli ya da boşluksuz numara (gerek yok; SEQUENCE atlayabilir).</li>
+</ul>
+
+
+<h2>Veritabanı maliyeti</h2>
+<p class="meta">Varsayım: sayfada 20 alan, değer ortalama 20 karakter, talep başına 4 adım, sürüm başına ~35 KB (HTML + CSS + JS + tanımlar). Sayılar tahmindir; gerçek süreçle ölçülecek.</p>
+<table>
+<tr><th>Kalem</th><th>Adım (sayfa) başına</th><th>10 bin talep</th><th>1 milyon talep (4 milyon sayfa)</th></tr>
+<tr><td>Adım değerleri JSON (PostgreSQL, UTF-8)</td><td>~1,2 KB</td><td>~50 MB</td><td>~4,8 GB</td></tr>
+<tr><td>+ arama kolonu ve GIN dizini (PostgreSQL)</td><td>~0,8–1 KB</td><td>~40 MB</td><td>~3–4 GB</td></tr>
+<tr><td><b>PostgreSQL toplam</b></td><td></td><td class="ok">~0,1 GB</td><td class="ok">~8–9 GB</td></tr>
+<tr><td>Adım değerleri JSON (SQL Server, NVARCHAR = 2 bayt/karakter)</td><td>~2,8 KB</td><td>~110 MB</td><td>~11 GB</td></tr>
+<tr><td>+ <code>SearchText</code> ve tam metin dizini (SQL Server)</td><td>~1,3 KB</td><td>~50 MB</td><td>~5 GB</td></tr>
+<tr><td><b>SQL Server toplam</b></td><td></td><td class="ok">~0,2 GB</td><td class="warn">~16 GB — 2022 Express (10 GB) sığmaz; 2025 Express (50 GB) sığar ama ~1,4 GB bellekle yavaş</td></tr>
+<tr><td>Sürüm tablosu (100 süreç × 10 sürüm)</td><td>—</td><td colspan="2">~35 MB (talep sayısından bağımsız)</td></tr>
+<tr><td><i>Karşılaştırma:</i> talep başına HTML kopyası</td><td>~30 KB</td><td>~1,2 GB</td><td class="bad">~120 GB</td></tr>
+<tr><td><i>Karşılaştırma:</i> alan başına satır (EAV)</td><td>20 satır</td><td>~0,3 GB</td><td class="bad">~80 milyon satır, ~15–20 GB</td></tr>
+</table>
+<p><b>Sonuç:</b> binlerce talepte iki veritabanı da rahat. Milyonlarda kayıt ve dizin ~8–16 GB; PostgreSQL yarı boyutta, lisans ve bellek sınırı yok.
+Tam metin dizini on milyonlarca satıra kadar milisaniyelerle çalışır; ötesinde ya da yazım hatası toleransı gerekirse ayrı bir arama motoru (OpenSearch) aynı <code>Values</code>'dan beslenir.</p>
+<p class="meta">Kaynaklar:
+<a href="https://www.npgsql.org/efcore/mapping/full-text-search.html">Npgsql — Full Text Search (jsonb_to_tsvector, oluşturulan kolon)</a> ·
+<a href="https://pganalyze.com/blog/gin-index">GIN dizinleri</a> ·
+<a href="https://mydba.dev/blog/postgres-full-text-search-tsvector-gin">Postgres tam metin: gerçek sınırlar</a> ·
+<a href="https://www.enterprisedb.com/blog/full-text-search-postgresql-83">PostgreSQL tam metin performansı</a> ·
+<a href="https://docs.evolveum.com/midpoint/projects/midscale/design/repo/repository-json-vs-eav/">JSONB ve EAV karşılaştırması</a> ·
+<a href="https://www.cybertec-postgresql.com/en/entity-attribute-value-eav-design-in-postgresql-dont-do-it/">EAV: yapmayın</a> ·
+<a href="https://learn.microsoft.com/en-us/sql/relational-databases/json/store-json-documents-in-sql-tables?view=sql-server-ver17">SQL Server: JSON belgelerini saklama</a> ·
+<a href="https://bertwagner.com/category/sql/development/json.html">SQL Server JSON + tam metin dizini</a></p>
+
+<h2>Sıra</h2>
+<ol>
+  <li>Okuma yetkisi + bitmiş talebe yazma yasağı (1, 2).</li>
+  <li>Talep numarası (3).</li>
+  <li>Sürüm tablosu ve adım değerleri (4, 5).</li>
+  <li>Arama: dizin ve ekran (5b, 6).</li>
+  <li>Ekler (7), KVKK (8), PostgreSQL (9).</li>
+</ol>
+
+<h2>Açık sorular</h2>
+<ul>
+  <li>Müşterilere önerilecek veritabanı: SQL Server 2025 Express mi, PostgreSQL mi?</li>
+  <li>Ek boyutu ve saklama süresi.</li>
+</ul>
+
+<details style="margin-top:32px">
+<summary style="cursor:pointer;color:var(--muted)">Ayrıntılı analiz (önceki sürüm, değiştirilmedi)</summary>
+
+<h1>Tamamlanmış süreçler: nerede saklanmalı, nasıl aranmalı?</h1>
+<p class="meta">BPM · analiz · 2026-10-03 · Hazırlayan: Claude (kullanıcı isteği: "bitmiş süreçler nerede tutulmalı, eski süreçlerde kelimeyle arama, BaseX?")</p>
+
+<div class="card verdict">
+  <b>Kısa cevap.</b> Kaydın asıl yeri (system of record) <b>SQL Server</b> olmalı: süreç tamamlandığında, motorun aynı
+  transaction'ında, değişmez bir <b>arşiv kaydı</b> yazılır (o anki form değerleri, adım adım kim/ne/ne zaman, sayfanın o
+  anki çizilmiş hali, belgeler). Arama, bir arayüzün (<code>IArchiveSearch</code>) arkasında <b>ilk önce SQL Server Full-Text
+  Search</b> ile yapılır; çıkarılmış metin tek bir tabloda tutulduğu için ileride Lucene.NET ya da OpenSearch'e geçmek
+  kayıt modelini değiştirmez. <b>BaseX önerilmez</b>: güçlü bir XML/tam metin motoru ama ayrı bir Java sunucusu, verinin ve
+  yetkinin ikinci bir kopyası demek; bu ürünün verisi ilişkisel + JSON.
+</div>
+
+<h2>1. Bugünkü durum (koddan)</h2>
+<table>
+<tr><th>Ne</th><th>Nerede</th><th>Sorun</th></tr>
+<tr><td>Sayfa tasarımı (HTML/CSS/JS)</td><td>Dosya: <code>App.Processes/&lt;Süreç&gt;/Pages/…</code></td><td>Tüm talepler paylaşır; tasarım değişince eski talepler de yeni tasarımla çizilir.</td></tr>
+<tr><td>Form değerleri</td><td><code>WorkflowInstances.FormData</code> (alan GUID'i → JSON)</td><td>Yalnız <b>bugünkü</b> değer; adım kapanırkenki değer tutulmaz.</td></tr>
+<tr><td>Aksiyon / yorum</td><td><code>WorkflowStepActions</code>, <code>WorkflowSteps.Comment</code></td><td>Kalıcı, ama sayfanın o anki hali yok.</td></tr>
+<tr><td>Sürecin iş verisi</td><td><code>process.&lt;Süreç&gt;_&lt;Tablo&gt;</code></td><td>Arşivle ilgisi yok; canlı veri.</td></tr>
+<tr><td>Belgeler (ek)</td><td>Henüz yok</td><td>Arama "belgelerde geçen kelime" diyorsa ek altyapısı gerekecek.</td></tr>
+<tr><td>Tam metin arama</td><td>Yok</td><td>Geliştirme sunucusu: <b>SQL Server 2022 Express 16.0</b>, <code>IsFullTextInstalled = 0</code> (kontrol edildi).</td></tr>
+</table>
+
+<h2>2. Gereksinimler</h2>
+<ul>
+  <li><b>G1 Değişmezlik:</b> tamamlanan süreç "o gün nasılsa öyle" kalmalı; tasarım ve ileride gelecek sürümler eski kaydı değiştirmemeli.</li>
+  <li><b>G2 Arama:</b> eski süreçlerde kelimeyle arama: alan değerleri, sayfadaki metin, yorumlar, süreç/adım adları, ekli belgeler (PDF, DOCX…). Sonuç: hangi süreç, hangi sayfa/adım, hangi belge.</li>
+  <li><b>G3 Yetki:</b> kullanıcı yalnız görmeye yetkili olduğu süreçleri bulmalı (arama sonucu da veri sızdırmamalı).</li>
+  <li><b>G4 Kurulum:</b> ürünü müşterinin geliştirici ekibi kendi şirketine kurar; ek sunucu ve bakım yükü az olmalı (README karar 8: kararlılık).</li>
+  <li><b>G5 Türkçe:</b> "izin / izinler / iznim", "İ/ı" büyük-küçük harf eşleşmesi.</li>
+  <li><b>G6 Sürüm:</b> kayıt, hangi tasarım sürümüyle çalıştığını taşımalı (sürümleme sonra eklenecek).</li>
+  <li><b>G7 Ölçek:</b> yıllarca birikir; yüzlerce süreç; ekler büyüyebilir.</li>
+</ul>
+
+<h2>3. İki ayrı karar: kaydın yeri ve arama motoru</h2>
+<p>Bunları ayırmak önemli: <b>kayıt</b> tek ve değişmez olmalı (SSOT); <b>arama dizini</b> o kayıttan türetilir, silinip yeniden kurulabilir. Arama motoru değişse kayıt değişmez.</p>
+
+<h3>3a. Kaydın yeri</h3>
+<table>
+<tr><th>Seçenek</th><th>Artı</th><th>Eksi</th><th>Değerlendirme</th></tr>
+<tr><td><b>SQL Server, aynı DB, ayrı şema (<code>archive</code>)</b></td><td>Motorla aynı transaction (tamamlanma ile arşiv ya hep ya hiç); tek yedek; yetki SQL JOIN'iyle; ek kurulum yok</td><td>DB büyür (özellikle ekler); Express sürümünde DB boyut sınırı</td><td class="ok">Önerilen başlangıç</td></tr>
+<tr><td>SQL Server, ayrı arşiv DB (aynı sunucu)</td><td>Boyut ve saklama süresi ayrı yönetilir; senin "iki DB" fikrine uygun</td><td>İki DB'nin yedeği birlikte alınmalı; aynı sunucudaysa transaction yine mümkün</td><td class="warn">İkinci adım: şema ayrı tutulursa taşıması kolay</td></tr>
+<tr><td>Ekler için dosya deposu (disk / blob) + DB'de yol</td><td>DB küçük kalır</td><td>Yedek ve tutarlılık iki yerde</td><td class="warn">Ek boyutu büyükse; SQL FILESTREAM ara yol</td></tr>
+<tr><td>BaseX (XML veritabanı)</td><td>XQuery Full Text'in tamamını destekler; 20+ dil, kök bulma, joker, TF/IDF; BSD lisans</td><td>Ayrı Java sunucusu; veri ve yetki ikinci kopya; SQL ile ortak transaction yok; ekip XQuery öğrenmeli; JSON verisi XML'e çevrilmeli</td><td class="bad">Önerilmez (bu ürün için)</td></tr>
+</table>
+
+<h3>3b. Arama motoru</h3>
+<table>
+<tr><th>Seçenek</th><th>Artı</th><th>Eksi</th><th>Değerlendirme</th></tr>
+<tr><td><b>SQL Server Full-Text Search</b></td><td>Aynı DB'de, ek sunucu yok; <code>CONTAINS / FREETEXT / CONTAINSTABLE</code> sıralama; dil başına kelime ayırıcı ve kök bulucu; yetki JOIN ile; belge sütununda (varbinary) iFilter ile PDF/DOCX</td><td>2022'de yalnız "Express with Advanced Services"/Standard+ sürümlerinde (SQL Server 2025 Express'te dahil); dizin eşzamansız dolar; yazım hatası toleransı yok; PDF için sunucuya iFilter kurulmalı</td><td class="ok">Önerilen ilk uygulama</td></tr>
+<tr><td>Lucene.NET (gömülü)</td><td>API içinde kütüphane; <code>TurkishAnalyzer</code> var; bulanık arama, vurgulama, iyi sıralama</td><td>Dizin dosyaları API sunucusunda: çok sunucuda paylaşım, yedek, yeniden kurma bizim işimiz; 4.8 hâlâ beta</td><td class="warn">SQL FTS yetmezse ikinci seçenek</td></tr>
+<tr><td>OpenSearch / Elasticsearch</td><td>En güçlü arama, ölçek, Türkçe analiz</td><td>Ayrı küme (JVM), müşteri kurulumu ağır; Elasticsearch lisansı</td><td class="warn">Büyük müşteriler için eklenti olarak</td></tr>
+<tr><td>Meilisearch / Typesense</td><td>Kurulum kolay, yazım hatası toleransı, hızlı</td><td>Ayrı sunucu; Türkçe kök bulma sınırlı</td><td class="warn">Kullanıcıya dönük hızlı arama için seçenek</td></tr>
+<tr><td>BaseX full-text</td><td>Güçlü dil özellikleri</td><td>Kayıt bölümündeki eksilerin aynısı</td><td class="bad">Önerilmez</td></tr>
+</table>
+
+<h2>4. Önerilen yapı</h2>
+<h3>4a. Arşiv kaydı (SQL Server, <code>archive</code> şeması)</h3>
+<p>Süreç <b>Completed</b> (ya da ileride Cancelled) olduğunda motor, aynı <code>SaveChanges</code> içinde yazar; bir daha değişmez.</p>
+<pre>archive.InstanceRecords      -- bir tamamlanmış süreç (değişmez)
+  InstanceId (PK, FK → WorkflowInstances), TemplateWorkflowId, TemplateVersion (şimdilik NULL; sürümleme gelince dolar),
+  Title, InitiatorUserId, StartedAt, CompletedAt, Outcome,
+  FormValues (NVARCHAR(MAX) JSON: alan GUID'i → değer, tamamlandığı anki), ArchivedAt
+
+archive.StepRecords          -- adım adım: o adımda ne görüldü, ne yapıldı
+  StepRecordId (PK), InstanceId (FK), TemplateStepId, StepName, ActedByUserId, ActionName, Comment, OpenedAt, ActedAt,
+  FormValues (JSON: adım kapanırken), PageHtml (NVARCHAR(MAX): o adımın sayfası, değerlerle çizilmiş, salt okunur)
+
+archive.Documents            -- ekler (ek altyapısı gelince)
+  DocumentId (PK), InstanceId (FK), StepRecordId (NULL), FileName, Extension, ContentType, Size, Content (VARBINARY(MAX) / FILESTREAM)
+
+archive.SearchText           -- aranacak düz metin (tek kaynak; motor değişse de aynı)
+  SearchTextId (PK), InstanceId, StepRecordId (NULL), DocumentId (NULL), Kind (Form | Page | Comment | Document),
+  Text (NVARCHAR(MAX)), Language (1055 = Türkçe)</pre>
+<ul>
+  <li><b>Adım kapanırkenki değerler</b> şimdiden toplanabilir: <code>WorkflowSteps</code>'e kapanış anı değerleri yazılır, arşiv onları okur. Böylece "o adımda sayfada ne vardı" sorusu cevaplanır (G1).</li>
+  <li><b>PageHtml:</b> sunucu sayfayı bugün nasıl süzüp gönderiyorsa (<code>PageHtml.ForStep</code>) o anki tasarım + değerlerle bir kez çizilip saklanır; tasarım değişse ya da sürüm gelse eski kayıt aynı kalır (G1, G6).</li>
+  <li><b>Metin çıkarma bizim kodumuzda:</b> form değerleri, sayfa metni, yorumlar ve (sonra) PDF/DOCX metni <code>SearchText</code>'e düz metin olarak yazılır. Böylece iFilter kurulumuna bağlı kalınmaz ve aynı metin her motorda kullanılır.</li>
+  <li><b>Yerleşim:</b> ayrı <code>archive</code> şeması; ileride ayrı bir arşiv DB'sine taşınması yalnız bağlantı ve migration işi olur.</li>
+</ul>
+
+<h3>4b. Arama (arayüzün arkasında)</h3>
+<pre>public interface IArchiveSearch
+{
+    // Kullanıcının görmeye yetkili olduğu kayıtlarda; sonuç: süreç, adım/sayfa ya da belge, kısa alıntı, sıra.
+    Task&lt;IReadOnlyList&lt;ArchiveHit&gt;&gt; SearchAsync(string text, Guid userId, ArchiveFilter filter);
+}</pre>
+<ul>
+  <li><b>İlk uygulama:</b> <code>SqlFullTextArchiveSearch</code> — <code>archive.SearchText</code> üzerinde Türkçe (1055) tam metin dizini, <code>CONTAINSTABLE</code> ile sıralama, yetki JOIN'i.</li>
+  <li><b>Yetki (G3):</b> kural tek yerde (<code>PermissionResolver</code> / atama kuralı): talep eden, adımda işlem yapanlar, yetkili roller; arama sonucu bu filtreden geçmeden dönmez.</li>
+  <li><b>Değiştirilebilirlik:</b> ihtiyaç büyürse <code>LuceneArchiveSearch</code> ya da <code>OpenSearchArchiveSearch</code> aynı <code>SearchText</code>'i dizinler; çağıranlar değişmez (DI).</li>
+</ul>
+
+<h2>5. Riskler ve açık sorular</h2>
+<table>
+<tr><th>Konu</th><th>Not</th></tr>
+<tr><td>SQL Server sürümü</td><td>Tam metin arama SQL Server 2022 Express'te yok, "Express with Advanced Services"te var; SQL Server 2025 Express'te dahil. Geliştirme sunucusunda kurulu değil (<code>IsFullTextInstalled = 0</code>). Müşterilerin hangi sürümü kuracağı belirlenmeli; FTS yoksa arama, metin çıkarmayla aynı kalıp, <code>LIKE</code> ile (yavaş) çalışabilir ya da Lucene.NET'e geçilir.</td></tr>
+<tr><td>Türkçe</td><td>SQL Server kurulunca <code>sys.fulltext_languages</code>'ta Türkçe (1055) kelime ayırıcısı doğrulanmalı (bu sunucuda FTS kurulu olmadığı için kontrol edilemedi). Lucene.NET'te <code>TurkishAnalyzer</code> hazır.</td></tr>
+<tr><td>Ekler</td><td>Ek yükleme altyapısı henüz yok; boyut beklentisi, saklama süresi ve nerede tutulacağı (DB / FILESTREAM / disk) ayrıca karar.</td></tr>
+<tr><td>Saklama ve silme</td><td>KVKK: kişisel veri içeren arşiv kayıtlarının saklama süresi ve silme/anonimleştirme kuralı tanımlanmalı.</td></tr>
+<tr><td>Eski talepler</td><td>Bugüne kadar tamamlanmış talepler için o anki değerler yok; yalnız bugünkü değerlerle bir kerelik arşiv kaydı üretilebilir (işaretlenir).</td></tr>
+</table>
+
+<h2>6. Önerilen sıra</h2>
+<ol>
+  <li>Adım kapanırken değerleri saklamak (küçük şema değişikliği) — bugünden itibaren veri kaybını durdurur.</li>
+  <li><code>archive</code> şeması + tamamlanınca arşiv kaydı (<code>InstanceRecords</code>, <code>StepRecords</code> + çizilmiş <code>PageHtml</code>).</li>
+  <li><code>SearchText</code> + <code>IArchiveSearch</code> + arama ekranı; ilk motor SQL FTS (sürüm kararına göre).</li>
+  <li>Ekler ve belge metni çıkarma.</li>
+  <li>Tasarım sürümleme (<code>TemplateVersion</code> dolmaya başlar).</li>
+</ol>
+
+
+<h2 id="rev1">7. Revizyon 1 — kullanıcı notları (2026-10-03)</h2>
+<div class="card verdict">
+  <b>Notlar:</b> (1) Sayfanın her halini yazmaya gerek var mı? Aksiyonlar zaten adımlarda var. (2) Her sayfaya, yalnız
+  rakamlardan oluşan ve talebe özgü (unique) bir <b>talep numarası</b> basılsın; kullanıcı bu numarayla sürecin adımlarına
+  ulaşsın. (3) Müşteri SQL Server yerine <b>PostgreSQL</b> kullanmak isteyebilir.
+</div>
+
+<h3>7.1 Sayfanın her hali yazılmalı mı? — Hayır (öneri değişti)</h3>
+<p>Haklısın. Sayfa = <b>tasarım</b> + <b>değerler</b>. İkisi de saklanırsa sayfa her zaman yeniden çizilir; HTML kopyası gereksiz
+tekrar olur (SSOT'a ters). Gerçekten kaybolan tek şey, <b>adım kapanırkenki değerler</b>; aksiyon, kişi, zaman ve yorum zaten tutuluyor.</p>
+<table>
+<tr><th>Bilgi</th><th>Bugün</th><th>Gerekli değişiklik</th></tr>
+<tr><td>Kim, hangi aksiyon, ne zaman, yorum</td><td class="ok">Var (<code>WorkflowStepActions</code>, <code>WorkflowSteps.Comment</code>)</td><td>Yok</td></tr>
+<tr><td>Adım kapanırkenki değerler</td><td class="bad">Yok (yalnız talebin bugünkü değeri)</td><td><code>WorkflowSteps.FormData</code> (NULL; adım kapanırken o anki değerler, JSON) — motor yazar</td></tr>
+<tr><td>Hangi tasarımla çizileceği</td><td class="warn">Hep güncel tasarım</td><td>Sürümleme gelince <code>WorkflowInstances.TemplateVersion</code>; o zamana kadar güncel tasarımla çizilir (bilinen risk)</td></tr>
+<tr><td>Çizilmiş HTML</td><td>—</td><td><b>Saklanmaz</b> (bölüm 4a'daki <code>PageHtml</code> ve ayrı <code>InstanceRecords</code>/<code>StepRecords</code> kopyası düşer)</td></tr>
+</table>
+<p><b>Sonuç:</b> ayrı bir arşiv kopyasına da gerek yok. Kayıt yerinde kalır (<code>WorkflowInstances</code> + <code>WorkflowSteps</code>);
+tamamlanan talebi motor bir daha değiştirmez (zaten "This process has already finished" ile reddediyor). <code>archive</code>
+şemasında yalnız <b>türetilmiş</b> arama metni (<code>SearchText</code>) ve ileride ekler kalır. Bölüm 4a bu şekilde sadeleşir.</p>
+
+<h3>7.2 Talep numarası</h3>
+<ul>
+  <li><b>Ne:</b> <code>WorkflowInstances.RequestNumber BIGINT NOT NULL</code>, tekil kısıtlı (<code>UQ_WorkflowInstances_RequestNumber</code>), bir <b>SEQUENCE</b>'tan (<code>dbo.RequestNumbers</code>) talep açılırken alınır. Yalnız rakam, talebe özgü, geri alınmaz.</li>
+  <li><b>Id değil:</b> birincil anahtar GUID kalır ("INT Id yasak" kuralı korunur); numara insanların okuyup söylediği, aradığı bir <b>görünen numara</b>dır (fatura numarası gibi).</li>
+  <li><b>Nerede görünür:</b> başlatma sayfası (talep oluşunca), görev sayfası, akış sayfası başlığı, anasayfa listeleri; arama kutusu numarayla doğrudan talebe gider. Bir değer: sayfaya "basmak" için de kaynak tektir (DB), sayfa onu gösterir.</li>
+  <li><b>Biçim kararı:</b> düz artan sayı (örn. <code>100001</code>) önerilir. Yıl önekli (<code>2026000123</code>) okunaklı ama yıl başında sıfırlama ister; şimdilik gerek yok.</li>
+  <li><b>Boşluklar:</b> SEQUENCE, transaction geri alınırsa numara atlar (100004 → 100006). Muhasebe numarası gibi "boşluksuz" gerekmiyorsa sorun değil; gerekiyorsa ayrı ve kilitli bir sayaç tablosu gerekir.</li>
+  <li><b>PostgreSQL:</b> SEQUENCE iki veritabanında da aynı kavram; taşınabilir.</li>
+</ul>
+
+<h3>7.3 PostgreSQL ihtimali</h3>
+<p>Bugünkü koda maliyeti (ölçüldü):</p>
+<table>
+<tr><th>Alan</th><th>Durum</th><th>PostgreSQL'de</th></tr>
+<tr><td>EF Core (entity'ler, LINQ)</td><td>Tek yer: <code>UseSqlServer</code></td><td><code>UseNpgsql</code>; LINQ aynı. Tarihler UTC olmalı (Npgsql <code>timestamptz</code>'e Kind=Unspecified yazmaz) — biz zaten UTC kullanıyoruz.</td></tr>
+<tr><td>Şema ve migration betikleri</td><td><b>16 T-SQL dosyası</b> (<code>db/</code>)</td><td>Ayrı betik seti gerekir (<code>NVARCHAR→text</code>, <code>DATETIME2→timestamptz</code>, <code>UNIQUEIDENTIFIER→uuid</code>, <code>NEWSEQUENTIALID→gen_random_uuid</code>, filtreli tekil indeks → kısmi indeks, <code>GO</code>/<code>SET NOEXEC</code> deseni yok)</td></tr>
+<tr><td>Ham SQL kullanan kod</td><td><b>4 dosya:</b> <code>ProcessDataStore</code> (DDL, <code>sys.*</code>, <code>OBJECT_ID</code>, <code>[ ]</code>), <code>ProductTables</code>, <code>DashboardService</code>, <code>StartupChecks</code></td><td>Bir <b>SQL lehçesi</b> arayüzünün (<code>ISqlDialect</code>) arkasına alınmalı; şu an doğrudan T-SQL</td></tr>
+<tr><td>Tam metin arama</td><td>SQL Server FTS (sürüme bağlı)</td><td><b>Yerleşik</b>: <code>tsvector</code> + GIN indeksi, Türkçe yapılandırma (<code>to_tsvector('turkish', …)</code>; kurulumda <code>pg_ts_config</code> ile doğrulanmalı). Her sürümde ücretsiz — arama için PostgreSQL daha avantajlı.</td></tr>
+</table>
+<p><b>Öneri:</b> PostgreSQL desteği bugün yapılmaz, ama bundan sonraki her parça buna göre kurulur:</p>
+<ol>
+  <li>Arama zaten arayüz arkasında: <code>SqlServerArchiveSearch</code> ve <code>PostgresArchiveSearch</code> aynı <code>SearchText</code> tablosunu kullanır.</li>
+  <li>Yeni ham SQL yazılmaz; yazılması gerekirse lehçe arayüzünden geçer. Mevcut 4 dosya ilk fırsatta oraya taşınır.</li>
+  <li>Betikler ileride sağlayıcı başına klasöre ayrılır (<code>db/sqlserver</code>, <code>db/postgres</code>) ya da EF migration'larına geçilir — bu, ayrı bir karar (README karar 8: müşteriye migration gider).</li>
+</ol>
+
+<h3>7.4 Güncel öneri sırası</h3>
+<ol>
+  <li><code>WorkflowInstances.RequestNumber</code> (SEQUENCE) + sayfalarda gösterim + numarayla arama.</li>
+  <li><code>WorkflowSteps.FormData</code>: adım kapanırken değerler (veri kaybını durdurur).</li>
+  <li><code>archive.SearchText</code> + <code>IArchiveSearch</code> (SQL Server FTS; PostgreSQL uygulaması sonra) + arama ekranı.</li>
+  <li>Ekler ve belge metni.</li>
+  <li>Tasarım sürümleme (<code>TemplateVersion</code>).</li>
+  <li>PostgreSQL: lehçe arayüzü, betik seti, sağlayıcı seçimi.</li>
+</ol>
+<p class="meta">Ek kaynaklar: <a href="https://github.com/npgsql/efcore.pg/issues/1773">SQL Server ve PostgreSQL farkları (Npgsql EF Core)</a> ·
+<a href="https://milanjovanovic.tech/blog/ef-core-postgresql-getting-started">EF Core ve PostgreSQL</a> ·
+<a href="https://www.postgresql.org/docs/current/functions-textsearch.html">PostgreSQL metin arama fonksiyonları</a></p>
+
+
+<h2 id="scale">8. Ölçek ve maliyet — binlerce mi, milyonlarca mı? (2026-10-03)</h2>
+<div class="card verdict">
+  <b>Kullanıcı notu:</b> bir şirketin binlerce, bir başkasının milyonlarca talebi/sayfası olabilir; her seçeneğin ikisine
+  maliyeti hesaba katılmalı. Aşağıdaki sayılar <b>tahmindir</b>; varsayımlar açık yazıldı, gerçek formla ölçülmeli.
+</div>
+<h3>8.1 Varsayımlar (talep başına)</h3>
+<table>
+<tr><th>Parça</th><th>Boyut (tahmin)</th><th>Not</th></tr>
+<tr><td>Form değerleri (<code>FormData</code>, ~20 alan)</td><td>~4 KB</td><td>Bugün zaten var</td></tr>
+<tr><td>Adım kapanırken değerler (ortalama 4 adım)</td><td>~16 KB tam kopya · ~3–5 KB yalnız değişen alanlar</td><td>Bölüm 7.1 önerisi</td></tr>
+<tr><td>Arama metni + tam metin dizini</td><td>~4 KB metin + ~%50 dizin ≈ 6 KB</td><td><code>archive.SearchText</code></td></tr>
+<tr><td>Çizilmiş HTML (her adım)</td><td>~30 KB × 4 = ~120 KB</td><td><b>Önerilmiyor</b> (7.1) — ölçekte en pahalı kalem olurdu</td></tr>
+<tr><td>Ekler (belge)</td><td>ortalama 1 MB (çok değişken)</td><td>Asıl büyüklük burada</td></tr>
+</table>
+
+<h3>8.2 İki ölçek</h3>
+<table>
+<tr><th>Kalem</th><th>10.000 talep (binlerce)</th><th>1.000.000 talep (milyonlarca)</th></tr>
+<tr><td>Form + adım değerleri (tam kopya)</td><td>~200 MB</td><td>~20 GB</td></tr>
+<tr><td>… yalnız değişen alan + sıkıştırma</td><td>~30 MB</td><td>~3–5 GB</td></tr>
+<tr><td>Arama metni + dizin</td><td>~60 MB</td><td>~6 GB</td></tr>
+<tr><td>HTML kopyası (önerilmeyen)</td><td>~1,2 GB</td><td class="bad">~120 GB</td></tr>
+<tr><td>Ekler (1 MB ort.)</td><td>~10 GB</td><td class="bad">~1 TB → <b>veritabanında tutulamaz</b>; disk / nesne deposu, DB'de yalnız metin + yol</td></tr>
+<tr><td><b>DB toplamı</b> (ekler hariç, önerilen yapı)</td><td class="ok">&lt; 0,5 GB</td><td class="warn">~10–15 GB (+ çekirdek tablolar)</td></tr>
+</table>
+
+<h3>8.3 Veritabanı seçimine etkisi</h3>
+<table>
+<tr><th>Seçenek</th><th>Binlerce</th><th>Milyonlarca</th></tr>
+<tr><td>SQL Server 2022 Express</td><td class="ok">Yeter (DB sınırı 10 GB). FTS için "Advanced Services" sürümü gerekir.</td><td class="bad">Yetmez: 10 GB sınırı; 4 çekirdek / ~1,4 GB tampon bellek arama ve raporları yavaşlatır.</td></tr>
+<tr><td>SQL Server 2025 Express</td><td class="ok">Yeter; FTS dahil.</td><td class="warn">DB sınırı 50 GB'a çıktı ama bellek/çekirdek sınırı aynı (~1,4 GB, 4 çekirdek): kayıt sığar, arama ve eşzamanlı kullanım zorlanır.</td></tr>
+<tr><td>SQL Server Standard / Enterprise</td><td>Gereksiz maliyet</td><td class="warn">Teknik olarak rahat; <b>çekirdek başına lisans</b> müşteriye ciddi maliyet.</td></tr>
+<tr><td>PostgreSQL</td><td class="ok">Yeter; FTS yerleşik.</td><td class="ok">Boyut/bellek sınırı yok, lisans ücreti yok; GIN dizinli tam metin arama on milyonlarca satırda çalışır. Maliyet: donanım + işletim bilgisi.</td></tr>
+<tr><td>+ OpenSearch kümesi</td><td>Gereksiz</td><td class="warn">Yüz milyonlar, yazım hatası toleransı ya da çok yüksek arama yükü gerekiyorsa; ek sunucu ve bakım.</td></tr>
+</table>
+
+<h3>8.4 Ölçek için tasarım kuralları (ikisine de uyan)</h3>
+<ul>
+  <li><b>HTML kopyası tutulmaz</b> (7.1): milyon ölçekte ~120 GB tasarruf.</li>
+  <li><b>Adım değerleri yalnız değişen alanları</b> tutar ve sıkıştırılır (SQL Server <code>COMPRESS()</code>; PostgreSQL büyük değerleri kendisi sıkıştırır).</li>
+  <li><b>Ekler veritabanının dışında</b> (disk / nesne deposu, sağlayıcı arayüzüyle); DB'de yalnız üst bilgi ve çıkarılmış metin.</li>
+  <li><b>Arama metni tek tabloda</b>, motor arayüz arkasında: binlerce için veritabanının kendi araması, milyonlar için aynı tablo + PostgreSQL ya da OpenSearch.</li>
+  <li><b>Bölümleme ve saklama süresi:</b> milyon ölçekte yıllara göre bölümleme (partitioning) ve saklama/arşivden kaldırma kuralı (KVKK ile birlikte).</li>
+  <li><b>Arama sonuçları sayfalı</b> ve yetkiyle süzülmüş; sayım yaklaşık olabilir (milyonlarda tam sayım pahalı).</li>
+  <li><b>Talep numarası</b> (SEQUENCE) iki ölçekte de maliyetsiz; numarayla arama tekil indeksten anında döner.</li>
+</ul>
+<p class="meta">Kaynaklar: <a href="https://support.bassnet.no/hc/en-us/articles/58611977935513-MS-SQL-2025-Express-Edition-Capacity-Limit-Increased-50GB">SQL Server 2025 Express 50 GB</a> ·
+<a href="https://www.databasemart.com/blog/sql-server-express-2019-2022-2025">Express 2019/2022/2025 karşılaştırması</a> ·
+<a href="https://learn.microsoft.com/en-us/sql/sql-server/what-s-new-in-sql-server-2025?view=sql-server-ver17">What's new in SQL Server 2025</a></p>
+
+<h2>Kaynaklar</h2>
+<ul>
+  <li><a href="https://docs.basex.org/main/Full-Text">BaseX — Full-Text</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/sql/sql-server/editions-and-components-of-sql-server-2022?view=sql-server-ver17">Editions and Supported Features of SQL Server 2022</a></li>
+  <li><a href="https://www.databasemart.com/blog/sql-server-express-2019-2022-2025">SQL Server Express 2019 vs 2022 vs 2025 — Feature Comparison</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/search/full-text-search?view=sql-server-ver17">Full-Text Search — SQL Server</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/search/configure-and-manage-filters-for-search?view=sql-server-ver17">Configure and manage filters for search</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/search/choose-a-language-when-creating-a-full-text-index?view=sql-server-ver17">Choose a language when creating a full-text index</a></li>
+  <li><a href="https://github.com/apache/lucenenet/blob/master/src/Lucene.Net.Analysis.Common/Analysis/Tr/TurkishAnalyzer.cs">Lucene.NET TurkishAnalyzer</a></li>
+  <li><a href="https://www.meilisearch.com/comparisons/meilisearch-vs-elasticsearch">Meilisearch vs Elasticsearch</a></li>
+</ul>
+
+</details>
+</main>
+</body>
+</html>

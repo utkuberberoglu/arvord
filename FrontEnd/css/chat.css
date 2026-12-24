@@ -1,0 +1,1099 @@
+/* The chat (chat.html): the page is as tall as the screen; the sidebar and the messages scroll inside it. */
+body[data-screen="chat"] .content {
+  height: 100vh;
+}
+
+body[data-screen="chat"] .page {
+  flex: 1;
+  min-height: 0;
+  max-width: none;
+  padding-top: var(--topbar-height); /* under the user menu, top right */
+  padding-bottom: var(--space-md);
+  gap: var(--space-md);
+}
+
+.chat {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: var(--chat-nav-width) minmax(0, 1fr);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+/* The right panel is open: a thread, pinned messages, mentions or a search. */
+.chat.has-side {
+  grid-template-columns: var(--chat-nav-width) minmax(0, 1fr) var(--chat-side-width);
+}
+
+/* ---- The sidebar (Sally, 2026-10-31): one box that finds anything, Mentions beside it; the assistant; then the folding
+   sections - Channels, Direct messages (two lines: who and when, the last message), People. Close together: no hints. ---- */
+.chat-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border-right: 1px solid var(--color-border);
+  background: var(--chat-nav-bg);
+  overflow-y: auto;
+}
+
+.chat-nav-top {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.chat-icon-button {
+  position: relative;
+  flex: none;
+  width: var(--chat-icon-button-size);
+  height: var(--chat-icon-button-size);
+  padding: 0;
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-size: var(--text-body-md);
+  cursor: pointer;
+}
+
+.chat-icon-button:hover,
+.chat-icon-button:focus-visible,
+.chat-icon-button.is-active {
+  border-color: var(--color-cobalt);
+  color: var(--color-cobalt);
+}
+
+/* How many unread messages mention the caller, on the button's corner. */
+.chat-icon-button .chat-unread {
+  position: absolute;
+  top: calc(-1 * var(--space-xs));
+  right: calc(-1 * var(--space-xs));
+}
+
+.chat-icon-button .chat-unread[hidden] {
+  display: none;
+}
+
+.chat-sections,
+.chat-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.chat-sections[hidden],
+.chat-results[hidden],
+.chat-section[hidden] {
+  display: none;
+}
+
+.chat-filter {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: var(--chat-icon-button-size);
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-body-sm);
+}
+
+.chat-filter:focus-visible {
+  outline: var(--focus-outline);
+}
+
+.chat-items li[hidden] {
+  display: none;
+}
+
+.chat-section-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs);
+  list-style: none;
+  cursor: pointer;
+}
+
+.chat-section-head::-webkit-details-marker {
+  display: none;
+}
+
+/* The fold arrow: open ▾, folded ▸. */
+.chat-section-head::before {
+  content: "▾";
+  flex: none;
+  width: var(--space-sm);
+  color: var(--color-text-muted);
+  font-size: var(--text-eyebrow);
+}
+
+.chat-section:not([open]) > .chat-section-head::before {
+  content: "▸";
+}
+
+.chat-section-add {
+  flex: none;
+  width: var(--chat-badge-size);
+  height: var(--chat-badge-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-body-md);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.chat-section-add:hover,
+.chat-section-add:focus-visible {
+  background: var(--chat-hover-bg);
+  color: var(--color-text);
+}
+
+.chat-section-head h2 {
+  flex: 1;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-eyebrow);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.chat-items {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  padding: var(--space-xs) var(--space-sm);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--color-text-body);
+  font: inherit;
+  font-size: var(--text-body-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.chat-item:hover,
+.chat-item:focus-visible {
+  background: var(--chat-hover-bg);
+}
+
+.chat-item.is-active {
+  background: var(--chat-active-bg);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.chat-item.is-unread {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.chat-item-mark {
+  flex: none;
+  width: var(--avatar-size);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.chat-item-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-unread {
+  flex: none;
+  min-width: var(--chat-badge-size);
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius-full);
+  background: var(--chat-unread-bg);
+  color: var(--chat-unread-ink);
+  font-size: var(--text-eyebrow);
+  font-weight: 700;
+  line-height: var(--chat-badge-size);
+  text-align: center;
+}
+
+.chat-unread.is-mention {
+  background: var(--chat-mention-badge-bg);
+}
+
+/* A direct message: who and when on the first line, the start of its last message under it. */
+.chat-item.is-direct {
+  align-items: flex-start;
+}
+
+.chat-item.is-direct .avatar {
+  margin-top: 2px;
+}
+
+.chat-item-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.chat-item-top {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.chat-item-when {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-eyebrow);
+  font-weight: 400;
+}
+
+.chat-item-last {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-item.is-unread .chat-item-last {
+  color: var(--color-text-body);
+}
+
+.chat-item.is-direct .chat-unread {
+  align-self: center;
+}
+
+/* A muted conversation: greyed out, no count (only what mentions the caller). */
+.chat-item.is-muted {
+  color: var(--chat-muted);
+}
+
+.chat-item-muted {
+  flex: none;
+  font-size: var(--text-label-sm);
+}
+
+/* A person's status dot (components.css) sits on the sidebar's own background; Busy and Away are said in words too. */
+.chat-nav .avatar[data-status]::after {
+  border-color: var(--chat-nav-bg);
+}
+
+.chat-item-status {
+  flex: none;
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+}
+
+.chat-item-status.is-busy {
+  color: var(--presence-busy);
+}
+
+.chat-item-status.is-away {
+  color: var(--presence-away-ink);
+}
+
+/* Asking once to allow browser notifications: one line. */
+.chat-notify {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius);
+  background: var(--chat-bar-bg);
+  color: var(--color-text-body);
+  font-size: var(--text-label-sm);
+}
+
+.chat-notify[hidden] {
+  display: none;
+}
+
+/* ---- The open channel ---- */
+.chat-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.chat-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.chat-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.chat-view[hidden] {
+  display: none;
+}
+
+.chat-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.chat-head-text {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-md);
+  row-gap: var(--space-xs);
+  min-width: 0;
+}
+
+.chat-head h1 {
+  margin: 0;
+  font-size: var(--text-heading-sm);
+}
+
+.chat-mark {
+  margin-right: var(--space-xs);
+  color: var(--color-text-muted);
+}
+
+.chat-mark:empty {
+  display: none;
+}
+
+.chat-meta {
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+}
+
+.chat-topic {
+  flex-basis: 100%;
+  color: var(--color-text-body);
+  font-size: var(--text-body-sm);
+}
+
+.chat-topic:empty {
+  display: none;
+}
+
+.chat-head .btn-secondary.is-active {
+  background: var(--chat-active-bg);
+}
+
+.chat-confirm {
+  margin: var(--space-sm) var(--space-lg) 0;
+}
+
+.chat-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin: 0;
+  padding: var(--space-sm) var(--space-lg);
+  background: var(--chat-bar-bg);
+  color: var(--color-text-body);
+  font-size: var(--text-body-sm);
+}
+
+.chat-bar[hidden] {
+  display: none;
+}
+
+.chat-typing {
+  min-height: var(--chat-typing-height);
+  margin: 0;
+  padding: 0 var(--space-lg);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+}
+
+/* ---- Messages (<bpm-message-list>) ---- */
+.message-list {
+  flex: 1;
+  display: block;
+  min-height: 0;
+  padding: var(--space-md) 0;
+  overflow-y: auto;
+}
+
+.message-start {
+  margin: 0 0 var(--space-md);
+  padding: 0 var(--space-lg);
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+}
+
+.message-day,
+.message-new {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: var(--space-md) var(--space-lg) var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+}
+
+.message-day::before,
+.message-day::after,
+.message-new::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--color-border);
+}
+
+.message-new {
+  color: var(--chat-new);
+}
+
+.message-new::after {
+  border-top-color: var(--chat-new);
+}
+
+.message {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--message-side-width) minmax(0, 1fr);
+  column-gap: var(--space-sm);
+  padding: 2px var(--space-lg);
+}
+
+.message.is-first {
+  margin-top: var(--space-sm);
+}
+
+.message:hover {
+  background: var(--chat-hover-bg);
+}
+
+/* A message that mentions the reader, and the one a hit opened at (for a moment). */
+.message.is-mentioning-me {
+  background: var(--chat-mentioning-bg);
+  box-shadow: inset 3px 0 0 var(--chat-mention-me);
+}
+
+.message.is-highlighted {
+  background: var(--chat-highlight-bg);
+  transition: background-color 0.6s ease;
+}
+
+.message-side {
+  display: flex;
+  justify-content: center;
+  padding-top: 2px;
+}
+
+.message-time-side {
+  visibility: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-eyebrow);
+  line-height: 1.8;
+}
+
+.message:hover .message-time-side {
+  visibility: visible;
+}
+
+.message-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+
+.message-head strong {
+  color: var(--color-text);
+  font-size: var(--text-body-sm);
+}
+
+.message-time {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+}
+
+.message-body {
+  margin: 0;
+  color: var(--color-text-body);
+  font-size: var(--text-body-md);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message-body.is-deleted {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+/* Only attachments: no empty line for the text. */
+.message-body:empty {
+  display: none;
+}
+
+.message-edited {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+}
+
+.message-pinned {
+  margin: 0;
+  color: var(--chat-pinned);
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+}
+
+/* Attachments: images shown, any other file as a link that downloads it. */
+.message-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-xs);
+}
+
+.message-image {
+  display: block;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.message-image img {
+  display: block;
+  max-width: var(--chat-image-size);
+  max-height: var(--chat-image-size);
+  object-fit: contain;
+}
+
+.message-file {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  max-width: 100%;
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-tint);
+  color: var(--color-text-body);
+  font-size: var(--text-body-sm);
+  text-decoration: none;
+}
+
+.message-file:hover,
+.message-file:focus-visible {
+  border-color: var(--color-border-hover);
+  background: var(--color-tint-hover);
+}
+
+.message-file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.message-file-size {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+}
+
+/* A meeting's card: on - who is in it and Join; over - how long it was and how many came. */
+.meeting-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  max-width: var(--meeting-card-width);
+  margin-top: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--meeting-card-bg);
+}
+
+.meeting-card.is-ended {
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+}
+
+.meeting-card-mark {
+  flex: none;
+  font-size: var(--text-heading-sm);
+}
+
+.meeting-card-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.meeting-card-detail {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meeting-card .btn-primary {
+  flex: none;
+  text-decoration: none;
+}
+
+/* Reactions: one chip per emoji, the reader's own outlined. */
+.message-reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-top: var(--space-xs);
+}
+
+.reaction {
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--chat-reaction-bg);
+  color: var(--color-text-body);
+  font: inherit;
+  font-size: var(--text-label-sm);
+  line-height: 1.8;
+  cursor: pointer;
+}
+
+.reaction.is-mine {
+  border-color: var(--chat-reaction-mine-edge);
+  background: var(--chat-reaction-mine-bg);
+  color: var(--color-text);
+}
+
+.reaction:disabled {
+  cursor: default;
+}
+
+.message-replies {
+  margin-top: var(--space-xs);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-cobalt);
+  font: inherit;
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.message-replies:hover,
+.message-replies:focus-visible {
+  text-decoration: underline;
+}
+
+.message-actions {
+  position: absolute;
+  top: 0;
+  right: var(--space-lg);
+  display: none;
+  gap: var(--space-sm);
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-1);
+}
+
+.message:hover .message-actions,
+.message:focus-within .message-actions,
+.message-actions.is-open {
+  display: flex;
+}
+
+/* The reactions offered, next to React. */
+.message-palette {
+  display: flex;
+  gap: 2px;
+  padding-left: var(--space-sm);
+  border-left: 1px solid var(--color-border);
+}
+
+.message-emoji {
+  padding: 0 var(--space-xs);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  font-size: var(--text-body-md);
+  cursor: pointer;
+}
+
+.message-emoji:hover,
+.message-emoji:focus-visible {
+  background: var(--chat-hover-bg);
+}
+
+.message-editor {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.message-editor textarea {
+  width: 100%;
+  padding: var(--space-sm);
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius);
+  font: inherit;
+  resize: vertical;
+}
+
+.message-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+
+/* ---- Writing (<bpm-composer>) ---- */
+.composer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-lg) var(--space-md);
+}
+
+.composer-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-sm);
+}
+
+.composer-attach {
+  flex: none;
+}
+
+/* The files being attached: their names, "uploading…" or why one was refused, × to take one out. */
+.composer-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.composer-files[hidden] {
+  display: none;
+}
+
+.composer-file {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  max-width: 100%;
+  padding: 0 0 0 var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-tint);
+  font-size: var(--text-label-sm);
+}
+
+.composer-file.is-error {
+  border-color: var(--color-error);
+  background: var(--color-error-bg);
+  color: var(--color-on-error-bg);
+}
+
+.composer-file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.composer-file-state {
+  color: var(--color-text-muted);
+}
+
+.composer-file.is-error .composer-file-state {
+  color: inherit;
+}
+
+.message-editor .mention-menu {
+  left: 0;
+  max-width: 100%;
+}
+
+.composer-box {
+  flex: 1;
+  max-height: var(--composer-max-height);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  resize: none;
+  overflow-y: auto;
+}
+
+.composer-box:focus-visible {
+  outline: var(--focus-outline);
+}
+
+.composer-box:disabled {
+  background: var(--color-canvas);
+}
+
+/* The compact look (a narrow panel - a meeting's chat; Sally, 2026-10-27): one rounded field holding 📎, the text and ➤,
+   no frames inside it; its edge shows the focus; ➤ is lit when there is something to send. */
+.composer.is-compact .composer-row {
+  align-items: flex-end;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.composer.is-compact .composer-row:focus-within {
+  border-color: var(--color-cobalt);
+  box-shadow: 0 0 0 1px var(--color-cobalt);
+}
+
+.composer.is-compact .composer-box {
+  max-height: var(--composer-compact-max-height);
+  padding: var(--space-xs);
+  border: 0;
+  background: none;
+}
+
+.composer.is-compact .composer-box:focus-visible {
+  outline: none; /* the field's edge shows it */
+}
+
+.composer.is-compact .composer-attach,
+.composer-send {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--composer-icon-size);
+  height: var(--composer-icon-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-body-md);
+  cursor: pointer;
+}
+
+.composer.is-compact .composer-attach:hover,
+.composer-send:hover {
+  background: var(--color-tint);
+  color: var(--color-text);
+}
+
+.composer.is-compact.is-ready .composer-send {
+  background: var(--color-cobalt);
+  color: var(--color-on-primary);
+}
+
+.composer.is-compact .composer-attach:focus-visible,
+.composer-send:focus-visible {
+  outline: var(--focus-outline);
+}
+
+.composer.is-compact .composer-attach:disabled,
+.composer-send:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---- Browse channels ---- */
+.chat-browse {
+  display: flex;
+  flex-direction: column;
+  max-height: var(--chat-browse-height);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.chat-browse-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.chat-browse-text {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-sm);
+  min-width: 0;
+}
+
+/* ---- The right panel: a thread, pinned messages, mentions, search ---- */
+.chat-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.chat-side[hidden] {
+  display: none;
+}
+
+.chat-side-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.chat-side-text {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-sm);
+  min-width: 0;
+}
+
+.chat-side-head h2 {
+  margin: 0;
+  font-size: var(--text-body-md);
+}
+
+.chat-side-note {
+  margin: 0;
+  padding: var(--space-md) var(--space-lg);
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+}
+
+.chat-side-note[hidden] {
+  display: none;
+}
+
+.chat-hits {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.chat-hits[hidden] {
+  display: none;
+}
+
+/* A message found: where it is, who wrote it when, its text - anywhere on it opens it. */
+.chat-hit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-lg);
+  border-bottom: 1px solid var(--color-border);
+  cursor: pointer;
+}
+
+.chat-hit:hover {
+  background: var(--chat-hover-bg);
+}
+
+.chat-hit-where {
+  align-self: flex-start;
+  font-size: var(--text-label-sm);
+}
+
+.chat-hit-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--text-body-sm);
+}
+
+.chat-hit-head strong {
+  color: var(--color-text);
+}
+
+.chat-hit-files {
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-thread {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.chat-thread[hidden] {
+  display: none;
+}
+
+/* A narrow screen: the sidebar over the channel; the right panel over both. */
+@media (max-width: 768px) {
+  .chat,
+  .chat.has-side {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .chat-nav {
+    max-height: var(--chat-nav-narrow-height);
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .chat-side {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    border-left: 0;
+  }
+}

@@ -1,0 +1,390 @@
+/* The leave: its fields on the left, its days on a calendar on the right. The band's colour is where the leave stands
+   (page.js writes it on the page's box): being written blue, waiting amber, accepted green, rejected grey. Each field has
+   an icon in a colour of its own. */
+.bpm-page-root {
+  --leave-ink: var(--status-running);
+  --leave-tint: var(--status-running-bg);
+  --leave-day: 34px;
+  --leave-turn: var(--button-height-compact);
+  --leave-month-max: 320px;
+  --leave-chip: 28px;
+  container: leave / inline-size;
+}
+
+.bpm-page-root[data-leave="waiting"] {
+  --leave-ink: var(--status-pending);
+  --leave-tint: var(--status-pending-bg);
+}
+
+.bpm-page-root[data-leave="accepted"] {
+  --leave-ink: var(--status-completed);
+  --leave-tint: var(--status-completed-bg);
+}
+
+.bpm-page-root[data-leave="rejected"] {
+  --leave-ink: var(--status-cancelled);
+  --leave-tint: var(--status-cancelled-bg);
+}
+
+/* A field's icon before its label: a line drawing used as a mask, so its colour is one of the product's */
+.bpm-page-root .field > span:first-child {
+  position: relative;
+  min-height: var(--leave-chip);
+  padding-left: calc(var(--leave-chip) + var(--space-sm));
+  line-height: var(--leave-chip);
+}
+
+.bpm-page-root .field > span:first-child::before,
+.bpm-page-root .field > span:first-child::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--leave-chip);
+  height: var(--leave-chip);
+  border-radius: var(--radius-md);
+  background: var(--leave-icon-tint);
+}
+
+.bpm-page-root .field > span:first-child::after {
+  background: var(--leave-icon-ink);
+  mask: var(--leave-icon) center / 16px no-repeat;
+}
+
+.bpm-page-root [name="Employee"] {
+  --leave-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4.5 20a7.5 7.5 0 0 1 15 0'/%3E%3C/svg%3E");
+  --leave-icon-ink: var(--org-tone-7);
+  --leave-icon-tint: var(--org-tone-7-bg);
+}
+
+.bpm-page-root [name="LeaveType"] {
+  --leave-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h16v11H4z M9 8V5h6v3 M4 13h16'/%3E%3C/svg%3E");
+  --leave-icon-ink: var(--org-tone-3);
+  --leave-icon-tint: var(--org-tone-3-bg);
+}
+
+.bpm-page-root :is([name="StartDate"], [name="EndDate"]) {
+  --leave-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16v14H4z M4 10h16 M8.5 3.5V7 M15.5 3.5V7'/%3E%3C/svg%3E");
+  --leave-icon-ink: var(--org-tone-1);
+  --leave-icon-tint: var(--org-tone-1-bg);
+}
+
+.bpm-page-root [name="DayCount"] {
+  --leave-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M12 3v2 M12 19v2 M3 12h2 M19 12h2 M5.6 5.6 7 7 M17 17l1.4 1.4 M5.6 18.4 7 17 M17 7l1.4-1.4'/%3E%3C/svg%3E");
+  --leave-icon-ink: var(--org-tone-2);
+  --leave-icon-tint: var(--org-tone-2-bg);
+}
+
+.bpm-page-root [name="CheckNote"] {
+  --leave-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H9l-5 4z'/%3E%3C/svg%3E");
+  --leave-icon-ink: var(--org-tone-6);
+  --leave-icon-tint: var(--org-tone-6-bg);
+}
+
+.bpm-page-root [name="Outcome"] {
+  --leave-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  --leave-icon-ink: var(--color-text-inverse);
+  --leave-icon-tint: var(--leave-ink);
+}
+
+.bpm-page-root[data-leave="rejected"] [name="Outcome"] {
+  --leave-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+}
+
+/* A value that is only read is text under its label, not a box */
+.bpm-page-root .field input:read-only {
+  min-height: 0;
+  padding: 0 0 0 calc(var(--leave-chip) + var(--space-sm));
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--text-body-lg);
+  font-weight: 400;
+  text-overflow: ellipsis;
+}
+
+.bpm-page-root .field input:read-only::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.bpm-page-root .field:has(input:read-only) {
+  gap: 0;
+  color: var(--color-text-muted);
+}
+
+.bpm-page-root .field-computed {
+  display: none;
+}
+
+/* The two values people come for: how many days, and what was decided */
+.bpm-page-root :is([name="DayCount"], [name="Outcome"]) .field input:read-only {
+  font-family: var(--font-heading);
+  font-size: var(--text-heading-lg);
+  line-height: var(--leading-heading-lg);
+  font-weight: 700;
+}
+
+.bpm-page-root[data-leave] :is([name="DayCount"], [name="Outcome"]) .field {
+  flex-direction: row;
+  align-items: center;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--leave-tint);
+}
+
+.bpm-page-root[data-leave] :is([name="DayCount"], [name="Outcome"]) .field > span:first-child {
+  flex: none;
+}
+
+.bpm-page-root[data-leave] :is([name="DayCount"], [name="Outcome"]) .field input:read-only {
+  flex: 1;
+  min-width: 0;
+  padding-left: var(--space-md);
+  color: var(--leave-ink);
+}
+
+.bpm-page-root[data-leave] [name="DayCount"] {
+  --leave-icon-tint: var(--color-surface);
+}
+
+.bpm-page-root .leave-note textarea {
+  min-height: 88px;
+  line-height: var(--leading-body-md);
+}
+
+.bpm-page-root .leave-note.is-read {
+  color: var(--color-text-muted);
+}
+
+.bpm-page-root .leave-note-text {
+  max-width: 70ch;
+  margin: 0;
+  padding-left: calc(var(--leave-chip) + var(--space-sm));
+  color: var(--color-text);
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-body-lg);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+/* The calendar (drawn by page.js; without it the fields take the whole width) */
+.bpm-page-root .leave-calendar {
+  position: relative;
+  max-width: calc(2 * var(--leave-month-max) + var(--space-lg));
+}
+
+.bpm-page-root .leave-calendar:empty {
+  display: none;
+}
+
+.bpm-page-root .leave-months {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, var(--leave-month-max)));
+  gap: var(--space-lg);
+}
+
+.bpm-page-root .leave-month-name {
+  margin: 0 0 var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--leave-tint);
+  color: var(--leave-ink);
+  font-family: var(--font-heading);
+  font-size: var(--text-label-md);
+  line-height: var(--leave-turn);
+  font-weight: 600;
+  text-align: center;
+}
+
+.bpm-page-root .leave-turn {
+  position: absolute;
+  top: 0;
+  width: var(--leave-turn);
+  height: var(--leave-turn);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--leave-ink);
+  font-size: var(--text-heading-md);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.bpm-page-root .leave-turn.is-back {
+  left: 0;
+}
+
+.bpm-page-root .leave-turn.is-on {
+  right: 0;
+}
+
+.bpm-page-root .leave-turn:hover {
+  background: var(--color-tint-hover);
+}
+
+.bpm-page-root .leave-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  row-gap: var(--space-xs);
+}
+
+.bpm-page-root .leave-weekday {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+  line-height: var(--leading-body-md);
+  text-align: center;
+}
+
+.bpm-page-root .leave-day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: var(--leave-day);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-body-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.bpm-page-root .leave-day.is-weekend {
+  color: var(--color-text-muted);
+}
+
+.bpm-page-root button.leave-day {
+  cursor: pointer;
+}
+
+.bpm-page-root button.leave-day:hover {
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 1px var(--leave-ink);
+}
+
+.bpm-page-root .leave-day.is-today {
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+  font-weight: 700;
+}
+
+/* The band: tinted from the first day to the last, its two ends solid */
+.bpm-page-root .leave-day.is-taken {
+  background: var(--leave-tint);
+  color: var(--leave-ink);
+  font-weight: 600;
+}
+
+.bpm-page-root .leave-day:is(.is-first, .is-last) {
+  background: var(--leave-ink);
+  color: var(--color-text-inverse);
+}
+
+.bpm-page-root .leave-day.is-first {
+  border-start-start-radius: var(--radius-md);
+  border-end-start-radius: var(--radius-md);
+}
+
+.bpm-page-root .leave-day.is-last {
+  border-start-end-radius: var(--radius-md);
+  border-end-end-radius: var(--radius-md);
+}
+
+.bpm-page-root[data-leave="rejected"] .leave-day.is-taken {
+  text-decoration: line-through;
+}
+
+/* Another leave of the person: a line under its days, and the same line before its words under the months */
+.bpm-page-root [data-other] {
+  --leave-other: var(--status-completed-dot);
+}
+
+.bpm-page-root [data-other="waiting"] {
+  --leave-other: var(--status-pending-dot);
+}
+
+.bpm-page-root .leave-day[data-other]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--leave-other);
+}
+
+.bpm-page-root .leave-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+  min-height: var(--leading-body-sm);
+  margin-top: var(--space-sm);
+}
+
+.bpm-page-root :is(.leave-hint, .leave-key) {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-body-sm);
+}
+
+.bpm-page-root .leave-hint {
+  color: var(--color-text);
+}
+
+.bpm-page-root .leave-key::before {
+  content: "";
+  display: inline-block;
+  width: var(--space-md);
+  height: 3px;
+  margin-right: var(--space-sm);
+  background: var(--leave-other);
+  vertical-align: middle;
+}
+
+/* Wide: the calendar stands beside the fields, over all their rows; the last row takes the height it needs more */
+@container leave (min-width: 761px) {
+  .bpm-page-root .leave-sheet > .bpm-grid:has(.leave-calendar:not(:empty)) {
+    grid-template-rows: repeat(5, auto) 1fr;
+    column-gap: var(--space-lg);
+  }
+
+  .bpm-page-root .leave-calendar {
+    grid-column: 3 / -1;
+    grid-row: 1 / -1;
+    padding-left: var(--space-lg);
+    border-left: 1px solid var(--color-border);
+  }
+
+  .bpm-page-root .leave-turn.is-back {
+    left: var(--space-lg);
+  }
+}
+
+/* Narrower beside the menu: the fields two in a row, the calendar under them (a phone's one column is the product's) */
+@media (min-width: 721px) {
+  @container leave (max-width: 760px) {
+    .bpm-page-root .leave-sheet > .bpm-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+
+/* One month where two do not fit: a phone, and beside the fields while the page is not wide */
+@container leave (max-width: 480px) or ((min-width: 761px) and (max-width: 900px)) {
+  .bpm-page-root .leave-months {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bpm-page-root .leave-month + .leave-month {
+    display: none;
+  }
+}
+
+/* A finger: larger days and month buttons */
+@media (pointer: coarse) {
+  .bpm-page-root {
+    --leave-day: 42px;
+    --leave-turn: 42px;
+  }
+}

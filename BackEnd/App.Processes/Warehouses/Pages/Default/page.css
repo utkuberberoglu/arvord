@@ -1,0 +1,21 @@
+@import url("/processes/styles/Inventory/trade.css");
+
+/* Warehouses: the list and the dialog it edits (DESIGN.md "The record": the warehouse dialog is its small form). Every piece is
+   the product's; these only place them. */
+
+/* "New warehouse" at the end of the Find row, level with the search box. */
+.bpm-page-root [data-new-warehouse-cell] {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+/* Which warehouse a row's Edit opened: carried by the page's address, never typed. */
+.bpm-page-root bpm-field[name="Warehouse"] {
+  display: none;
+}
+
+/* The dialog holds more than the product's narrow form: a name, a type and an address in two columns. */
+.bpm-page-root dialog[data-warehouse-dialog] {
+  width: min(560px, calc(100vw - 2 * var(--space-md)));
+}

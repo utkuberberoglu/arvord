@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+<!-- The picture a shared link to arvord.com shows (WhatsApp, LinkedIn, ...): Website/img/share.jpg, 1200 x 630, made by
+     make.py --share. The site's hero in one still picture: the six letters holding their module's photo, the headline,
+     the address. Light only; no other company's names or marks (the photos were cleaned, Website/img/CREDITS.md). -->
+<style>
+@font-face { font-family: "Montserrat"; font-weight: 400 800; src: url({{font Montserrat-latin.woff2}}) format("woff2"); }
+@font-face { font-family: "Open Sans"; font-weight: 400 700; src: url({{font OpenSans-latin.woff2}}) format("woff2"); }
+.head { font-family: "Montserrat", "Segoe UI", Helvetica, Arial, sans-serif; }
+.body { font-family: "Open Sans", "Segoe UI", Helvetica, Arial, sans-serif; }
+.letter { font-size: 196px; font-weight: 800; text-anchor: middle; }
+.veil { fill: #0d2e4e; opacity: .32; }
+.label { font-size: 15px; font-weight: 700; letter-spacing: .09em; text-anchor: middle; fill: #5c6470; }
+.title { font-size: 46px; font-weight: 700; letter-spacing: -1.3px; fill: #0d2e4e; }
+.hot { fill: #ff4013; }
+</style>
+<defs>
+  <radialGradient id="glowA" cx=".04" cy="0" r=".75"><stop offset="0" stop-color="#ff4013" stop-opacity=".18"/><stop offset="1" stop-color="#ff4013" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glowB" cx="1" cy="1" r=".75"><stop offset="0" stop-color="#0d2e4e" stop-opacity=".15"/><stop offset="1" stop-color="#0d2e4e" stop-opacity="0"/></radialGradient>
+  <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1.2" fill="#0d2e4e" fill-opacity=".13"/></pattern>
+  <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".8" stop-color="#000"/></linearGradient>
+  <mask id="fadeMask"><rect width="1200" height="630" fill="url(#fade)"/></mask>
+  <symbol id="mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0d2e4e"/><path d="M8 9h8v14h7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="23" r="3.6" fill="#ff4013"/></symbol>
+  <pattern id="p0" patternUnits="userSpaceOnUse" x="64" y="200" width="179" height="160"><image width="179" height="160" preserveAspectRatio="xMidYMid slice" href="{{photo mod-approvals.webp .30 .40}}"/></pattern>
+  <pattern id="p1" patternUnits="userSpaceOnUse" x="243" y="200" width="179" height="160"><image width="179" height="160" preserveAspectRatio="xMidYMid slice" href="{{photo mod-requests.webp .70 .45}}"/></pattern>
+  <pattern id="p2" patternUnits="userSpaceOnUse" x="422" y="200" width="179" height="160"><image width="179" height="160" preserveAspectRatio="xMidYMid slice" href="{{photo mod-views.webp .46 .50}}"/></pattern>
+  <pattern id="p3" patternUnits="userSpaceOnUse" x="601" y="200" width="179" height="160"><image width="179" height="160" preserveAspectRatio="xMidYMid slice" href="{{photo mod-orders.webp .45 .50}}"/></pattern>
+  <pattern id="p4" patternUnits="userSpaceOnUse" x="780" y="200" width="179" height="160"><image width="179" height="160" preserveAspectRatio="xMidYMid slice" href="{{photo mod-relations.webp .72 .35}}"/></pattern>
+  <pattern id="p5" patternUnits="userSpaceOnUse" x="959" y="200" width="179" height="160"><image width="179" height="160" preserveAspectRatio="xMidYMid slice" href="{{photo mod-discussions.webp .35 .40}}"/></pattern>
+</defs>
+
+<rect width="1200" height="630" fill="#f5f7fb"/>
+<rect width="1200" height="630" fill="url(#glowA)"/>
+<rect width="1200" height="630" fill="url(#glowB)"/>
+<rect width="1200" height="630" fill="url(#dots)" mask="url(#fadeMask)"/>
+
+<!-- the name -->
+<use href="#mark" x="64" y="56" width="52" height="52"/>
+<text class="head" x="132" y="96" style="font-size:38px; font-weight:800; fill:#0d2e4e; letter-spacing:-.5px">Arvord</text>
+<rect x="866" y="60" width="270" height="44" rx="22" fill="#fff" stroke="#e2e6ea"/>
+<circle cx="892" cy="82" r="5" fill="#ff4013"/>
+<text class="head" x="906" y="88" style="font-size:16px; font-weight:700; fill:#c42a05">Free for small companies</text>
+
+<!-- the six letters, each holding its module's photo under a light navy veil -->
+<g class="head">
+  <text class="letter" x="153.5" y="348" fill="url(#p0)">A</text><text class="letter veil" x="153.5" y="348">A</text>
+  <text class="letter" x="332.5" y="348" fill="url(#p1)">R</text><text class="letter veil" x="332.5" y="348">R</text>
+  <text class="letter" x="511.5" y="348" fill="url(#p2)">V</text><text class="letter veil" x="511.5" y="348">V</text>
+  <text class="letter" x="690.5" y="348" fill="url(#p3)">O</text><text class="letter veil" x="690.5" y="348">O</text>
+  <text class="letter" x="869.5" y="348" fill="url(#p4)">R</text><text class="letter veil" x="869.5" y="348">R</text>
+  <text class="letter" x="1048.5" y="348" fill="url(#p5)">D</text><text class="letter veil" x="1048.5" y="348">D</text>
+  <text class="label" x="153.5" y="392">APPROVALS</text>
+  <text class="label" x="332.5" y="392">REQUESTS</text>
+  <text class="label" x="511.5" y="392">VIEWS</text>
+  <text class="label" x="690.5" y="392">ORDERS</text>
+  <text class="label" x="869.5" y="392">RELATIONS</text>
+  <text class="label" x="1048.5" y="392">DISCUSSIONS</text>
+</g>
+
+<!-- the headline and the address -->
+<text class="head title" x="64" y="484">Your <tspan class="hot">approvals, tickets and teamwork,</tspan></text>
+<text class="head title" x="64" y="540">on servers you own.</text>
+<text class="body" x="1136" y="586" style="font-size:18px; fill:#5c6470; text-anchor:end">arvord.com</text>
+</svg>

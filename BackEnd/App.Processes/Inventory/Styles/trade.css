@@ -1,0 +1,112 @@
+/* The inventory and trade package's one stylesheet (EXPERIENCE.md N1), shared by every page of the package. A page's page.css
+   takes it first, with the address from the root (so a saved version's page finds it too):
+     @import url("/processes/styles/Inventory/trade.css");
+   It holds only what the product has no design for (DESIGN.md "What comes from the product, what the package adds"); every
+   other piece is the product's, unchanged. Already the product's, so not here: the quote's sky pill (bpm-status
+   data-status="draft"), a list cell's state with its second line (history-note), number columns right-aligned in a lines
+   table (bpm-field lines), a computed cell's look in an editable table (td.is-computed), closed sections (data-collapsible).
+   Values are the product's tokens; light theme only (no dark block). Every rule is scoped under .bpm-page-root. */
+
+.bpm-page-root {
+  --trade-products: var(--org-tone-6);     /* teal: the Products group's start buttons (Count) */
+  --trade-production: var(--org-tone-3);   /* violet: Production (Make) */
+  --trade-buying: var(--org-tone-7);       /* indigo: Buying (Order) */
+  --trade-sales: var(--org-tone-5);        /* magenta: Sales (Sell) */
+  --trade-row-attention: color-mix(in srgb, var(--status-pending-bg) 55%, var(--color-surface));
+  --trade-totals-width: 340px;
+}
+
+/* A closed section's title reads its values back in one muted line ("Hannah Ward · 30 days · valid until 10 Dec 2026"). */
+.bpm-page-root .trade-fold-summary {
+  margin-left: var(--space-sm);
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-body-sm);
+  font-weight: 400;
+}
+
+/* A document's lines (.trade-lines on the lines' table, or on a table page.js draws): numbers right-aligned with lined-up
+   digits, a worked-out cell with the computed look, a quantity's unit muted after it, a line that needs a look on this page
+   tinted amber with an amber edge, a finished line (nothing remaining) muted. */
+.bpm-page-root .trade-lines .is-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bpm-page-root .trade-calc {
+  background: var(--color-canvas);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.bpm-page-root .trade-unit {
+  margin-left: var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm);
+  font-weight: 400;
+}
+
+.bpm-page-root .trade-lines tr.is-attention > td {
+  background: var(--trade-row-attention);
+}
+
+.bpm-page-root .trade-lines tr.is-attention > td:first-child {
+  box-shadow: inset 3px 0 0 var(--status-pending);
+}
+
+.bpm-page-root .trade-lines tr.is-finished > td,
+.bpm-page-root .trade-lines tr.is-finished > td input {
+  color: var(--color-text-muted);
+}
+
+/* The totals under the lines, right-aligned on the navy's 4% tint: label left muted, value right; Total last in Montserrat
+   18 bold over a line, the currency's code before it. <dl class="trade-totals"><dt>Lines</dt><dd>…</dd>…
+   <dt class="grand">Total</dt><dd class="grand">USD 3,946.80</dd></dl> */
+.bpm-page-root .trade-totals {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 0;
+  width: min(var(--trade-totals-width), 100%);
+  margin: 0 0 0 auto;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-tint);
+  border-radius: var(--radius-md);
+  font-size: var(--text-body-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.bpm-page-root .trade-totals dt {
+  color: var(--color-text-muted);
+}
+
+.bpm-page-root .trade-totals dd {
+  margin: 0;
+  padding-left: var(--space-lg);
+  text-align: right;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.bpm-page-root .trade-totals .grand {
+  margin-top: var(--space-xs);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-border-hover);
+  color: var(--color-text);
+  font: 700 var(--text-heading-md) / var(--leading-heading-md) var(--font-heading);
+}
+
+/* Row buttons (the product's .tree-link, coloured the product's way through --row-action): the ones that start a group's work
+   are filled in the group's colour - so "Order" is the Buying indigo on every list; the ones that only open something are
+   white with a navy word and the product's input line. A group colour is never a state. */
+.bpm-page-root .tree-link[data-action="Count"] { --row-action: var(--trade-products); }
+.bpm-page-root .tree-link[data-action="Make"]  { --row-action: var(--trade-production); }
+.bpm-page-root .tree-link[data-action="Order"] { --row-action: var(--trade-buying); }
+.bpm-page-root .tree-link[data-action="Sell"]  { --row-action: var(--trade-sales); }
+
+.bpm-page-root .tree-link:is([data-action="Edit"], [data-action="History"], [data-action="Add note"],
+                              [data-action="Sales"], [data-action="Purchases"], [data-action="Open"]) {
+  --row-action: var(--color-surface);
+  --row-action-ink: var(--color-primary);
+  border-color: var(--color-border-hover);
+}

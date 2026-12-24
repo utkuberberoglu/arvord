@@ -1,0 +1,13 @@
+@import url("/processes/styles/Inventory/trade.css");
+
+/* Reorder suggestions: the quantities are written with their unit's decimals (as text), so they are right-aligned here
+   like the list's other numbers; the suggestion is what the row is for, so it is bold. */
+.bpm-page-root td:is([data-col="Ready"], [data-col="OnOrder"], [data-col="Level"], [data-col="Suggested"], [data-col="LeadTime"]) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bpm-page-root td[data-col="Suggested"] {
+  font-weight: 600;
+}

@@ -1,0 +1,54 @@
+<section class="bpm-section" data-bpm-section="" data-columns="4" id="find">
+  <h2 class="bpm-section-title">Find</h2>
+  <div class="bpm-grid">
+    <bpm-field name="Search" data-span="3"></bpm-field>
+    <div data-span="1" data-new-warehouse-cell=""><button type="button" class="btn-secondary" data-new-warehouse="">New warehouse</button></div>
+  </div>
+  <p class="bpm-text" data-warehouse-said="" role="status" hidden></p>
+</section>
+<section class="bpm-section" data-bpm-section="" data-columns="1" id="warehouses">
+  <div class="bpm-grid">
+    <bpm-tree command="rows" columns="Name,Default,Type,Address,Items,LastCount" labels="Name,Default,Type,Address,Items,Last count" empty="No warehouses match. Change the search above." loading="Loading warehouses..."></bpm-tree>
+  </div>
+</section>
+<dialog class="dialog" data-warehouse-dialog="" aria-labelledby="warehouse-dialog-title">
+  <div class="form">
+    <h3 id="warehouse-dialog-title" data-warehouse-title="">New warehouse</h3>
+    <div class="bpm-section" data-columns="2">
+      <div class="bpm-grid">
+        <bpm-field name="WarehouseName"></bpm-field>
+        <bpm-field name="WarehouseType"></bpm-field>
+        <bpm-field name="IsDefault" data-span="2"></bpm-field>
+      </div>
+    </div>
+    <p class="form-text" data-default-said="" hidden></p>
+    <div class="bpm-section" data-columns="2">
+      <h2 class="bpm-section-title">Address</h2>
+      <div class="bpm-grid">
+        <bpm-field name="Street" data-span="2"></bpm-field>
+        <bpm-field name="City"></bpm-field>
+        <bpm-field name="PostalCode"></bpm-field>
+        <bpm-field name="Region"></bpm-field>
+        <bpm-field name="Country"></bpm-field>
+      </div>
+    </div>
+    <div data-warehouse-remove="" hidden>
+      <hr class="bpm-divider">
+      <label class="field bpm-local is-check"><span>Remove from use</span><input type="checkbox" name="warehouse-remove-from-use"></label>
+      <p class="form-text" data-remove-problem="" hidden></p>
+      <div class="confirm-bar" data-remove-confirm="" hidden>
+        <p data-remove-text=""></p>
+        <div class="confirm-actions">
+          <button type="button" class="btn-secondary" data-remove-keep="">Keep it in use</button>
+          <button type="button" class="btn-danger" data-remove-yes="">Remove from use</button>
+        </div>
+      </div>
+    </div>
+    <p class="form-error" data-warehouse-error="" role="alert" hidden></p>
+    <div class="form-actions">
+      <button type="button" class="btn-secondary" data-warehouse-cancel="">Cancel</button>
+      <button type="button" class="btn-primary" data-warehouse-save="">Save</button>
+    </div>
+  </div>
+  <bpm-field name="Warehouse"></bpm-field>
+</dialog>

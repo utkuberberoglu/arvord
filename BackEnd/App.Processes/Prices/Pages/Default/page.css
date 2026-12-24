@@ -1,0 +1,9 @@
+@import url("/processes/styles/Inventory/trade.css");
+
+/* Prices: the unit price and the quantity it is for are numbers written with their own decimals (as text), so they are
+   right-aligned here like the list's other numbers. */
+.bpm-page-root td:is([data-col="Price"], [data-col="For"]) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

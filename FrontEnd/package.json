@@ -1,0 +1,17 @@
+{
+  "name": "bpm-frontend",
+  "private": true,
+  "type": "module",
+  "description": "BPM user interface - HTML + CSS + TypeScript; one runtime library, only on the meeting page (livekit-client, vendored in vendor/)",
+  "scripts": {
+    "start": "start https://localhost:7288/ && tsc --watch",
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "types": "openapi-typescript http://localhost:5264/swagger/v1/swagger.json -o ts/api/schema.d.ts"
+  },
+  "devDependencies": {
+    "livekit-client": "2.22.3",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^5.9.3"
+  }
+}

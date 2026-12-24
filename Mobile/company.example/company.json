@@ -1,0 +1,11 @@
+{
+  "name": "Example Company",
+  "brandColor": "#FF4013",
+  "brandPressedColor": "#C42A05",
+  "privacyPolicyUrl": "https://bpm.example.com/privacy.html",
+  "storeUrl": "",
+  "iosBundleId": "com.example.bpm",
+  "androidApplicationId": "com.example.bpm",
+  "appleTeamId": "",
+  "apnsSandbox": false
+}

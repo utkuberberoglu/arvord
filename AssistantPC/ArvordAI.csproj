@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The Arvord AI app (user decision 2026-11-07): runs the assistant's model on a customer's own Windows PC and connects it
+    out to their Arvord server. One file and three uses: the window (paste the code, see how it is doing), the installer
+    (- -install, elevated) and the Windows service (- -service) that does the work - Ollama (MIT, a fixed version it
+    downloads and checks) and the connection. Published single-file and self-contained (no .NET to install) by
+    release/build-assistant-app.ps1 into FrontEnd/downloads/ArvordAI.exe; the server gives it from there and the
+    installed app updates itself from it. The conversation with the server is the API's own file, linked below.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>ArvordAI</AssemblyName>
+    <RootNamespace>ArvordAI</RootNamespace>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <Version>0.0.0</Version>
+    <Product>Arvord AI</Product>
+    <Company>Arvord</Company>
+    <Description>Runs the Arvord assistant's model and connects it to your Arvord server.</Description>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\BackEnd\WebApp.API\Extensions\AssistantMessages.cs" Link="Protocol\AssistantMessages.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.3" />
+  </ItemGroup>
+
+</Project>
