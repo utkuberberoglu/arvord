@@ -1001,6 +1001,7 @@ html:not(.js) .scr.s-flow, .tour[data-play="flow"] .s-flow, .tour[data-play="boa
 .pr-us b { color: var(--orange-ink); }
 .pr-keep { font: 700 15px/1.3 var(--font-head); color: var(--navy); }
 .pr-keep b { font-size: 30px; color: var(--orange); letter-spacing: -.02em; }
+.pr-keep s { text-decoration: line-through 2.5px var(--navy); }   /* money that is not paid (user, 2026-12-25) */
 .pr-src { font-size: 11.5px; line-height: 1.45; color: var(--muted); }
 /* What comes included */
 .pr-incl { grid-column: 2; grid-row: 2; display: grid; gap: 10px; align-content: start; }
@@ -1790,7 +1791,7 @@ footer { background: var(--panel); margin-top: clamp(64px, 11svh, 112px); paddin
         <!-- What per-person tools would cost is crossed out, so nobody reads it as Arvord's price (user + Sally, 2026-11-19) -->
         <div class="pr-bar pr-them"><span>Paying per person, $15 a month each</span><b><s data-pr-them>$8,820 / year</s></b><i></i></div>
         <div class="pr-bar pr-us"><span>Arvord</span><b data-pr-us>$0 / year</b><i data-pr-us-bar></i></div>
-        <p class="pr-keep">You save about <b data-pr-keep>$8,820</b> a year.</p>
+        <p class="pr-keep">About <b><s data-pr-keep>$8,820</s></b> a year you won't pay.</p>
         <p class="pr-src" data-pr-trial hidden>The first 4 months are free.</p>
         <p class="pr-src">$15 a month: what a work tracker and a team chat cost per person together, at list prices (November 2026).</p>
       </article>
@@ -1907,7 +1908,7 @@ footer { background: var(--panel); margin-top: clamp(64px, 11svh, 112px); paddin
       </div>
       <div>
         <h3>Arvord</h3>
-        <ul><li><a href="#assistant">AI assistant</a></li><li><a href="#pricing">Pricing</a></li><li><a href="https://github.com/utkuberberoglu/arvord/blob/main/LICENSE">License</a></li><li><a href="https://github.com/utkuberberoglu/arvord#install">Download</a></li><li><a href="mailto:utkuberberoglu91@gmail.com">Contact</a></li></ul>
+        <ul><li><a href="#assistant">AI assistant</a></li><li><a href="#pricing">Pricing</a></li><li><a href="https://github.com/utkuberberoglu/arvord/blob/main/LICENSE">License</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="https://github.com/utkuberberoglu/arvord#install">Download</a></li><li><a href="mailto:utkuberberoglu91@gmail.com">Contact</a></li></ul>
       </div>
     </div>
     <div class="foot-bottom"><span>&copy; 2026 Arvord</span><span>Free for small companies. Photos on Unsplash: ThisisEngineering, Tim van der Kuip, Paolo Resteghini, Gabriele Malaspina, Vitaly Gariev, Paymo, Adrian Sulyok.</span></div>

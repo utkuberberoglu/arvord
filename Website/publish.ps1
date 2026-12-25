@@ -20,9 +20,13 @@ $dist = Join-Path $site "dist"
 if (Test-Path $dist) { Remove-Item $dist -Recurse -Force }
 New-Item -ItemType Directory -Force (Join-Path $dist "img"), (Join-Path $dist "fonts") | Out-Null
 
-# The page, with the shared files' paths made local. UTF-8 without a BOM, as the source.
-$page = [IO.File]::ReadAllText((Join-Path $site "index.html")).Replace("../FrontEnd/", "")
-[IO.File]::WriteAllText((Join-Path $dist "index.html"), $page, (New-Object Text.UTF8Encoding $false))
+# The pages, with the shared files' paths made local. UTF-8 without a BOM, as the source.
+$page = ""
+foreach ($name in "index.html", "privacy.html") {
+    $text = [IO.File]::ReadAllText((Join-Path $site $name)).Replace("../FrontEnd/", "")
+    [IO.File]::WriteAllText((Join-Path $dist $name), $text, (New-Object Text.UTF8Encoding $false))
+    $page += $text
+}
 
 # Pictures only (img\CREDITS.md stays in the repo), the search files, the IIS settings, the fonts with their licences,
 # the tab icon.
@@ -31,7 +35,7 @@ Copy-Item (Join-Path $site "robots.txt"), (Join-Path $site "sitemap.xml"), (Join
 Copy-Item (Join-Path $frontEnd "fonts\*") (Join-Path $dist "fonts") -Include *.woff2, *-OFL.txt
 Copy-Item (Join-Path $frontEnd "favicon.ico"), (Join-Path $frontEnd "favicon.svg") $dist
 
-# Nothing the page asks for may be missing.
+# Nothing the pages ask for may be missing.
 # (src="...", href="..." and url(...); links to other sites, mail and the page's own #anchors are left out.)
 $missing = [regex]::Matches($page, '(?:(?:src|href)="|url\(["'']?)(?![a-z]+:|#)([^"'')?#]+)') |
     ForEach-Object { $_.Groups[1].Value } |

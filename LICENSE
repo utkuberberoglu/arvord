@@ -1,10 +1,13 @@
 ARVORD LICENSE
-Version 1.0, 10 December 2026
+Version 1.1, 25 December 2026
 
 Copyright (c) 2026 arvord.com. All rights reserved except as granted below.
 
 The source code is public so that You can read, check and change it. Reading it is free; using it is under the terms
 below.
+
+By installing, running, copying or changing the Software You accept this License. If You do not accept it, do not do any
+of these. Whoever does them for a company accepts this License for that company and confirms that they may do so.
 
 
 1. PARTIES
@@ -12,9 +15,10 @@ below.
 "Licensor" means the owner of the arvord.com domain name ("arvord.com"), who owns the Software. The person or company
 that is the Licensor is also named in each Order Form.
 
-"You" means the legal entity that installs or uses the Software, together with its Affiliates. An "Affiliate" is any
-entity that controls You, is controlled by You, or is under common control with You. Control means owning more than 50%
-of the shares or voting rights.
+"You" means the person or legal entity that installs or uses the Software, together with its Affiliates. A person who
+runs a business in their own name is included, and so is a person who only tries the Software or learns with it. An
+"Affiliate" is any entity that controls You, is controlled by You, or is under common control with You. Control means
+owning more than 50% of the shares or voting rights.
 
 
 2. DEFINITIONS
@@ -51,7 +55,7 @@ this License.
 The Licensor grants You a worldwide, non-exclusive, non-transferable licence to do the following, on the terms of this
 License. You may not sublicense it.
 
-(a) Install, run and copy the Software for Your own internal business purposes.
+(a) Install, run and copy the Software for Your own internal business purposes, and to try it, test it and learn with it.
 
 (b) Read, change and extend the source code, and build and run Your changed version, for the same purposes.
 
@@ -77,8 +81,9 @@ Free use comes without support, without service levels and without warranty (sec
 
 5. PAID USE
 
-(a) Production Use beyond section 4 needs a Subscription for each Production Installation, unless the Order Form says
-    otherwise. The fee is the same whatever Your number of Employees and is set by the Price List and the Order Form.
+(a) Production Use beyond section 4 needs a Subscription. One Subscription covers all Your Production Installations,
+    unless the Order Form says otherwise. The fee is the same whatever Your number of Employees and is set by the Price
+    List and the Order Form.
 
 (b) There is no fee per user. You may give accounts to any number of people.
 
