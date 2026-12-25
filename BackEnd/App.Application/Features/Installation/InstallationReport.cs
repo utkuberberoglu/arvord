@@ -5,30 +5,16 @@ namespace App.Application.Features.Installation
 {
     /// <summary>
     /// The installation report (README "To do" 25, user decisions 2026-11-19): what this server tells Arvord once a month,
-    /// so that we know who uses the product - and nothing else: no names, e-mail addresses, processes, records, messages or
-    /// files. LICENSE 8(e) lists the same fields: a field added here is added there too.
+    /// so that we know which company uses the product: its address and its name, and nothing else (user decision 2026-12-25:
+    /// no version, database, counts or id). LICENSE 8(e) says the same: a field added here is added there too.
     /// </summary>
     public sealed record InstallationReport
     {
-        /// <summary>The installation's id, derived one way from its own secret key (InstallationReportRules.IdOf): the same at every start, nothing stored.</summary>
-        public Guid Installation { get; init; }
-
         /// <summary>Server:Address as it is written: the company's own address tells who it is. Null when it is not set.</summary>
         public string? Address { get; init; }
 
         /// <summary>Auth:IssuerName - the company's name an authenticator app shows - when it is set; the core keeps no other.</summary>
         public string? Company { get; init; }
-
-        public string Version { get; init; } = string.Empty;
-
-        /// <summary>SqlServer or PostgreSql.</summary>
-        public string Database { get; init; } = string.Empty;
-
-        /// <summary>People not removed.</summary>
-        public int People { get; init; }
-
-        /// <summary>Of them, the ones who have set a password (who can sign in).</summary>
-        public int PeopleWithPassword { get; init; }
     }
 
     /// <summary>Arvord's answer: the newest version released (null: it did not say).</summary>
@@ -54,7 +40,8 @@ namespace App.Application.Features.Installation
 
         /// <summary>
         /// The installation's id: an HMAC of its secret key (the sign-in pepper, IAuthKeys) under a label of its own - the
-        /// same at every start and on every server of the installation; the key cannot be found from it.
+        /// same at every start and on every server of the installation. It only picks the day (DayOf) and never leaves the
+        /// server.
         /// </summary>
         public static Guid IdOf(byte[] key) => new(HMACSHA256.HashData(key, "Arvord installation id"u8)[..16]);
 

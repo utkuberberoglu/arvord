@@ -62,9 +62,8 @@ see what, so work moves between them without copying anything.
 <img src="readme/how-it-works.svg" width="100%" alt="People use Arvord on the web and in the company's own phone app, and the company's own tools call the same API. On the company's servers: the Arvord API, the developers' process code in C#, the database (SQL Server or PostgreSQL), the AI assistant's model and the meetings server. Phone notifications go through Apple and Google with no text in them.">
 
 - **Your records never leave your servers.** Processes, messages, meetings and the assistant stay inside. Even phone
-  notifications carry no text: the words come from your own server. Once a month the server tells us that it runs -
-  its address, the company name if you have set one, its version and database, how many people have an account and how many
-  of them a password, and nothing else - and hears whether a new version is out.
+  notifications carry no text: the words come from your own server. Once a month the server tells us
+  its address and your company's name, if you have set one, and nothing else, and hears whether a new version is out.
 - **Built to be changed.** Change anything: your developers get the whole source, write the rules in C#, and every
   screen runs on an API your own tools can call with the same permissions. Updates change the product's own code and
   never overwrite the processes your developers write.

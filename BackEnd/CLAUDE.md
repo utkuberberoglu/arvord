@@ -2089,14 +2089,13 @@ computer's change reaches the administrators' page as `assistant.changed` (gathe
 (`AppPages.Assistant`, admin; `api/Assistant`). The app is built by `release/build-assistant-app.ps1` into `FrontEnd/downloads/` (package
 and server bundle call it; not in git).
 
-**The installation report (user decisions 2026-11-19; README To do #25):** once a month the server tells arvord.com that it
-runs, so we know who uses the product - `Features/Installation/InstallationReport` says what (the installation's id, derived
-one way from the sign-in pepper - `InstallationReportRules.IdOf`, nothing stored -, `Server:Address`, `Auth:IssuerName` when
-set, the version, the database, people not removed and how many of them have set a password) and nothing else;
-`LICENSE` 8(e) lists the same fields (a rule test holds the record to them). The answer's newest version reaches
+**The installation report (user decisions 2026-11-19, what it carries 2026-12-25; README To do #25):** once a month the server
+tells arvord.com that it runs, so we know which company uses the product - `Features/Installation/InstallationReport`:
+`Server:Address` and, when set, `Auth:IssuerName` (the company's name), and nothing else - no version, database, counts or id;
+`LICENSE` 8(e) says the same (a rule test holds the record to the two). The answer's newest version reaches
 an administrator as `MeDto.NewVersion` (the user menu's "Arvord X is available."). **How often, the one place:**
 `InstallationReporter` (singleton; the timer runner calls `RunAsync` last in every round): at most once a calendar month (UTC),
-on its day 1-28 (`DayOf`, from the id) or the first round after it (`IsDue`; a month already tried, or a later one - a clock
+on its day 1-28 (`DayOf`, from an id derived one way from the sign-in pepper, `IdOf`; not stored, never sent) or the first round after it (`IsDue`; a month already tried, or a later one - a clock
 put back -, never again); the month is written to `App_Data/installation-report.json` (`IInstallationState` =
 `WebApp.API/Extensions/InstallationStateFile`, written whole and moved into place) **and read back before anything goes out**
 - nothing is sent when it cannot be kept, so no error, timeout or restart sends twice; one try (`IInstallationLink` =
@@ -2104,8 +2103,7 @@ put back -, never again); the month is written to `App_Data/installation-report.
 line; two rounds never send together; before its day a round reads nothing (the file once, at the first round, then memory).
 Each report is logged as it goes. Never on a development machine (`Program.cs` gives `sends: !IsDevelopment()`) nor in the
 tests (no timer runner; `ApiHost` puts `FakeInstallationLink` in the link's place). **No setting turns it off** (user
-decision; the licence's 6(g) forbids blocking it). The counts: `IInstallationFacts` = `App.Persistence/Installation/
-InstallationFacts`. Tests: `App.Tests/Rules/InstallationReportTests` (every rule above, no network). Don't add a field, a
+decision; the licence's 6(g) forbids blocking it). Tests: `App.Tests/Rules/InstallationReportTests` (every rule above, no network). Don't add a field, a
 retry or a second call without the user: the licence says what goes and how often. The receiving side at arvord.com is
 ours, not the product's: a small program of its own with its own database, kept outside this repository (written 2026-12-24;
 it answers with the repository's `release/version.txt`). Until it answers, each try is one log line.

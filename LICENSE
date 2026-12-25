@@ -1,5 +1,5 @@
 ARVORD LICENSE
-Version 1.1, 25 December 2026
+Version 1.2, 25 December 2026
 
 Copyright (c) 2026 arvord.com. All rights reserved except as granted below.
 
@@ -151,12 +151,10 @@ Free use comes without support, without service levels and without warranty (sec
 (d) The Licensor sees Your data only if You give it access, for example for support. A separate data processing
     agreement then applies.
 
-(e) Once a month the Software tries once to send the Licensor an installation report: an id derived from the
-    installation, its server address, the company name set in its settings, the Software's version, the database
-    product, the number of people with an account and how many of them have set a password. It carries no names, e-mail
-    addresses, processes, records, messages or files. Each report is written to the Software's log. The Licensor's
-    answer may name the newest version, which the Software shows to Your administrators. If the report cannot reach the
-    Licensor, the Software works as before.
+(e) Once a month the Software tries once to send the Licensor an installation report. It carries only the server address
+    and the company name set in the Software's settings, and nothing else. Each report is written to the Software's log.
+    The Licensor's answer may name the newest version, which the Software shows to Your administrators. If the report
+    cannot reach the Licensor, the Software works as before.
 
 
 9. CHECKING

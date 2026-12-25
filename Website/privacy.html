@@ -28,9 +28,7 @@ main { padding: 48px 0 64px; }
 h1, h2 { font-family: var(--font-head); color: var(--navy); margin: 0; }
 h1 { font-size: clamp(32px, 6vw, 44px); line-height: 1.1; letter-spacing: -.02em; }
 h2 { font-size: 21px; line-height: 1.3; margin-top: 40px; }
-p, ul { margin: 12px 0 0; }
-ul { padding-left: 22px; }
-li + li { margin-top: 6px; }
+p { margin: 12px 0 0; }
 a { color: var(--blue); overflow-wrap: anywhere; }
 .date { color: var(--muted); font-size: 14.5px; }
 :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; border-radius: 6px; }
@@ -63,18 +61,14 @@ a { color: var(--blue); overflow-wrap: anywhere; }
     ask for. Our mailbox is with Google (Gmail), so messages are kept on Google's servers, which may be outside Türkiye.</p>
 
   <h2>When a company runs Arvord</h2>
-  <p>Once a month each installation that can reach the internet sends us one short report, so that we know who uses the
-    software, whether a licence is needed, and can tell its administrators about a new version. It carries:</p>
-  <ul>
-    <li>an id made for that installation,</li>
-    <li>its server address and the company name, when they are set,</li>
-    <li>the version of Arvord and the kind of database,</li>
-    <li>how many people have an account, and how many of them have set a password.</li>
-  </ul>
-  <p>It carries no person's name or e-mail address, and no processes, messages or files. A company name can be a person's
-    name when someone runs a business under their own; we then keep it on the basis of the
-    <a href="https://github.com/utkuberberoglu/arvord/blob/main/LICENSE">license</a> between us. The reports are kept in a
-    database on our own server; they reach it through Cloudflare.</p>
+  <p>Once a month each installation that can reach the internet tells us two things, when they are written in its settings:
+    its server address and the company's name. It sends nothing else. We use them to know which companies use the software,
+    and our answer tells the installation's administrators about a new version.</p>
+  <p>A company's name can be a person's name when someone runs a business under their own; we then keep it on the basis of
+    the <a href="https://github.com/utkuberberoglu/arvord/blob/main/LICENSE">license</a> between us. We keep the two, with the
+    dates of the first and the last report, in a database on our own server; they reach it through Cloudflare.</p>
+  <p>Version 1.0.2 and earlier also send an id, their version, the kind of database and how many accounts there are. We no
+    longer read or keep these.</p>
 
   <h2>Who else sees it, and for how long</h2>
   <p>We do not sell your data or give it to anyone for advertising. Apart from Google and Cloudflare, named above, we give it

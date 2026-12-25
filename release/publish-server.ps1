@@ -1,5 +1,5 @@
 <#
-  Builds a server installation of Arvord for IIS (our own test or demo server, e.g. test.arvord.com): the API published
+  Builds a server installation of Arvord for IIS: the API published
   in Release with the process code and its pages, the meetings' media server, the compiled web pages, the sample data
   and the script that puts it in place on the server.
 

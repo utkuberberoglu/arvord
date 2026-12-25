@@ -1,7 +1,6 @@
 using App.Application.Features.Auth;
 using App.Application.Features.Info;
 using App.Domain.Options;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System.Text.Json;
@@ -40,16 +39,6 @@ namespace App.Application.Features.Installation
         Task<InstallationAnswer> SendAsync(InstallationReport report, CancellationToken cancellation);
     }
 
-    /// <summary>What only the database knows for the report. Infrastructure: App.Persistence (InstallationFacts).</summary>
-    public interface IInstallationFacts
-    {
-        /// <summary>The database product: SqlServer or PostgreSql.</summary>
-        string Database { get; }
-
-        /// <summary>People not removed, and how many of them have set a password.</summary>
-        Task<(int People, int WithPassword)> CountPeopleAsync();
-    }
-
     /// <summary>
     /// The installation report (README "To do" 25, user decisions 2026-11-19), in one place. Once a month this server tells
     /// Arvord that it runs - InstallationReport says what - and keeps the newest version from the answer for the
@@ -68,7 +57,6 @@ namespace App.Application.Features.Installation
         IProductVersion version,
         IOptions<ServerOption> server,
         IOptions<AuthOption> auth,
-        IServiceScopeFactory scopes,
         ILogger<InstallationReporter> logger) : IInstallationReporter
     {
         private readonly object gate = new();
@@ -100,7 +88,7 @@ namespace App.Application.Features.Installation
                     logger.LogWarning("The installation report is not sent: App_Data/installation-report.json does not keep what is written to it.");
                     return;
                 }
-                var report = await ReportAsync(installation);
+                var report = new InstallationReport { Address = TextOf(server.Value.Address), Company = TextOf(auth.Value.IssuerName) };
                 logger.LogInformation("Installation report to {Address}: {Report}", InstallationReportRules.Address, JsonSerializer.Serialize(report));
                 var answer = await link.SendAsync(report, cancellation);
                 if (InstallationReportRules.VersionOf(answer.LatestVersion) is null)
@@ -118,23 +106,6 @@ namespace App.Application.Features.Installation
             {
                 Volatile.Write(ref running, 0);
             }
-        }
-
-        private async Task<InstallationReport> ReportAsync(Guid installation)
-        {
-            using var scope = scopes.CreateScope();
-            var facts = scope.ServiceProvider.GetRequiredService<IInstallationFacts>();
-            var (people, withPassword) = await facts.CountPeopleAsync();
-            return new InstallationReport
-            {
-                Installation = installation,
-                Address = TextOf(server.Value.Address),
-                Company = TextOf(auth.Value.IssuerName),
-                Version = version.Current,
-                Database = facts.Database,
-                People = people,
-                PeopleWithPassword = withPassword
-            };
         }
 
         private InstallationState Kept()

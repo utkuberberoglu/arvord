@@ -1222,14 +1222,13 @@ and in the package `Item` and `Company`, which had no creation time, got `Create
 25. [~] **Knowing who uses the product (licence)** (user, 2026-11-15: the licence matters most) — code in the product that
         tells us the company using it. **Written 2026-11-19 (user decisions that day; built, types refreshed, the full test
         suite green - 505 + 22, the report's own 13 rule tests in it):** a monthly **installation report** from the server to
-        `https://arvord.com/api/installations`; no signed licence file (not needed for now). Sent: an id derived one way from
-        the installation's own secret key (the sign-in pepper; nothing new stored), `Server:Address`, the company name only if
-        `Auth:IssuerName` is set (the core has no company name or address and none is added: the address tells the company),
-        the version, the database, the number of people and how many of them have set a password; nothing else (not "signed in
-        during the last 30 days": a person kept signed in makes no sign-in event, so it would count too few). The answer
+        `https://arvord.com/api/installations`; no signed licence file (not needed for now). Sent, **since 1.0.3 (user,
+        2026-12-25: "only name and address")**: `Server:Address` and, if it is set, `Auth:IssuerName` (the core has no company
+        name or address and none is added: the address tells the company); nothing else - 1.0.2 and earlier also sent an id,
+        the version, the database and two counts of people, which the receiver no longer reads. The answer
         carries the latest version: an administrator reads "Arvord X is available." in the user menu (`MeDto.NewVersion`; no
         new request). **How often (user: no repeated requests):** at most once a calendar month, on a day 1-28 derived from
-        the id, or the first round after it; one try, no retry (a failure is one log line); the month tried and the latest
+        the installation's own secret key, or the first round after it; one try, no retry (a failure is one log line); the month tried and the latest
         version are one small file, `App_Data/installation-report.json`, written **and read back** before the call - nothing
         is sent when it cannot be kept - so no restart sends twice; no table; the timer's round only compares a date in
         memory; never in Development (`sends: false`) or the tests (no timer, a stand-in link); browsers and phones never call
@@ -1238,7 +1237,7 @@ and in the package `Item` and `Company`, which had no creation time, got `Create
         given access), 8(a) "except the installation report", 8(e) what is sent; the lawyer reads it. The site and
         `.github/README.md` say "Your records never leave your servers" now, the latter with the monthly report. **The
         receiving side** - ours, not the customer's: a small program with a database, outside this repository - is on
-        arvord.com's server since 2026-12-24; it answers with `release/version.txt` as pushed here. Detail: `BackEnd/CLAUDE.md` "The installation report".
+        arvord.com's server since 2026-12-24: one row per address; it answers with `release/version.txt` as pushed here. Detail: `BackEnd/CLAUDE.md` "The installation report".
 
 ## Open items
 

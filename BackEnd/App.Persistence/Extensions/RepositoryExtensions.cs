@@ -74,7 +74,6 @@ namespace App.Persistence.Extensions
             services.AddSingleton<App.Application.Features.Files.IFileFacts, App.Persistence.Files.FileFacts>();
             services.AddScoped<App.Application.Features.Auth.ISignInStore, App.Persistence.Auth.SignInStore>();
             services.AddScoped<App.Application.Features.Auth.IFirstAdministrator, App.Persistence.Auth.FirstAdministratorStore>();
-            services.AddScoped<App.Application.Features.Installation.IInstallationFacts, App.Persistence.Installation.InstallationFacts>();
 
             return services;
         }

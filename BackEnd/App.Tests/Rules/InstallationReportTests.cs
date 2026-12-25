@@ -3,7 +3,6 @@ using App.Application.Features.Info;
 using App.Application.Features.Installation;
 using App.Domain.Options;
 using App.Testing;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using System.Security.Cryptography;
@@ -12,7 +11,7 @@ namespace App.Tests.Rules
 {
     /// <summary>
     /// The installation report (README "To do" 25, BackEnd/CLAUDE.md "The installation report"): once a month the server
-    /// tells arvord.com its id, address, company name, version, database and how many people - nothing else. How often
+    /// tells arvord.com its address and the company's name - nothing else (user decision 2026-12-25). How often
     /// (user decision 2026-11-19, "no repeated requests"): at most once a calendar month, on the installation's own day or
     /// the first round after it; the month is kept before the report goes, so neither an error nor a restart sends it
     /// again; nothing is sent when the month cannot be kept; never on a development machine. No network here: the link is
@@ -178,21 +177,16 @@ namespace App.Tests.Rules
         [Fact]
         public async Task Only_the_listed_facts_are_sent()
         {
-            // LICENSE 8(e) lists these: a new field changes the licence first.
+            // LICENSE 8(e) names these two: a new field changes the licence first.
             Assert.Equal(
-                new[] { "Address", "Company", "Database", "Installation", "People", "PeopleWithPassword", "Version" },
+                new[] { "Address", "Company" },
                 typeof(InstallationReport).GetProperties().Select(p => p.Name).Order(StringComparer.Ordinal).ToArray());
 
             var (state, link) = (new MemoryState(), new FakeInstallationLink());
             await Reporter(state, link).RunAsync(On(11, 10), Token);
             var report = Assert.Single(link.Sent);
-            Assert.Equal(Id, report.Installation);
             Assert.Equal("https://bpm.acme.com", report.Address);
             Assert.Equal("Acme", report.Company);
-            Assert.Equal("1.3", report.Version);
-            Assert.Equal("SqlServer", report.Database);
-            Assert.Equal(12, report.People);
-            Assert.Equal(9, report.PeopleWithPassword);
         }
 
         [Fact]
@@ -216,7 +210,6 @@ namespace App.Tests.Rules
             new(sends, state, link, new TestKeys(), new TestVersion(version),
                 Options.Create(new ServerOption { Address = " https://bpm.acme.com " }),
                 Options.Create(new AuthOption { IssuerName = "Acme" }),
-                new ServiceCollection().AddSingleton<IInstallationFacts>(new TestFacts()).BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(),
                 NullLogger<InstallationReporter>.Instance);
 
         private static byte[] KeyWithDay(int day)
@@ -263,12 +256,6 @@ namespace App.Tests.Rules
         private sealed class TestVersion(string current) : IProductVersion
         {
             public string Current { get; } = current;
-        }
-
-        private sealed class TestFacts : IInstallationFacts
-        {
-            public string Database => "SqlServer";
-            public Task<(int People, int WithPassword)> CountPeopleAsync() => Task.FromResult((12, 9));
         }
     }
 }

@@ -86,7 +86,7 @@ builder.Services.AddRepositories(builder.Configuration).AddServices(builder.Conf
 // Process code (forms, path conditions, action handlers): this is the only place that knows its assembly.
 builder.Services.AddProcesses(typeof(ProcessesAssembly).Assembly);
 // The installation report (README "To do" 25, user decisions 2026-11-19): once a month this server tells arvord.com that it
-// runs - its address, version and how many people - and hears the newest version; one try, never on a development machine.
+// runs - its address and the company's name - and hears the newest version; one try, never on a development machine.
 builder.Services.AddSingleton<App.Application.Features.Installation.IInstallationState, InstallationStateFile>();
 builder.Services.AddSingleton<App.Application.Features.Installation.IInstallationLink, InstallationLink>();
 builder.Services.AddSingleton<App.Application.Features.Installation.IInstallationReporter>(services =>
