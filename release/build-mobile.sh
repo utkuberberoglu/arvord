@@ -57,7 +57,7 @@ PY
 work="$(mktemp -d -t bpm-mobile)"
 trap 'rm -rf "$work"' EXIT
 echo "Copying Mobile to $work ..."
-rsync -a --exclude build --exclude .dart_tool --exclude .gradle --exclude Pods --exclude company --exclude .idea "$mobile/" "$work/"
+rsync -a --exclude build --exclude .dart_tool --exclude .gradle --exclude Pods --exclude /company --exclude .idea "$mobile/" "$work/"
 
 cp "$company/company.json" "$work/assets/company.json"
 for image in logo.png icon.png; do

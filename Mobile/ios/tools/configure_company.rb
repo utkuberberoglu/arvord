@@ -58,11 +58,20 @@ unless extension
   embed.add_file_reference(extension.product_reference).settings = { 'ATTRIBUTES' => ['RemoveHeadersOnCopy'] }
   runner.add_dependency(extension)
 end
+# The extension is embedded before Flutter's "Thin Binary" script: after it, Xcode finds a cycle in Runner.
+embed = runner.copy_files_build_phases.find { |p| p.name == 'Embed Foundation Extensions' }
+thin = runner.shell_script_build_phases.find { |p| p.name == 'Thin Binary' }
+if embed && thin && runner.build_phases.index(embed) > runner.build_phases.index(thin)
+  runner.build_phases.delete(embed)
+  runner.build_phases.insert(runner.build_phases.index(thin), embed)
+end
 extension.build_configurations.each do |config|
   # The app's own xcconfig: the same version numbers (Apple wants them equal) and the company's values.
   runner_config = runner.build_configurations.find { |c| c.name == config.name }
   config.base_configuration_reference = runner_config&.base_configuration_reference
   settings = config.build_settings
+  # Said here, not left to the gem: newer xcodeproj versions leave it out, and an empty name makes ".appex" twice.
+  settings['PRODUCT_NAME'] = '$(TARGET_NAME)'
   settings['PRODUCT_BUNDLE_IDENTIFIER'] = "#{bundle}.NotificationService"
   settings['DEVELOPMENT_TEAM'] = team
   settings['CODE_SIGN_STYLE'] = 'Automatic'
